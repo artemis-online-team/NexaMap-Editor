@@ -5,6 +5,7 @@
 #include "theme.h"
 
 #include <wx/dcbuffer.h>
+#include "safe_mouse_capture.h"
 
 namespace {
 	wxColour Blend(const wxColour& first, const wxColour& second, int secondWeight) {
@@ -156,18 +157,14 @@ void MinimapToolButton::OnMouseDown(wxMouseEvent&) {
 	}
 	pressed_ = true;
 	SetFocus();
-	if (!HasCapture()) {
-		CaptureMouse();
-	}
+	SafeMouseCapture::capture(this);
 	Refresh();
 }
 
 void MinimapToolButton::OnMouseUp(wxMouseEvent& event) {
 	const bool activate = pressed_ && GetClientRect().Contains(event.GetPosition()) && IsEnabled();
 	pressed_ = false;
-	if (HasCapture()) {
-		ReleaseMouse();
-	}
+	SafeMouseCapture::release(this);
 	Refresh();
 	if (activate) {
 		Activate();
@@ -175,6 +172,7 @@ void MinimapToolButton::OnMouseUp(wxMouseEvent& event) {
 }
 
 void MinimapToolButton::OnCaptureLost(wxMouseCaptureLostEvent&) {
+	SafeMouseCapture::lost(this);
 	pressed_ = false;
 	Refresh();
 }

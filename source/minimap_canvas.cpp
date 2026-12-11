@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "safe_mouse_capture.h"
 
 namespace {
 	constexpr std::array<double, 5> ZoomFactors = { 0.25, 0.5, 1.0, 2.0, 4.0 };
@@ -196,9 +197,7 @@ void MinimapCanvas::OnLeftDown(wxMouseEvent& event) {
 	const int specialMarker = FindSpecialMarker(event.GetPosition());
 	dragging_ = true;
 	SetFocus();
-	if (!HasCapture()) {
-		CaptureMouse();
-	}
+	SafeMouseCapture::capture(this);
 	if (specialMarker >= 0) {
 		const VisibleSpecialMarker& marker = visibleSpecialMarkers_[specialMarker];
 		NavigateTo(marker.x, marker.y, marker.floor);
@@ -212,9 +211,7 @@ void MinimapCanvas::OnLeftUp(wxMouseEvent&) {
 		return;
 	}
 	dragging_ = false;
-	if (HasCapture()) {
-		ReleaseMouse();
-	}
+	SafeMouseCapture::release(this);
 }
 
 void MinimapCanvas::OnMotion(wxMouseEvent& event) {
@@ -231,6 +228,7 @@ void MinimapCanvas::OnMouseLeave(wxMouseEvent& event) {
 }
 
 void MinimapCanvas::OnCaptureLost(wxMouseCaptureLostEvent&) {
+	SafeMouseCapture::lost(this);
 	dragging_ = false;
 }
 

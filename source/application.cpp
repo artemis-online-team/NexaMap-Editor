@@ -37,6 +37,9 @@
 #include <atomic>
 #include <cstdlib>
 #include <filesystem>
+#include <wx/datetime.h>
+#include <wx/stdpaths.h>
+#include <fstream>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -355,7 +358,26 @@ Application::~Application() {
 	// Destroy
 }
 
+namespace {
+// Artemis 11/12/2026: um assert do wx (ex.: "Releasing mouse capture but capture stack empty?") abria a janela modal
+// "wxWidgets Debug Alert" no meio da edicao; o botao Stop fecha o editor com o mapa sem salvar. Agora o assert vai
+// para o console/log e para nexamap_asserts.log ao lado do exe, e a edicao continua.
+void ArtemisAssertHandler(const wxString& file, int line, const wxString& func, const wxString& cond, const wxString& msg) {
+	const wxString text = wxString::Format("[assert] %s %s:%d %s: %s %s", wxDateTime::Now().FormatISOCombined(' '), file, line, func, cond, msg);
+	std::cerr << text.ToStdString() << std::endl;
+	try {
+		const std::filesystem::path logPath = std::filesystem::path(wxStandardPaths::Get().GetExecutablePath().ToStdWstring()).parent_path() / "nexamap_asserts.log";
+		std::ofstream out(logPath, std::ios::out | std::ios::app);
+		if (out) {
+			out << text.ToStdString() << std::endl;
+		}
+	} catch (...) {
+	}
+}
+} // namespace
+
 bool Application::OnInit() {
+	wxSetAssertHandler(ArtemisAssertHandler);
 #if defined __DEBUG_MODE__ && defined __WINDOWS__
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif

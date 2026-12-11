@@ -25,6 +25,7 @@
 #include <wx/progdlg.h>
 #include <wx/radiobox.h>
 #include <wx/spinctrl.h>
+#include "safe_mouse_capture.h"
 
 namespace {
 
@@ -183,17 +184,16 @@ namespace {
 		void OnLeftDown(wxMouseEvent& event) {
 			dragging_ = true;
 			lastMouse_ = event.GetPosition();
-			CaptureMouse();
+			SafeMouseCapture::capture(this);
 		}
 
 		void OnLeftUp(wxMouseEvent&) {
 			dragging_ = false;
-			if (HasCapture()) {
-				ReleaseMouse();
-			}
+			SafeMouseCapture::release(this);
 		}
 
 		void OnMouseCaptureLost(wxMouseCaptureLostEvent&) {
+			SafeMouseCapture::lost(this);
 			dragging_ = false;
 		}
 

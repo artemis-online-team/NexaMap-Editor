@@ -62,6 +62,7 @@
 #include "carpet_brush.h"
 #include "table_brush.h"
 #include "replace_tool/quick_replace_selection_dialog.h"
+#include "safe_mouse_capture.h"
 
 namespace {
 	bool PopupContextIsCurrent(Editor& editor) {
@@ -955,9 +956,7 @@ void MapCanvas::OnMouseMove(wxMouseEvent& event) {
 
 void MapCanvas::EndSpaceDrag() {
 	space_dragging = false;
-	if (HasCapture()) {
-		ReleaseMouse();
-	}
+	SafeMouseCapture::release(this);
 	SetCursor(space_held ? wxCursor(wxCURSOR_HAND) : wxNullCursor);
 	RefreshViewport();
 }
@@ -965,9 +964,7 @@ void MapCanvas::EndSpaceDrag() {
 void MapCanvas::CancelSpacePan() {
 	space_held = false;
 	space_had_click = false;
-	if (HasCapture()) {
-		ReleaseMouse();
-	}
+	SafeMouseCapture::release(this);
 	SetCursor(wxNullCursor);
 	// Keep space_dragging until the button is released so a cancelled pan
 	// cannot commit a stale map action through OnMouseActionRelease().
@@ -980,6 +977,7 @@ void MapCanvas::OnCanvasKillFocus(wxFocusEvent& event) {
 }
 
 void MapCanvas::OnPanCaptureLost(wxMouseCaptureLostEvent&) {
+	SafeMouseCapture::lost(this);
 	CancelSpacePan();
 	finishWaypointDrag(false, false);
 }
@@ -1029,9 +1027,7 @@ void MapCanvas::OnMouseLeftClick(wxMouseEvent& event) {
 		space_dragging = true;
 		cursor_x = event.GetX();
 		cursor_y = event.GetY();
-		if (!HasCapture()) {
-			CaptureMouse();
-		}
+		SafeMouseCapture::capture(this);
 		SetCursor(wxCursor(wxCURSOR_HAND));
 		return;
 	}
@@ -1840,9 +1836,7 @@ void MapCanvas::beginWaypointDrag(Waypoint* waypoint, const Position& previewPos
 	waypoint_drag_name_ = waypoint->name;
 	waypoint_drag_origin_pos_ = waypoint->pos;
 	waypoint_drag_preview_pos_ = previewPosition;
-	if (!HasCapture()) {
-		CaptureMouse();
-	}
+	SafeMouseCapture::capture(this);
 }
 
 void MapCanvas::updateWaypointDrag(const Position& previewPosition) {
@@ -1862,8 +1856,8 @@ void MapCanvas::finishWaypointDrag(bool commit, bool releaseCapture) {
 	waypoint_drag_name_.clear();
 	waypoint_drag_origin_pos_ = Position();
 	waypoint_drag_preview_pos_ = Position();
-	if (releaseCapture && HasCapture()) {
-		ReleaseMouse();
+	if (releaseCapture) {
+		SafeMouseCapture::release(this);
 	}
 	if (commit && destination.isValid() && destination != origin) {
 		Waypoint* waypoint = editor.map.waypoints.getWaypoint(waypointName);

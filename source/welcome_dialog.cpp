@@ -23,6 +23,7 @@
 #include <map>
 #include <string>
 #include <utility>
+#include "safe_mouse_capture.h"
 
 wxDEFINE_EVENT(WELCOME_DIALOG_ACTION, wxCommandEvent);
 
@@ -995,9 +996,7 @@ void WelcomeNavigationItem::OnLeftDown(wxMouseEvent& event) {
 	}
 	SetFocus();
 	m_pressed = true;
-	if (!HasCapture()) {
-		CaptureMouse();
-	}
+	SafeMouseCapture::capture(this);
 	Refresh();
 	event.Skip();
 }
@@ -1005,9 +1004,7 @@ void WelcomeNavigationItem::OnLeftDown(wxMouseEvent& event) {
 void WelcomeNavigationItem::OnLeftUp(wxMouseEvent& event) {
 	const bool activate = m_pressed && GetClientRect().Contains(event.GetPosition());
 	m_pressed = false;
-	if (HasCapture()) {
-		ReleaseMouse();
-	}
+	SafeMouseCapture::release(this);
 	Refresh();
 	if (activate) {
 		Activate();
@@ -1015,6 +1012,7 @@ void WelcomeNavigationItem::OnLeftUp(wxMouseEvent& event) {
 }
 
 void WelcomeNavigationItem::OnCaptureLost(wxMouseCaptureLostEvent& WXUNUSED(event)) {
+	SafeMouseCapture::lost(this);
 	m_pressed = false;
 	Refresh();
 }
