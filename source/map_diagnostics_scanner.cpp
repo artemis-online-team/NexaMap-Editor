@@ -290,7 +290,7 @@ private:
 
 		if (tile->creature) {
 			const std::string name = tile->creature->getName();
-			CreatureType* type = name.empty() ? nullptr : g_creatures[name];
+			const CreatureType* type = name.empty() ? nullptr : tile->creature->getType();
 			if (!type || type->missing) {
 				AddIssue(MakeIssue(MapDiagnosticSeverity::Error, MapDiagnosticCategory::Spawns, MapDiagnosticKind::InvalidCreature, position, "Creature definition is missing", name.empty() ? "The creature cannot be resolved in the active resource session." : "Creature '" + name + "' is marked as missing in the active resource session."));
 			}

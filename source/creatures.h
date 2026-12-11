@@ -24,6 +24,7 @@
 #include <map>
 #include <functional>
 #include <memory>
+#include <vector>
 
 class CreatureType;
 class CreatureBrush;
@@ -71,6 +72,14 @@ public:
 	void clear();
 	void swap(CreatureDatabase& other) noexcept;
 
+	// Monsters and NPCs live in separate namespaces (the server keeps them apart too):
+	// a monster and an NPC may share a name and still look different.
+	static std::string makeKey(const std::string& name, bool isNpc);
+	// Exact lookup: only the requested kind.
+	CreatureType* find(const std::string& name, bool isNpc);
+	// Requested kind first, then the other kind with the same name.
+	CreatureType* get(const std::string& name, bool isNpc);
+	// Kind-agnostic lookup (monster first, then NPC), for callers without a kind.
 	CreatureType* operator[](const std::string& name);
 	CreatureType* addMissingCreatureType(const std::string& name, bool isNpc);
 	CreatureType* addCreatureType(const std::string& name, bool isNpc, const Outfit& outfit);
@@ -93,6 +102,13 @@ public:
 	bool importLuaFromOT(const FileName& filename, wxString& error, wxArrayString& warnings);
 	bool importMonstersFromLuaDir(const wxString& directory, wxString& error, wxArrayString& warnings, const ImportProgress& progress = {}, bool updatePalettes = true, ImportedCreatureList* importedList = nullptr);
 	bool importNpcsFromLuaDir(const wxString& directory, wxString& error, wxArrayString& warnings, const ImportProgress& progress = {}, bool updatePalettes = true, ImportedCreatureList* importedList = nullptr);
+	// TFS layout (src/npc.cpp): XML NPCs are data/npc/<name>.xml (the spawn name is the
+	// file name); Lua NPCs come only from the folders the configured npcSystem loads
+	// (luaSubdirectories, relative to the npc folder). Lua registrations win over XML.
+	bool importTfsNpcs(const wxString& npcDirectory, const std::vector<wxString>& luaSubdirectories, wxString& error, wxArrayString& warnings, const ImportProgress& progress = {}, bool updatePalettes = true, ImportedCreatureList* importedList = nullptr);
+	// TFS scripts loader (src/script.cpp): skips the top-level lib/ and events/ folders
+	// and every file whose name contains '#'.
+	bool importTfsMonsters(const wxString& directory, wxString& error, wxArrayString& warnings, const ImportProgress& progress = {}, bool updatePalettes = true, ImportedCreatureList* importedList = nullptr);
 
 	bool saveToXML(const FileName& filename);
 };

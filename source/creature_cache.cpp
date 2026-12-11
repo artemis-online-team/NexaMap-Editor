@@ -97,7 +97,8 @@ namespace {
 		}
 	};
 
-	std::vector<FileEntry> collectFileEntries(const std::filesystem::path& luaDir) {
+	// Every definition file under the folder: .lua and, for NPCs, .xml (TFS XML NPCs).
+	std::vector<FileEntry> collectFileEntries(const std::filesystem::path& luaDir, const std::string& kind) {
 		std::vector<FileEntry> entries;
 		if (!std::filesystem::exists(luaDir)) {
 			return entries;
@@ -114,7 +115,7 @@ namespace {
 				continue;
 			}
 			const auto& filePath = it->path();
-			if (filePath.extension() != ".lua") {
+			if (filePath.extension() != ".lua" && !(kind == "npcs" && filePath.extension() == ".xml")) {
 				continue;
 			}
 			FileEntry entry;
@@ -176,6 +177,9 @@ std::string CreatureCache::WorkspaceKey::computeHash() const {
 	combined += "monsters:" + normalizePath(monstersDir) + "|";
 	combined += "npcs:" + normalizePath(npcsDir) + "|";
 	combined += "profile:" + clientProfile;
+	if (!creatureLayout.empty()) {
+		combined += "|layout:" + creatureLayout;
+	}
 	return toHex(fnv1a64(combined));
 }
 
@@ -225,7 +229,7 @@ bool CreatureCache::ValidateManifest(
 		}
 
 		// Build current manifest and compare.
-		const auto currentEntries = collectFileEntries(luaDir);
+		const auto currentEntries = collectFileEntries(luaDir, kind);
 		const auto currentManifest = manifestToJson(currentEntries, normalizePath(luaDir), kind);
 
 		// Compare the files arrays.
@@ -476,7 +480,7 @@ bool CreatureCache::SaveCache(
 	}
 
 	// Save manifest.
-	const auto entries = collectFileEntries(luaDir);
+	const auto entries = collectFileEntries(luaDir, kind);
 	const auto manifest = manifestToJson(entries, normalizePath(luaDir), kind);
 
 	const auto mPath = manifestPath(cacheDir, kind);

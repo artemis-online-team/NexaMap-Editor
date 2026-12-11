@@ -66,6 +66,10 @@ public:
 
 	bool isNpc() const;
 
+	// The creature type this map creature shows: looked up by name AND kind, so a
+	// monster and an NPC with the same name keep their own appearance.
+	const CreatureType* getType() const;
+
 	std::string getName() const;
 	CreatureBrush* getBrush() const;
 
@@ -150,6 +154,9 @@ protected:
 	bool spawn_direction_explicit = true;
 	bool spawn_type_override = false;
 	bool spawn_is_npc = false;
+	// Kind of the type this creature was created from (unknown for name-only creatures).
+	bool type_kind_known = false;
+	bool type_is_npc = false;
 	bool has_spawn_source = false;
 	Position spawn_source;
 	SpawnAttributeMap spawn_attributes;
@@ -169,9 +176,22 @@ inline bool Creature::isSaved() {
 	return saved;
 }
 
+inline const CreatureType* Creature::getType() const {
+	if (spawn_type_override) {
+		return g_creatures.get(type_name, spawn_is_npc);
+	}
+	if (type_kind_known) {
+		return g_creatures.get(type_name, type_is_npc);
+	}
+	return g_creatures[type_name];
+}
+
 inline bool Creature::isNpc() const {
 	if (spawn_type_override) {
 		return spawn_is_npc;
+	}
+	if (type_kind_known) {
+		return type_is_npc;
 	}
 	const CreatureType* type = g_creatures[type_name];
 	if (type) {
@@ -181,14 +201,14 @@ inline bool Creature::isNpc() const {
 }
 
 inline std::string Creature::getName() const {
-	const CreatureType* type = g_creatures[type_name];
+	const CreatureType* type = getType();
 	if (type) {
 		return type->name;
 	}
 	return "";
 }
 inline CreatureBrush* Creature::getBrush() const {
-	const CreatureType* type = g_creatures[type_name];
+	const CreatureType* type = getType();
 	if (type) {
 		return type->brush;
 	}

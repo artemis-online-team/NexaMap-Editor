@@ -393,11 +393,11 @@ namespace mcp {
 								throw Error("creature name is required");
 							}
 							const std::string name = arguments["name"].get<std::string>();
-							const CreatureType* type = g_creatures[name];
+							const bool npc = operation == "add-npc";
+							const CreatureType* type = g_creatures.get(name, npc);
 							if (!type || type->missing) {
 								throw Error("creature type is not loaded");
 							}
-							const bool npc = operation == "add-npc";
 							if (type->isNpc != npc) {
 								throw Error(npc ? "requested type is not an NPC" : "requested type is not a monster");
 							}
@@ -456,7 +456,7 @@ namespace mcp {
 			auto addCreatureList = [&registry, paginationProperties](const char* toolName, bool npc) {
 				registry.add({ toolName, npc ? "List loaded NPC types." : "List loaded monster types.", { { "type", "object" }, { "properties", paginationProperties }, { "additionalProperties", false } }, false, [npc](const Json& arguments) { return StructuredResult(OnGui([arguments, npc](const EditorContext&) { auto [offset, limit] = Pagination(arguments); Json values = Json::array(); size_t matching = 0; for (const auto& [key, type] : g_creatures) { if (!type || type->isNpc != npc){ continue;
 } if (matching++ < offset || values.size() >= limit){ continue;
-} values.push_back({ { "name", type->name }, { "missing", type->missing }, { "standard", type->standard }, { "hasBrush", type->brush != nullptr } }); } return PageResult(std::move(values), offset, limit, matching, npc ? "npcs" : "monsters"); })); } });
+} values.push_back({ { "name", type->name }, { "missing", type->missing }, { "standard", type->standard }, { "hasBrush", type->brush != nullptr }, { "outfit", { { "lookType", type->outfit.lookType }, { "lookTypeEx", type->outfit.lookItem }, { "lookHead", type->outfit.lookHead }, { "lookBody", type->outfit.lookBody }, { "lookLegs", type->outfit.lookLegs }, { "lookFeet", type->outfit.lookFeet }, { "lookAddons", type->outfit.lookAddon }, { "lookMount", type->outfit.lookMount } } } }); } return PageResult(std::move(values), offset, limit, matching, npc ? "npcs" : "monsters"); })); } });
 			};
 			addCreatureList("monster_types_list", false);
 			addCreatureList("npc_types_list", true);

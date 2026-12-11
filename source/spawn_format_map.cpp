@@ -116,7 +116,9 @@ bool SpawnMapAdapter::Apply(Map& map, const SpawnDocument& document, std::vector
 
 			if (!creatureTile->creature) {
 				const SpawnVariantData& primary = variants.front();
-				CreatureType* type = g_creatures[primary.name];
+				// The spawn says whether this is a monster or an NPC: use that kind's look
+				// (a monster and an NPC may share a name).
+				CreatureType* type = g_creatures.get(primary.name, primary.isNpc);
 				if (!type) {
 					type = g_creatures.addMissingCreatureType(primary.name, primary.isNpc);
 				}

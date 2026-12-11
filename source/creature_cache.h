@@ -41,6 +41,9 @@ public:
 		std::filesystem::path monstersDir;
 		std::filesystem::path npcsDir;
 		std::string clientProfile;
+		/// How the creature folders are read (e.g. "tfs-npc:tfs" = TFS layout with
+		/// npcSystem "tfs"). Part of the hash: a different layout never reuses a cache.
+		std::string creatureLayout;
 
 		/// Compute a deterministic hex string from the key fields.
 		[[nodiscard]] std::string computeHash() const;
@@ -93,7 +96,9 @@ public:
 
 	/// Current cache format version. Bump when the creature XML
 	/// schema or manifest format changes.
-	static constexpr uint32_t SchemaVersion = 2;
+	// 3: monsters and NPCs keyed apart, Lua comments ignored, TFS NPC XML + only the
+	// NPC folders the server loads. Older caches were built by the old importer.
+	static constexpr uint32_t SchemaVersion = 3;
 };
 
 #endif // RME_CREATURE_CACHE_H_

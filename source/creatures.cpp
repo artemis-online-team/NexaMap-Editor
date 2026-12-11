@@ -38,57 +38,64 @@ namespace {
 		Npc,
 	};
 
-	std::string parseLuaCreatureName(std::string_view content, LuaCreatureKind kind) {
-		if (kind == LuaCreatureKind::Npc) {
-			std::string name = LuaParser::parseCreateCall(content, "Game.createNpcType");
-			if (name.empty()) {
-				name = LuaParser::parseLocalString(content, "internalNpcName");
-			}
-			return name;
-		}
-
-		std::string name = LuaParser::parseCreateCall(content, "Game.createMonsterType");
-		if (name.empty()) {
-			name = LuaParser::parseLocalString(content, "internalMonsterName");
-		}
-		return name;
-	}
-
-	CreatureType* loadCreatureFromLua(const wxString& filePath, LuaCreatureKind kind, wxArrayString& warnings, bool warnInvalidFile) {
-		const std::string content = LuaParser::readFileContent(nstr(filePath));
-		if (content.empty()) {
+	// Every creature a Lua file declares. Comments are removed first, so commented-out
+	// declarations and fields are ignored exactly like the server ignores them. A file
+	// may declare several creatures (Game.createNpcType("A") ... Game.createNpcType("B")):
+	// each one takes the first outfit declared after its own creation call.
+	std::vector<CreatureType*> loadCreaturesFromLua(const wxString& filePath, LuaCreatureKind kind, wxArrayString& warnings, bool warnInvalidFile) {
+		std::vector<CreatureType*> creatures;
+		const std::string rawContent = LuaParser::readFileContent(nstr(filePath));
+		if (rawContent.empty()) {
 			warnings.push_back("Could not open: " + filePath);
-			return nullptr;
+			return creatures;
+		}
+		const std::string content = LuaParser::stripComments(rawContent);
+		const std::string_view view(content);
+
+		const bool npc = kind == LuaCreatureKind::Npc;
+		auto makeCreature = [&](const std::string& name, std::string_view scope, std::string_view fallbackScope) {
+			Outfit outfit;
+			if (!LuaParser::parseOutfit(scope, outfit) && (fallbackScope.empty() || !LuaParser::parseOutfit(fallbackScope, outfit))) {
+				if (warnInvalidFile) {
+					warnings.push_back("No valid outfit declaration found for '" + wxString::FromUTF8(name) + "' in: " + filePath);
+				}
+				return;
+			}
+			auto* creatureType = newd CreatureType();
+			creatureType->name = name;
+			creatureType->isNpc = npc;
+			creatureType->standard = false;
+			creatureType->outfit = outfit;
+			creatures.push_back(creatureType);
+		};
+
+		const auto calls = LuaParser::parseCreateCalls(view, npc ? "Game.createNpcType" : "Game.createMonsterType");
+		if (!calls.empty()) {
+			for (size_t index = 0; index < calls.size(); ++index) {
+				const size_t begin = calls[index].first;
+				const size_t end = index + 1 < calls.size() ? calls[index + 1].first : view.size();
+				makeCreature(calls[index].second, view.substr(begin, end - begin), calls.size() == 1 ? view : std::string_view {});
+			}
+			return creatures;
 		}
 
-		const std::string name = parseLuaCreatureName(content, kind);
+		const std::string name = LuaParser::parseLocalString(view, npc ? "internalNpcName" : "internalMonsterName");
 		if (name.empty()) {
 			if (warnInvalidFile) {
 				warnings.push_back("No valid Lua creature declaration found in: " + filePath);
 			}
-			return nullptr;
+			return creatures;
 		}
-
-		auto* creatureType = newd CreatureType();
-		creatureType->name = name;
-		creatureType->isNpc = kind == LuaCreatureKind::Npc;
-		creatureType->standard = false;
-
-		if (!LuaParser::parseOutfit(content, creatureType->outfit)) {
-			if (warnInvalidFile) {
-				warnings.push_back("No valid outfit declaration found in: " + filePath);
-			}
-			delete creatureType;
-			return nullptr;
-		}
-		return creatureType;
+		makeCreature(name, view, {});
+		return creatures;
 	}
 
 	void addOrUpdateLuaCreature(CreatureMap& creatureMap, CreatureType* creatureType, bool standard) {
-		auto iter = creatureMap.find(as_lower_str(creatureType->name));
+		const std::string key = CreatureDatabase::makeKey(creatureType->name, creatureType->isNpc);
+		auto iter = creatureMap.find(key);
 		if (iter == creatureMap.end()) {
 			creatureType->standard = standard;
-			creatureMap[as_lower_str(creatureType->name)] = creatureType;
+			creatureMap[key] = creatureType;
 			return;
 		}
 
@@ -328,16 +335,35 @@ void CreatureDatabase::swap(CreatureDatabase& other) noexcept {
 	creature_map.swap(other.creature_map);
 }
 
-CreatureType* CreatureDatabase::operator[](const std::string& name) {
-	auto iter = creature_map.find(as_lower_str(name));
+std::string CreatureDatabase::makeKey(const std::string& name, bool isNpc) {
+	// Lowercase name plus a kind suffix: the map still sorts by name, and a monster
+	// and an NPC with the same name get separate entries.
+	std::string key = as_lower_str(name);
+	key += isNpc ? "\x1fnpc" : "\x1fmonster";
+	return key;
+}
+
+CreatureType* CreatureDatabase::find(const std::string& name, bool isNpc) {
+	auto iter = creature_map.find(makeKey(name, isNpc));
 	if (iter != creature_map.end()) {
 		return iter->second;
 	}
 	return nullptr;
 }
 
+CreatureType* CreatureDatabase::get(const std::string& name, bool isNpc) {
+	if (CreatureType* type = find(name, isNpc)) {
+		return type;
+	}
+	return find(name, !isNpc);
+}
+
+CreatureType* CreatureDatabase::operator[](const std::string& name) {
+	return get(name, false);
+}
+
 CreatureType* CreatureDatabase::addMissingCreatureType(const std::string& name, bool isNpc) {
-	assert((*this)[name] == nullptr);
+	assert(find(name, isNpc) == nullptr);
 
 	auto* ct = newd CreatureType();
 	ct->name = name;
@@ -345,12 +371,12 @@ CreatureType* CreatureDatabase::addMissingCreatureType(const std::string& name, 
 	ct->missing = true;
 	ct->outfit.lookType = 130;
 
-	creature_map.insert(std::make_pair(as_lower_str(name), ct));
+	creature_map.insert(std::make_pair(makeKey(name, isNpc), ct));
 	return ct;
 }
 
 CreatureType* CreatureDatabase::addCreatureType(const std::string& name, bool isNpc, const Outfit& outfit) {
-	assert((*this)[name] == nullptr);
+	assert(find(name, isNpc) == nullptr);
 
 	auto* ct = newd CreatureType();
 	ct->name = name;
@@ -358,7 +384,7 @@ CreatureType* CreatureDatabase::addCreatureType(const std::string& name, bool is
 	ct->missing = false;
 	ct->outfit = outfit;
 
-	creature_map.insert(std::make_pair(as_lower_str(name), ct));
+	creature_map.insert(std::make_pair(makeKey(name, isNpc), ct));
 	return ct;
 }
 
@@ -425,26 +451,25 @@ bool CreatureDatabase::loadFromXML(const FileName& filename, bool standard, wxSt
 		std::unique_ptr<CreatureType> creatureType(CreatureType::loadFromXML(creatureNode, warnings));
 		if (creatureType) {
 			creatureType->standard = standard;
-			if (const CreatureType* current = (*this)[creatureType->name]) {
-				if (!current->missing && current->isNpc == creatureType->isNpc && current->outfit == creatureType->outfit) {
+			if (const CreatureType* current = find(creatureType->name, creatureType->isNpc)) {
+				if (!current->missing && current->outfit == creatureType->outfit) {
 					++identicalEntries;
-				} else if (standard && current->standard && current->isNpc != creatureType->isNpc) {
-					// The bundled monster and NPC catalogs legitimately share names.
-					// The current name-based database keeps its first fallback; the
-					// active server Lua import still updates it afterwards in place.
-					++sharedCatalogNames;
 				} else {
 					warnings.push_back("Duplicate creature type name \"" + wxstr(creatureType->name) + "\" in " + filename.GetFullName() + ": conflicting definition; keeping the existing " + (current->isNpc ? "NPC" : "monster") + " definition.");
 				}
 			} else {
-				const std::string key = as_lower_str(creatureType->name);
+				if (find(creatureType->name, !creatureType->isNpc)) {
+					// A monster and an NPC may share a name; each keeps its own look.
+					++sharedCatalogNames;
+				}
+				const std::string key = makeKey(creatureType->name, creatureType->isNpc);
 				creature_map.emplace(key, creatureType.get());
 				creatureType.release();
 			}
 		}
 	}
 	if (sharedCatalogNames || identicalEntries) {
-		wxLogMessage("Creature catalog %s: %zu identical entries merged; %zu shared monster/NPC names kept with the first catalog definition. Active server imports take precedence.", filename.GetFullName(), identicalEntries, sharedCatalogNames);
+		wxLogMessage("Creature catalog %s: %zu identical entries merged; %zu names shared by a monster and an NPC (kept apart). Active server imports take precedence.", filename.GetFullName(), identicalEntries, sharedCatalogNames);
 	}
 	if (progress) {
 		progress(wxString::Format("%s: %zu / %zu entries", label, processed, total));
@@ -485,12 +510,12 @@ bool CreatureDatabase::importXMLFromOT(const FileName& filename, wxString& error
 
 			CreatureType* creatureType = CreatureType::loadFromOTXML(monsterFile, monsterDoc, warnings);
 			if (creatureType) {
-				CreatureType* current = (*this)[creatureType->name];
+				CreatureType* current = find(creatureType->name, creatureType->isNpc);
 				if (current) {
 					*current = *creatureType;
 					delete creatureType;
 				} else {
-					creature_map[as_lower_str(creatureType->name)] = creatureType;
+					creature_map[makeKey(creatureType->name, creatureType->isNpc)] = creatureType;
 
 					Tileset* tileSet = nullptr;
 					if (creatureType->isNpc) {
@@ -511,13 +536,13 @@ bool CreatureDatabase::importXMLFromOT(const FileName& filename, wxString& error
 	} else if ((node = doc.child("monster")) || (node = doc.child("npc"))) {
 		CreatureType* creatureType = CreatureType::loadFromOTXML(filename, doc, warnings);
 		if (creatureType) {
-			CreatureType* current = (*this)[creatureType->name];
+			CreatureType* current = find(creatureType->name, creatureType->isNpc);
 
 			if (current) {
 				*current = *creatureType;
 				delete creatureType;
 			} else {
-				creature_map[as_lower_str(creatureType->name)] = creatureType;
+				creature_map[makeKey(creatureType->name, creatureType->isNpc)] = creatureType;
 
 				Tileset* tileSet = nullptr;
 				if (creatureType->isNpc) {
@@ -542,18 +567,94 @@ bool CreatureDatabase::importXMLFromOT(const FileName& filename, wxString& error
 }
 
 bool CreatureDatabase::importLuaFromOT(const FileName& filename, wxString& error, wxArrayString& warnings) {
-	CreatureType* creatureType = loadCreatureFromLua(filename.GetFullPath(), LuaCreatureKind::Monster, warnings, false);
-	if (!creatureType) {
-		creatureType = loadCreatureFromLua(filename.GetFullPath(), LuaCreatureKind::Npc, warnings, false);
+	std::vector<CreatureType*> creatures = loadCreaturesFromLua(filename.GetFullPath(), LuaCreatureKind::Monster, warnings, false);
+	if (creatures.empty()) {
+		creatures = loadCreaturesFromLua(filename.GetFullPath(), LuaCreatureKind::Npc, warnings, false);
 	}
-	if (!creatureType) {
+	if (creatures.empty()) {
 		error = "This is not valid Lua monster/npc data file.";
 		return false;
 	}
 
-	addOrUpdateLuaCreature(creature_map, creatureType, false);
+	for (CreatureType* creatureType : creatures) {
+		addOrUpdateLuaCreature(creature_map, creatureType, false);
+	}
 	g_materials.createOtherTileset();
 	return true;
+}
+
+namespace {
+	// Which files of a server folder are real creature definitions.
+	struct LuaImportFilter {
+		// Skip files whose name contains '#' (disabled scripts on TFS).
+		bool skipDisabled = false;
+		// Lowercase names of top-level folders to skip (e.g. lib, events).
+		std::vector<wxString> excludedTopLevel;
+	};
+
+	// Import bookkeeping shared by every folder of one import (XML + Lua for NPCs),
+	// so a later definition replaces an earlier one with the same name ("last wins",
+	// like the server registry).
+	struct ImportState {
+		std::map<std::string, wxString> sources;
+		std::map<std::string, size_t> recordIndexes;
+	};
+
+	void RecordImportedCreature(
+		CreatureMap& creatureMap,
+		CreatureType* creatureType,
+		const wxString& filePath,
+		wxArrayString& warnings,
+		CreatureDatabase::ImportedCreatureList* importedList,
+		ImportState& state
+	) {
+		// Creatures discovered automatically from the active server workspace
+		// belong to that workspace. Do not persist them into the shared user
+		// creature overlay, where they would be reloaded as stale duplicates
+		// when another TFS/Canary/Crystal project is opened.
+		const std::string normalizedName = as_lower_str(creatureType->name);
+		auto [sourceIt, inserted] = state.sources.emplace(normalizedName, filePath);
+		if (!inserted) {
+			warnings.push_back(
+				"Duplicate server creature '" + wxString::FromUTF8(creatureType->name)
+				+ "': " + sourceIt->second + " is overridden by " + filePath
+			);
+			sourceIt->second = filePath;
+		}
+		if (importedList) {
+			CreatureDatabase::ImportedCreatureRecord record {
+				normalizedName,
+				creatureType->name,
+				creatureType->isNpc,
+				creatureType->outfit,
+			};
+			auto [recordIt, recordInserted] = state.recordIndexes.emplace(normalizedName, importedList->size());
+			if (recordInserted) {
+				importedList->push_back(std::move(record));
+			} else {
+				(*importedList)[recordIt->second] = std::move(record);
+			}
+		}
+		addOrUpdateLuaCreature(creatureMap, creatureType, true);
+	}
+
+	bool IsFilteredOut(const wxString& filePath, const wxString& directory, const LuaImportFilter& filter) {
+		const wxFileName file(filePath);
+		if (filter.skipDisabled && file.GetFullName().Find('#') != wxNOT_FOUND) {
+			return true;
+		}
+		if (filter.excludedTopLevel.empty()) {
+			return false;
+		}
+		wxFileName relative(filePath);
+		relative.MakeRelativeTo(directory);
+		const wxArrayString dirs = relative.GetDirs();
+		if (dirs.empty()) {
+			return false;
+		}
+		const wxString topLevel = dirs[0].Lower();
+		return std::find(filter.excludedTopLevel.begin(), filter.excludedTopLevel.end(), topLevel) != filter.excludedTopLevel.end();
+	}
 }
 
 static bool importLuaDirectory(
@@ -565,7 +666,9 @@ static bool importLuaDirectory(
 	const wxString& label,
 	const CreatureDatabase::ImportProgress& progress,
 	bool updatePalettes,
-	CreatureDatabase::ImportedCreatureList* importedList = nullptr
+	CreatureDatabase::ImportedCreatureList* importedList = nullptr,
+	const LuaImportFilter& filter = {},
+	ImportState* sharedState = nullptr
 ) {
 	if (directory.IsEmpty()) {
 		return true;
@@ -616,6 +719,15 @@ static bool importLuaDirectory(
 	Traverser traverser(luaFiles, [&] { report(scanning + wxString::Format(" (%zu found)", luaFiles.size())); });
 	wxDir dir(directory);
 	dir.Traverse(traverser, "*.lua", wxDIR_FILES | wxDIR_DIRS | wxDIR_HIDDEN | wxDIR_NO_FOLLOW);
+	if (filter.skipDisabled || !filter.excludedTopLevel.empty()) {
+		wxArrayString kept;
+		for (const auto& filePath : luaFiles) {
+			if (!IsFilteredOut(filePath, directory, filter)) {
+				kept.push_back(filePath);
+			}
+		}
+		luaFiles = std::move(kept);
+	}
 	std::sort(luaFiles.begin(), luaFiles.end(), [](const wxString& left, const wxString& right) {
 		wxString normalizedLeft = wxFileName(left).GetFullPath(wxPATH_UNIX).Lower();
 		wxString normalizedRight = wxFileName(right).GetFullPath(wxPATH_UNIX).Lower();
@@ -626,41 +738,13 @@ static bool importLuaDirectory(
 	});
 
 	size_t fileCount = 0;
-	std::map<std::string, wxString> importedSources;
-	std::map<std::string, size_t> importedRecordIndexes;
+	ImportState localState;
+	ImportState& state = sharedState ? *sharedState : localState;
 	auto importStatus = [&] { return wxString::Format("Importing server %s: %zu / %zu Lua files", label, fileCount, luaFiles.size()); };
 	report(importStatus(), true);
 	for (const auto& filePath : luaFiles) {
-		CreatureType* creatureType = loadCreatureFromLua(filePath, kind, warnings, false);
-		// Creatures discovered automatically from the active server workspace
-		// belong to that workspace. Do not persist them into the shared user
-		// creature overlay, where they would be reloaded as stale duplicates
-		// when another TFS/Canary/Crystal project is opened.
-		if (creatureType) {
-			const std::string normalizedName = as_lower_str(creatureType->name);
-			auto [sourceIt, inserted] = importedSources.emplace(normalizedName, filePath);
-			if (!inserted) {
-				warnings.push_back(
-					"Duplicate server creature '" + wxString::FromUTF8(creatureType->name)
-					+ "': " + sourceIt->second + " is overridden by " + filePath
-				);
-				sourceIt->second = filePath;
-			}
-			if (importedList) {
-				CreatureDatabase::ImportedCreatureRecord record {
-					normalizedName,
-					creatureType->name,
-					creatureType->isNpc,
-					creatureType->outfit,
-				};
-				auto [recordIt, recordInserted] = importedRecordIndexes.emplace(normalizedName, importedList->size());
-				if (recordInserted) {
-					importedList->push_back(std::move(record));
-				} else {
-					(*importedList)[recordIt->second] = std::move(record);
-				}
-			}
-			addOrUpdateLuaCreature(creatureMap, creatureType, true);
+		for (CreatureType* creatureType : loadCreaturesFromLua(filePath, kind, warnings, false)) {
+			RecordImportedCreature(creatureMap, creatureType, filePath, warnings, importedList, state);
 		}
 		++fileCount;
 		report(importStatus());
@@ -682,6 +766,89 @@ bool CreatureDatabase::importMonstersFromLuaDir(const wxString& directory, wxStr
 
 bool CreatureDatabase::importNpcsFromLuaDir(const wxString& directory, wxString& error, wxArrayString& warnings, const ImportProgress& progress, bool updatePalettes, ImportedCreatureList* importedList) {
 	return importLuaDirectory(creature_map, directory, LuaCreatureKind::Npc, error, warnings, "NPCs", progress, updatePalettes, importedList);
+}
+
+bool CreatureDatabase::importTfsMonsters(const wxString& directory, wxString& error, wxArrayString& warnings, const ImportProgress& progress, bool updatePalettes, ImportedCreatureList* importedList) {
+	LuaImportFilter filter;
+	filter.skipDisabled = true;
+	filter.excludedTopLevel = { "lib", "events" };
+	return importLuaDirectory(creature_map, directory, LuaCreatureKind::Monster, error, warnings, "monsters", progress, updatePalettes, importedList, filter);
+}
+
+bool CreatureDatabase::importTfsNpcs(const wxString& npcDirectory, const std::vector<wxString>& luaSubdirectories, wxString& error, wxArrayString& warnings, const ImportProgress& progress, bool updatePalettes, ImportedCreatureList* importedList) {
+	if (npcDirectory.IsEmpty()) {
+		return true;
+	}
+	if (!wxDir::Exists(npcDirectory)) {
+		error = "NPC directory does not exist: " + npcDirectory;
+		return false;
+	}
+	ImportState state;
+
+	// 1. XML NPCs: data/npc/<name>.xml, only the top level (Npc::createNpc loads
+	//    "data/npc/" + name + ".xml"; the spawn name is the file name).
+	wxArrayString xmlFiles;
+	wxDir::GetAllFiles(npcDirectory, &xmlFiles, "*.xml", wxDIR_FILES | wxDIR_HIDDEN);
+	std::sort(xmlFiles.begin(), xmlFiles.end(), [](const wxString& left, const wxString& right) {
+		const wxString normalizedLeft = left.Lower();
+		const wxString normalizedRight = right.Lower();
+		return normalizedLeft == normalizedRight ? left < right : normalizedLeft < normalizedRight;
+	});
+	size_t xmlCount = 0;
+	for (const auto& filePath : xmlFiles) {
+		if (progress && (xmlCount % 25) == 0) {
+			progress(wxString::Format("Importing server NPCs: %zu / %zu XML files", xmlCount, xmlFiles.size()));
+		}
+		++xmlCount;
+		pugi::xml_document doc;
+		if (!doc.load_file(wxFileName(filePath).GetFullPath().wc_str())) {
+			warnings.push_back("Could not parse NPC XML: " + filePath);
+			continue;
+		}
+		const pugi::xml_node npcNode = doc.child("npc");
+		if (!npcNode) {
+			continue;
+		}
+		auto* creatureType = newd CreatureType();
+		creatureType->name = nstr(wxFileName(filePath).GetName());
+		creatureType->isNpc = true;
+		creatureType->standard = false;
+		// Same reading as NpcType::loadFromXml: "type" (+ colors/addons), else "typeex".
+		if (const pugi::xml_node lookNode = npcNode.child("look")) {
+			if (const pugi::xml_attribute lookType = lookNode.attribute("type")) {
+				creatureType->outfit.lookType = static_cast<uint16_t>(lookType.as_uint());
+				creatureType->outfit.lookHead = static_cast<uint16_t>(lookNode.attribute("head").as_uint());
+				creatureType->outfit.lookBody = static_cast<uint16_t>(lookNode.attribute("body").as_uint());
+				creatureType->outfit.lookLegs = static_cast<uint16_t>(lookNode.attribute("legs").as_uint());
+				creatureType->outfit.lookFeet = static_cast<uint16_t>(lookNode.attribute("feet").as_uint());
+				creatureType->outfit.lookAddon = static_cast<uint16_t>(lookNode.attribute("addons").as_uint());
+			} else if (const pugi::xml_attribute typeEx = lookNode.attribute("typeex")) {
+				creatureType->outfit.lookItem = static_cast<uint16_t>(typeEx.as_uint());
+			}
+		}
+		RecordImportedCreature(creature_map, creatureType, filePath, warnings, importedList, state);
+	}
+	std::clog << "[loading] NPCs: " << xmlCount << " XML files imported from " << npcDirectory.ToStdString() << "\n";
+
+	// 2. Lua (RevScript) NPCs: only the folders the server loads; they win over XML.
+	LuaImportFilter filter;
+	filter.skipDisabled = true;
+	for (const wxString& subdirectory : luaSubdirectories) {
+		wxFileName luaDirectory = wxFileName::DirName(npcDirectory);
+		luaDirectory.AppendDir(subdirectory);
+		const wxString luaPath = luaDirectory.GetPath();
+		if (!wxDir::Exists(luaPath)) {
+			continue;
+		}
+		if (!importLuaDirectory(creature_map, luaPath, LuaCreatureKind::Npc, error, warnings, "NPCs", progress, false, importedList, filter, &state)) {
+			return false;
+		}
+	}
+
+	if (updatePalettes) {
+		g_materials.createOtherTileset();
+	}
+	return true;
 }
 
 bool CreatureDatabase::saveToXML(const FileName& filename) {

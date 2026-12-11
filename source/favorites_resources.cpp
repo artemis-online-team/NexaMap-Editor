@@ -197,7 +197,7 @@ Brush* FavoriteResources::ResolveBrush(const FavoriteEntry& entry) {
 		}
 		candidate = item.raw_brush;
 	} else if (entry.kind == FavoriteKind::Creature || entry.kind == FavoriteKind::Npc) {
-		CreatureType* type = g_creatures[entry.stableId];
+		CreatureType* type = g_creatures.find(entry.stableId, entry.kind == FavoriteKind::Npc);
 		if (type && !type->missing && type->isNpc == (entry.kind == FavoriteKind::Npc)) {
 			candidate = type->brush;
 		}

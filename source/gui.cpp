@@ -22,6 +22,8 @@
 #include <wx/display.h>
 #include <wx/dir.h>
 
+#include <fstream>
+#include <regex>
 #include <utility>
 
 #include "gui.h"
@@ -72,6 +74,38 @@ const wxEventType EVT_UPDATE_MENUS = wxNewEventType();
 namespace {
 	constexpr const char* CANARY_CRYSTAL_DATA_DIRECTORY = "canary-crystal";
 
+	/// TFS reads its NPCs as configured by npcSystem in config.lua (src/npc.cpp):
+	/// "tfs" (default) = data/npc/lua; "crystal" = the Crystal Server folders.
+	std::string ReadTfsNpcSystem(const std::filesystem::path& root) {
+		static const std::regex assignment("^\\s*npcSystem\\s*=\\s*[\"']([^\"']+)[\"']");
+		for (const char* fileName : { "config.lua", "config.lua.dist" }) {
+			std::ifstream stream(root / fileName);
+			if (!stream.is_open()) {
+				continue;
+			}
+			std::string line;
+			std::smatch match;
+			while (std::getline(stream, line)) {
+				if (std::regex_search(line, match, assignment) && match.size() == 2) {
+					return as_lower_str(match[1].str()) == "crystal" ? "crystal" : "tfs";
+				}
+			}
+			return "tfs";
+		}
+		return "tfs";
+	}
+
+	std::vector<wxString> TfsNpcLuaSubdirectories(const std::string& npcSystem) {
+		if (npcSystem == "crystal") {
+			return { "crystalserver", "crystal", "npc_Crystal_Server_15x" };
+		}
+		return { "lua" };
+	}
+
+	bool UsesTfsCreatureLayout(const ServerWorkspace& workspace) {
+		return workspace.serverType == ServerType::Tfs;
+	}
+
 	/// Build a CreatureCache::WorkspaceKey from the current workspace.
 	CreatureCache::WorkspaceKey buildCacheKey(const ServerWorkspace& workspace) {
 		CreatureCache::WorkspaceKey key;
@@ -79,6 +113,9 @@ namespace {
 		key.monstersDir = workspace.monstersDirectory;
 		key.npcsDir = workspace.npcsDirectory;
 		key.clientProfile = workspace.serverProfile;
+		if (UsesTfsCreatureLayout(workspace)) {
+			key.creatureLayout = "tfs-npc:" + ReadTfsNpcSystem(workspace.rootPath);
+		}
 		return key;
 	}
 
@@ -129,7 +166,14 @@ namespace {
 		wxString importError;
 		CreatureDatabase::ImportedCreatureList importedRecords;
 		bool ok;
-		if (isNpc) {
+		if (UsesTfsCreatureLayout(workspace)) {
+			// Read exactly what the TFS server loads (see CreatureDatabase::importTfs*).
+			if (isNpc) {
+				ok = g_creatures.importTfsNpcs(luaDirectory, TfsNpcLuaSubdirectories(ReadTfsNpcSystem(workspace.rootPath)), importError, warnings, creatureProgress, false, &importedRecords);
+			} else {
+				ok = g_creatures.importTfsMonsters(luaDirectory, importError, warnings, creatureProgress, false, &importedRecords);
+			}
+		} else if (isNpc) {
 			ok = g_creatures.importNpcsFromLuaDir(luaDirectory, importError, warnings, creatureProgress, false, &importedRecords);
 		} else {
 			ok = g_creatures.importMonstersFromLuaDir(luaDirectory, importError, warnings, creatureProgress, false, &importedRecords);

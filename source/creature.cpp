@@ -25,6 +25,8 @@ Creature::Creature(const CreatureType* ctype) :
 	direction(SOUTH), spawntime(0), weight(0), saved(false), selected(false) {
 	if (ctype) {
 		type_name = ctype->name;
+		type_kind_known = true;
+		type_is_npc = ctype->isNpc;
 	}
 }
 
@@ -63,6 +65,8 @@ Creature* Creature::deepCopy() const {
 	copy->spawn_direction_explicit = spawn_direction_explicit;
 	copy->spawn_type_override = spawn_type_override;
 	copy->spawn_is_npc = spawn_is_npc;
+	copy->type_kind_known = type_kind_known;
+	copy->type_is_npc = type_is_npc;
 	copy->has_spawn_source = has_spawn_source;
 	copy->spawn_source = spawn_source;
 	copy->spawn_attributes = spawn_attributes;
@@ -72,7 +76,7 @@ Creature* Creature::deepCopy() const {
 }
 
 const Outfit& Creature::getLookType() const {
-	CreatureType const* type = g_creatures[type_name];
+	CreatureType const* type = getType();
 	if (type) {
 		return type->outfit;
 	}
