@@ -1522,6 +1522,7 @@ void GUI::LoadPerspective() {
 
 			wxAuiPaneInfo& info = aui_manager->GetPane(palette);
 			aui_manager->LoadPaneInfo(wxstr(name), info);
+			info.Caption(TR("Palette")); // the saved layout keeps the caption of the language it was saved in
 
 			if (info.IsFloatable()) {
 				bool offscreen = true;
@@ -1558,7 +1559,7 @@ void GUI::LoadPerspective() {
 
 			wxAuiPaneInfo& info = aui_manager->GetPane(minimap);
 			info.Name("Minimap")
-				.Caption("Minimap")
+				.Caption(TR("Minimap"))
 				.Dockable(true)
 				.Floatable(true)
 				.CloseButton(true)
@@ -1586,6 +1587,7 @@ void GUI::LoadPerspective() {
 			if (ingame_preview && !savedLayout.empty()) {
 				wxAuiPaneInfo& info = aui_manager->GetPane(ingame_preview);
 				aui_manager->LoadPaneInfo(wxstr(savedLayout), info);
+				info.Caption(TR("Map Playtest"));
 				info.Show(true);
 			}
 		}
@@ -1628,9 +1630,9 @@ void GUI::SavePerspective() {
 SearchResultWindow* GUI::ShowSearchWindow(const wxString& caption /* = "Search Results" */, bool duplicateItems /* = false */) {
 	if (search_result_window == nullptr) {
 		search_result_window = newd SearchResultWindow(root);
-		aui_manager->AddPane(search_result_window, wxAuiPaneInfo().Caption(caption));
+		aui_manager->AddPane(search_result_window, wxAuiPaneInfo().Caption(TR(caption)));
 	} else {
-		aui_manager->GetPane(search_result_window).Caption(caption).Show();
+		aui_manager->GetPane(search_result_window).Caption(TR(caption)).Show();
 	}
 	search_result_window->SetDuplicateMode(duplicateItems);
 	aui_manager->Update();
@@ -1693,7 +1695,7 @@ PaletteWindow* GUI::CreatePalette() {
 	}
 
 	auto* palette = newd PaletteWindow(root, g_materials.tilesets);
-	aui_manager->AddPane(palette, wxAuiPaneInfo().Caption("Palette").TopDockable(false).BottomDockable(false));
+	aui_manager->AddPane(palette, wxAuiPaneInfo().Caption(TR("Palette")).TopDockable(false).BottomDockable(false));
 	aui_manager->Update();
 
 	// Make us the active palette
@@ -1781,7 +1783,7 @@ void GUI::CreateMinimap() {
 			minimap,
 			wxAuiPaneInfo()
 				.Name("Minimap")
-				.Caption("Minimap")
+				.Caption(TR("Minimap"))
 				.Right()
 				.Dockable(true)
 				.Floatable(true)
@@ -1843,7 +1845,7 @@ void GUI::CreateIngamePreview() {
 			ingame_preview,
 			wxAuiPaneInfo()
 				.Name("IngamePreview")
-				.Caption("Map Playtest")
+				.Caption(TR("Map Playtest"))
 				.Float()
 				.Dockable(true)
 				.CloseButton(true)
@@ -1923,7 +1925,7 @@ void GUI::RefreshView() {
 }
 
 void GUI::CreateLoadBar(wxString message, bool canCancel /* = false */) {
-	progressText = std::move(message);
+	progressText = TR(message);
 
 	progressFrom = 0;
 	progressTo = 100;
@@ -1933,7 +1935,7 @@ void GUI::CreateLoadBar(wxString message, bool canCancel /* = false */) {
 	destroyPending = false;
 
 	progressBar = new wxProgressDialog(
-		"Loading",
+		TR("Loading"),
 		progressText + " (0%)",
 		100,
 		root,
@@ -1962,14 +1964,15 @@ bool GUI::SetLoadIndeterminate(const wxString& message) {
 		return true;
 	}
 	const auto now = std::chrono::steady_clock::now();
-	if (message == progressText && currentProgress == -1 && now - lastProgressPump < std::chrono::milliseconds(100)) {
+	const wxString translatedMessage = TR(message);
+	if (translatedMessage == progressText && currentProgress == -1 && now - lastProgressPump < std::chrono::milliseconds(100)) {
 		return true;
 	}
-	progressText = message;
+	progressText = translatedMessage;
 	currentProgress = -1;
 	lastProgressPump = now;
 	progressUpdating = true;
-	const bool shouldContinue = progressBar->Pulse(message);
+	const bool shouldContinue = progressBar->Pulse(translatedMessage);
 	progressUpdating = false;
 	if (destroyPending) {
 		DestroyLoadBar();
@@ -1983,9 +1986,10 @@ bool GUI::SetLoadDone(int32_t done, const wxString& newMessage) {
 		return true;
 	}
 
-	const bool messageChanged = !newMessage.empty() && newMessage != progressText;
+	const wxString translatedMessage = newMessage.empty() ? newMessage : TR(newMessage);
+	const bool messageChanged = !translatedMessage.empty() && translatedMessage != progressText;
 	if (messageChanged) {
-		progressText = newMessage;
+		progressText = translatedMessage;
 	}
 
 	// currentProgress stores the scaled value, so the throttle has to compare
@@ -2453,7 +2457,7 @@ void GUI::ChangeFloor(int new_floor) {
 
 void GUI::SetStatusText(const wxString& text) {
 	if (root) {
-		root->SetStatusText(text, 0);
+		root->SetStatusText(TR(text), 0);
 	}
 }
 
@@ -2982,7 +2986,7 @@ long GUI::PopupDialog(wxWindow* parent, const wxString& title, const wxString& t
 		return wxID_ANY;
 	}
 
-	wxMessageDialog dlg(parent, text, title, style);
+	wxMessageDialog dlg(parent, TR(text), TR(title), style);
 	return dlg.ShowModal();
 }
 
@@ -2996,9 +3000,14 @@ void GUI::ListDialog(wxWindow* parent, const wxString& title, const wxArrayStrin
 	}
 
 	wxArrayString list_items(param_items);
+	if (i18n::IsActive()) {
+		for (wxString& entry : list_items) {
+			entry = TR(entry);
+		}
+	}
 
 	// Create the window
-	auto* dlg = newd wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, wxRESIZE_BORDER | wxCAPTION | wxCLOSE_BOX);
+	auto* dlg = newd wxDialog(parent, wxID_ANY, TR(title), wxDefaultPosition, wxDefaultSize, wxRESIZE_BORDER | wxCAPTION | wxCLOSE_BOX);
 
 	wxSizer* sizer = newd wxBoxSizer(wxVERTICAL);
 	auto* item_list = newd wxListBox(dlg, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr, wxLB_SINGLE);

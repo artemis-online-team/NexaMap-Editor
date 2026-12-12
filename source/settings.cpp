@@ -388,6 +388,7 @@ void Settings::IO(IOMode mode) {
 	String(PALETTE_FILTER_QUERY, "");
 	Int(THEME, 0);
 	Int(ACTIVE_THEME, -1);
+	Int(LANGUAGE, 0); // 0 = English, 1 = Portugues (Brasil)
 	String(SPAWN_CONVERTER_DIRECTORY, "");
 	Int(MAP_ITEM_ID_CONVERTER_MEMORY_LIMIT_GIB, 8);
 

@@ -241,7 +241,7 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 		return;
 	}
 	if (result.isFailed()) {
-		wxMessageBox("Analysis failed.", "Remove Unreachable Tiles", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Analysis failed.", "Remove Unreachable Tiles", wxOK | wxICON_ERROR, this);
 		return;
 	}
 
@@ -283,7 +283,7 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 			<< wxString::Format("\nAnalysis time:               %.1f ms\n", result.analysisTimeMs);
 
 	if (result.tilesToRemove == 0) {
-		wxMessageBox(summary + "\nNo tiles to remove.", "Remove Unreachable Tiles", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox(summary + "\nNo tiles to remove.", "Remove Unreachable Tiles", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -293,7 +293,7 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 	}
 	summary << "\nProceed with removal?";
 
-	int confirm = wxMessageBox(summary, "Remove Unreachable Tiles — Confirm", wxYES_NO | wxICON_WARNING, this);
+	int confirm = TRMessageBox(summary, "Remove Unreachable Tiles — Confirm", wxYES_NO | wxICON_WARNING, this);
 	if (confirm != wxYES) {
 		return;
 	}
@@ -303,7 +303,7 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 		std::string backupPath = MapBackupService::createBackup(*editor, this);
 
 		if (backupPath.empty()) {
-			int proceed = wxMessageBox(
+			int proceed = TRMessageBox(
 				"Failed to create backup.\n\nDo you want to continue without a backup?",
 				"Backup Failed",
 				wxYES_NO | wxICON_WARNING,
@@ -335,7 +335,7 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 	// Show result
 	wxString resultMsg;
 	resultMsg << wxString::Format("%s tiles removed.", formatCount(removed));
-	wxMessageBox(resultMsg, "Remove Unreachable Tiles", wxOK | wxICON_INFORMATION, this);
+	TRMessageBox(resultMsg, "Remove Unreachable Tiles", wxOK | wxICON_INFORMATION, this);
 
 	EndModal(wxID_OK);
 }

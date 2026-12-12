@@ -154,7 +154,7 @@ void SpawnExportWindow::OnFormatChanged(wxCommandEvent& WXUNUSED(event)) {
 bool SpawnExportWindow::ValidateFilename(const wxString& filename, const wxString& label) const {
 	const wxString trimmed = filename.Strip(wxString::both);
 	if (trimmed.empty() || wxFileName(trimmed).GetFullName() != trimmed || trimmed == "." || trimmed == "..") {
-		wxMessageBox(label + " must be a filename without folders.", "Invalid spawn filename", wxOK | wxICON_ERROR, const_cast<SpawnExportWindow*>(this));
+		TRMessageBox(label + " must be a filename without folders.", "Invalid spawn filename", wxOK | wxICON_ERROR, const_cast<SpawnExportWindow*>(this));
 		return false;
 	}
 	return true;
@@ -162,7 +162,7 @@ bool SpawnExportWindow::ValidateFilename(const wxString& filename, const wxStrin
 
 void SpawnExportWindow::OnConfirm(wxCommandEvent& WXUNUSED(event)) {
 	if (directoryPicker->GetPath().empty()) {
-		wxMessageBox("Select a destination folder.", "Missing destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select a destination folder.", "Missing destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	const bool modern = formatChoice->GetSelection() == 1;
@@ -175,7 +175,7 @@ void SpawnExportWindow::OnConfirm(wxCommandEvent& WXUNUSED(event)) {
 	const std::filesystem::path primary = options.directory / options.primaryFilename;
 	const std::filesystem::path npc = options.directory / options.npcFilename;
 	if (modern && FileSaveTransaction::PathsReferToSameFile(primary, npc)) {
-		wxMessageBox("Monster and NPC output files must be different.", "Invalid spawn filenames", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Monster and NPC output files must be different.", "Invalid spawn filenames", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (std::filesystem::exists(primary)) {
@@ -191,14 +191,14 @@ void SpawnExportWindow::OnConfirm(wxCommandEvent& WXUNUSED(event)) {
 		for (const auto& file : existing) {
 			names << "\n  " << wxstr(file.string());
 		}
-		if (wxMessageBox("The following spawn file(s) already exist:" + names + "\n\nOverwrite them?", "Confirm overwrite", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+		if (TRMessageBox("The following spawn file(s) already exist:" + names + "\n\nOverwrite them?", "Confirm overwrite", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 			return;
 		}
 	}
 	const ItemIdSpace targetSpace = modern ? ItemIdSpace::Client : ItemIdSpace::Server;
 	if (targetSpace != map.getItemIdSpace()) {
 		const ItemIdConversionPreview& conversion = modern ? serverToClientPreview : clientToServerPreview;
-		if ((conversion.missingItems > 0 || conversion.ambiguousItems > 0) && wxMessageBox(wxString::Format("Item ID conversion found %llu unmapped and %llu ambiguous occurrence(s).\n"
+		if ((conversion.missingItems > 0 || conversion.ambiguousItems > 0) && TRMessageBox(wxString::Format("Item ID conversion found %llu unmapped and %llu ambiguous occurrence(s).\n"
 																											"Unmapped IDs remain unchanged; ambiguous IDs use the preferred candidate.\n\nContinue?",
 																											static_cast<unsigned long long>(conversion.missingItems), static_cast<unsigned long long>(conversion.ambiguousItems)),
 																						   "Confirm item ID conversion", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this)

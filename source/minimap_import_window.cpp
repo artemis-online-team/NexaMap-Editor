@@ -385,7 +385,7 @@ namespace {
 			auto replacement = std::make_shared<MinimapImportDocument>();
 			std::string error;
 			if (!replacement->loadFromFile(nstr(dialog.GetPath()), error)) {
-				wxMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			document_ = std::move(replacement);
@@ -538,7 +538,7 @@ namespace {
 				return;
 			}
 			if (!g_items.typeExists(id) || !g_items[id].isGroundTile()) {
-				wxMessageBox("The selected Server ID is not a valid ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("The selected Server ID is not a valid ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			mappings_[selectedColor_] = static_cast<uint16_t>(id);
@@ -564,15 +564,15 @@ namespace {
 			}
 			const uint64_t mapped = CountMappedTiles();
 			if (mapped == 0) {
-				wxMessageBox("No minimap color is mapped to a ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("No minimap color is mapped to a ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			if (mode != newMapMode && !g_gui.GetCurrentEditor()) {
-				wxMessageBox("Open a map before using this import mode.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("Open a map before using this import mode.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			const wxString operation = mode == newMapMode ? "create a new editable skeleton map" : (mode == mergeEmptyMode ? "add grounds only where the current map has no ground" : "replace grounds while preserving other items");
-			if (wxMessageBox(wxString::Format("This will %s using up to %llu mapped minimap tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mapped)), "Confirm Minimap Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+			if (TRMessageBox(wxString::Format("This will %s using up to %llu mapped minimap tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mapped)), "Confirm Minimap Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
 				return;
 			}
 			if (mode == newMapMode) {
@@ -585,7 +585,7 @@ namespace {
 		void ApplyOverlay() {
 			MapTab* tab = g_gui.GetCurrentMapTab();
 			if (!tab || !tab->GetCanvas()) {
-				wxMessageBox("Open a map before attaching a reference overlay.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("Open a map before attaching a reference overlay.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			tab->GetCanvas()->SetMinimapImportOverlay(document_, static_cast<uint8_t>(std::round(opacitySlider_->GetValue() * 255.0 / 100.0)));
@@ -622,12 +622,12 @@ namespace {
 			} catch (const std::exception& exception) {
 				editor->map.clear(true);
 				editor->map.clearChanges();
-				wxMessageBox(wxString::Format("Import failed: %s\nThe incomplete skeleton map was cleared.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxString::Format("Import failed: %s\nThe incomplete skeleton map was cleared.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			} catch (...) {
 				editor->map.clear(true);
 				editor->map.clearChanges();
-				wxMessageBox("Import failed unexpectedly. The incomplete skeleton map was cleared.", "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox("Import failed unexpectedly. The incomplete skeleton map was cleared.", "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			progress.Update(100);
@@ -638,7 +638,7 @@ namespace {
 			editor->map.setMapDescription("Editable skeleton generated from " + document_->getSourcePath());
 			editor->map.doChange();
 			FinishApplyView();
-			wxMessageBox(wxString::Format("Created %llu editable ground tiles.\nUse File > Save As to save the map as .otbm.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format("Created %llu editable ground tiles.\nUse File > Save As to save the map as .otbm.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -680,7 +680,7 @@ namespace {
 				});
 				batch->addAndCommitAction(action.release());
 				if (batch->size() == 0) {
-					wxMessageBox("No eligible current-map tile changed.", "Import Minimap", wxOK | wxICON_INFORMATION, this);
+					TRMessageBox("No eligible current-map tile changed.", "Import Minimap", wxOK | wxICON_INFORMATION, this);
 					return;
 				}
 				editor->actionQueue->addBatch(batch.release());
@@ -688,7 +688,7 @@ namespace {
 				if (batch) {
 					batch->rollback();
 				}
-				wxMessageBox(wxString::Format("Import failed: %s\nAll committed chunks were rolled back.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxString::Format("Import failed: %s\nAll committed chunks were rolled back.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			progress.Update(100);
@@ -697,7 +697,7 @@ namespace {
 			editor->map.setHeight(std::min(MAP_MAX_HEIGHT, std::max(editor->map.getHeight(), bounds.maxY + 1)));
 			editor->map.doChange();
 			FinishApplyView();
-			wxMessageBox(wxString::Format("Applied %llu ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format("Applied %llu ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -765,7 +765,7 @@ bool RunMinimapImport(wxWindow* parent) {
 	std::string error;
 	if (!document->loadFromFile(nstr(fileDialog.GetPath()), error)) {
 		wxLogWarning("Minimap import failed: " + wxstr(error));
-		wxMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 	wxLogMessage(wxString::Format("Minimap import: parsed %llu seen tiles in %zu blocks; opening preview.", static_cast<unsigned long long>(document->getTileCount()), document->getBlockCount()));

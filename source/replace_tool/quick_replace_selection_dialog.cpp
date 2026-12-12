@@ -533,7 +533,7 @@ void QuickReplaceSelectionDialog::OnChooseReplacement(wxCommandEvent& WXUNUSED(e
 	DoodadBrush* selectedDoodadBrush = dialog.GetResultDoodadBrush();
 	const QuickReplaceCategory selectedCategory = selectedDoodadBrush ? QuickReplaceCategory::Doodad : ClassifyItemType(selectedType);
 	if (sameCategoryCheck_->GetValue() && selectedCategory != source->category) {
-		wxMessageBox(
+		TRMessageBox(
 			wxString::Format(
 				"The selected item is %s, but the source is %s. Choose an item from the same category or turn off the category filter.",
 				QuickReplaceCategoryName(selectedCategory),
@@ -583,7 +583,7 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 		return;
 	}
 	if (!removeTarget_ && !sameCategoryCheck_->GetValue() && source->category != targetCategory_) {
-		const int answer = wxMessageBox(
+		const int answer = TRMessageBox(
 			wxString::Format(
 				"Replace %s ID %u with %s ID %u?\n\nThis changes the item category and may alter specialized item state.",
 				QuickReplaceCategoryName(source->category),
@@ -637,7 +637,7 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 		return;
 	}
 	if (result.doodadOutsideScopeTiles != 0) {
-		const int answer = wxMessageBox(
+		const int answer = TRMessageBox(
 			wxString::Format(
 				"This Doodad extends outside the selected area and will modify %zu neighboring tile%s.\n\nContinue?",
 				result.doodadOutsideScopeTiles,

@@ -290,6 +290,8 @@ MainMenuBar::MainMenuBar(MainFrame* frame) :
 	for (size_t i = 0; i < 10; ++i) {
 		frame->Connect(static_cast<int>(recentFiles.GetBaseId() + i), wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler(MainMenuBar::OnOpenRecent), nullptr, this);
 	}
+	frame->Connect(LANGUAGE_MENU_ENGLISH, wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler(MainMenuBar::OnLanguageEnglish), nullptr, this);
+	frame->Connect(LANGUAGE_MENU_PORTUGUESE, wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler(MainMenuBar::OnLanguagePortuguese), nullptr, this);
 }
 
 MainMenuBar::~MainMenuBar() {
@@ -722,6 +724,8 @@ bool MainMenuBar::Load(const FileName& path, wxArrayString& warnings, wxString& 
 		}
 	}
 
+	AppendLanguageMenu();
+
 	/*
 	// Create accelerator table
 	accelerator_table = newd wxAcceleratorTable(accelerators.size(), &accelerators[0]);
@@ -734,6 +738,37 @@ bool MainMenuBar::Load(const FileName& path, wxArrayString& warnings, wxString& 
 	Update();
 	LoadValues();
 	return true;
+}
+
+void MainMenuBar::AppendLanguageMenu() {
+	// Same text in both languages so it can always be found.
+	auto* menu = newd wxMenu;
+	wxMenuItem* english = menu->AppendRadioItem(LANGUAGE_MENU_ENGLISH, "English", "Use NexaMap Editor in English.");
+	wxMenuItem* portuguese = menu->AppendRadioItem(LANGUAGE_MENU_PORTUGUESE, wxString::FromUTF8("Português (Brasil)"), wxString::FromUTF8("Usar o NexaMap Editor em português do Brasil."));
+	if (i18n::GetPreferredLanguage() == i18n::Language::Portuguese) {
+		portuguese->Check(true);
+	} else {
+		english->Check(true);
+	}
+	menubar->Append(menu, "Idioma / Language");
+}
+
+void MainMenuBar::OnLanguageEnglish(wxCommandEvent& WXUNUSED(event)) {
+	if (i18n::GetPreferredLanguage() != i18n::Language::English) {
+		i18n::SwitchLanguage(i18n::Language::English, frame);
+	}
+}
+
+void MainMenuBar::OnLanguagePortuguese(wxCommandEvent& WXUNUSED(event)) {
+	if (i18n::GetPreferredLanguage() != i18n::Language::Portuguese) {
+		i18n::SwitchLanguage(i18n::Language::Portuguese, frame);
+	}
+	// The radio item must follow the preference (the switch may fail when the table is missing).
+	if (i18n::GetPreferredLanguage() == i18n::Language::English) {
+		if (wxMenuItem* item = menubar->FindItem(LANGUAGE_MENU_ENGLISH)) {
+			item->Check(true);
+		}
+	}
 }
 
 wxObject* MainMenuBar::LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayString& warnings, wxString& error) {
@@ -762,9 +797,9 @@ wxObject* MainMenuBar::LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayStri
 		// If not, we just return the item and the parent function
 		// is responsible for adding us to wherever
 		if (parent) {
-			parent->AppendSubMenu(menu, wxstr(name));
+			parent->AppendSubMenu(menu, TR(wxstr(name)));
 		} else {
-			menu->SetTitle((name));
+			menu->SetTitle(TR(wxstr(name)));
 		}
 		return menu;
 	} else if (nodeName == "item") {
@@ -800,8 +835,8 @@ wxObject* MainMenuBar::LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayStri
 
 		wxMenuItem* tmp = parent->Append(
 			MAIN_FRAME_MENU + act.id, // ID
-			wxstr(name), // Title of button
-			wxstr(help), // Help text
+			TR(wxstr(name)), // Title of button (translated when Portuguese is active)
+			TR(wxstr(help)), // Help text
 			act.kind // Kind of item
 		);
 		items[MenuBar::ActionID(act.id)].push_back(tmp);
@@ -948,7 +983,7 @@ void MainMenuBar::OnWholeMapMigration(wxCommandEvent& WXUNUSED(event)) {
 void MainMenuBar::OnProceduralMapGenerator(wxCommandEvent& WXUNUSED(event)) {
 	Editor* editor = g_gui.GetCurrentEditor();
 	if (!editor) {
-		wxMessageBox("Open a map before using the Procedural Map Generator.", "Procedural Map Generator", wxOK | wxICON_INFORMATION, frame);
+		TRMessageBox("Open a map before using the Procedural Map Generator.", "Procedural Map Generator", wxOK | wxICON_INFORMATION, frame);
 		return;
 	}
 	static_cast<void>(RunProceduralMapGenerator(frame, *editor, g_gui.GetCurrentFloor()));
@@ -981,7 +1016,7 @@ namespace {
 		if (ok) {
 			g_gui.ListDialog(npcs ? "NPC Lua loader warnings" : "Monster Lua loader warnings", warnings);
 		} else {
-			wxMessageBox(error, "Error", wxOK | wxICON_INFORMATION, parent);
+			TRMessageBox(error, "Error", wxOK | wxICON_INFORMATION, parent);
 		}
 		return ok;
 	}
@@ -1016,7 +1051,7 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 			if (ok) {
 				g_gui.ListDialog("Monster loader errors", warnings);
 			} else {
-				wxMessageBox("Error OT data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
+				TRMessageBox("Error OT data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
 			}
 		}
 	} else if (selection == 1) {
@@ -1034,7 +1069,7 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 			if (ok) {
 				g_gui.ListDialog("Lua creature loader warnings", warnings);
 			} else {
-				wxMessageBox("Error Lua data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
+				TRMessageBox("Error Lua data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
 			}
 		}
 	} else if (selection == 2) {
@@ -1045,7 +1080,7 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 		const bool loadedMonsters = ImportCreatureLuaDirectory(g_gui.root, "Select monsters Lua directory", false, wxstr(g_settings.getString(Config::MONSTERS_LUA_DIRECTORY)), false);
 		const bool loadedNpcs = ImportCreatureLuaDirectory(g_gui.root, "Select NPCs Lua directory", true, wxstr(g_settings.getString(Config::NPCS_LUA_DIRECTORY)), false);
 		if (!loadedMonsters && !loadedNpcs) {
-			wxMessageBox("No configured Lua directories were found. Set them in Preferences or select a Lua directory from the import menu.", "Import Monsters/NPC", wxOK | wxICON_INFORMATION, g_gui.root);
+			TRMessageBox("No configured Lua directories were found. Set them in Preferences or select a Lua directory from the import menu.", "Import Monsters/NPC", wxOK | wxICON_INFORMATION, g_gui.root);
 			return;
 		}
 	}
@@ -1088,7 +1123,7 @@ void MainMenuBar::OnExportSpawns(wxCommandEvent& WXUNUSED(event)) {
 		? SpawnFormatIO::SaveCanaryCrystal(document, options.directory / options.primaryFilename, options.directory / options.npcFilename)
 		: SpawnFormatIO::SaveTfs(document, options.directory / options.primaryFilename);
 	if (!result.success) {
-		wxMessageBox(wxstr(result.error), "Spawn export failed", wxOK | wxICON_ERROR, frame);
+		TRMessageBox(wxstr(result.error), "Spawn export failed", wxOK | wxICON_ERROR, frame);
 		return;
 	}
 
@@ -1099,7 +1134,7 @@ void MainMenuBar::OnExportSpawns(wxCommandEvent& WXUNUSED(event)) {
 	for (const std::string& warning : result.warnings) {
 		message << "\n\nWarning: " << wxstr(warning);
 	}
-	wxMessageBox(message, "Spawn export complete", wxOK | wxICON_INFORMATION, frame);
+	TRMessageBox(message, "Spawn export complete", wxOK | wxICON_INFORMATION, frame);
 }
 
 void MainMenuBar::OnDebugViewDat(wxCommandEvent& WXUNUSED(event)) {
@@ -1467,7 +1502,7 @@ namespace CorpseSearch {
 			}
 			wxFile file(dialog.GetPath(), wxFile::write);
 			if (!file.IsOpened() || !file.Write(reportText->GetValue())) {
-				wxMessageBox("The corpse report could not be saved.", "Save failed", wxOK | wxICON_ERROR, this);
+				TRMessageBox("The corpse report could not be saved.", "Save failed", wxOK | wxICON_ERROR, this);
 			}
 		}
 

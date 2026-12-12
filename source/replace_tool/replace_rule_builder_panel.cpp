@@ -99,7 +99,7 @@ ReplaceRuleBuilderPanel::ReplaceRuleBuilderPanel(wxWindow* parent, Listener* lis
 		}
 	});
 	clearButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-		if (editor.GetRules().empty() || wxMessageBox("Clear all replacement rules?", "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+		if (editor.GetRules().empty() || TRMessageBox("Clear all replacement rules?", "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 			return;
 		}
 		editor.Clear();

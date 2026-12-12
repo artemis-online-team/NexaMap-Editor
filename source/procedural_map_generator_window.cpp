@@ -1129,7 +1129,7 @@ void ProceduralGeneratorDialog::StartGeneration(bool randomizeSeed) {
 	wxString error;
 	auto request = ReadRequest(error);
 	if (!error.empty()) {
-		wxMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	StopWorker();
@@ -1168,12 +1168,12 @@ void ProceduralGeneratorDialog::StartGeneration(bool randomizeSeed) {
 	} catch (const std::exception& exception) {
 		SetGeneratingState(false);
 		statusText->SetLabel("Could not start the generation worker.");
-		wxMessageBox(wxString("Could not start the generation worker: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString("Could not start the generation worker: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	} catch (...) {
 		SetGeneratingState(false);
 		statusText->SetLabel("Could not start the generation worker.");
-		wxMessageBox("Could not start the generation worker.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not start the generation worker.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	workerTimer->Start(kWorkerTimerIntervalMs);
@@ -1211,13 +1211,13 @@ void ProceduralGeneratorDialog::OnBrushTimer(wxTimerEvent&) {
 		}
 	} catch (const std::bad_alloc&) {
 		statusText->SetLabel("Not enough memory to load the active-client brush catalog.");
-		wxMessageBox("Not enough memory to load the active-client brush catalog.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Not enough memory to load the active-client brush catalog.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 	} catch (const std::exception& exception) {
 		statusText->SetLabel("Could not load the active-client brush catalog.");
-		wxMessageBox(wxString("Could not load active-client brushes: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString("Could not load active-client brushes: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 	} catch (...) {
 		statusText->SetLabel("Could not load the active-client brush catalog.");
-		wxMessageBox("An unexpected failure occurred while loading active-client brushes.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox("An unexpected failure occurred while loading active-client brushes.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 	}
 }
 
@@ -1256,7 +1256,7 @@ void ProceduralGeneratorDialog::OnWorkerTimer(wxTimerEvent&) {
 		statusText->SetLabel(wxstr(error));
 		SetGeneratingState(false);
 		if (error != "Generation cancelled." && !closing) {
-			wxMessageBox(wxstr(error), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxstr(error), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		}
 		return;
 	}
@@ -1288,14 +1288,14 @@ void ProceduralGeneratorDialog::OnWorkerTimer(wxTimerEvent&) {
 		previewPanel->SetPlan(nullptr, {}, launchFloor);
 		statusText->SetLabel("Not enough memory to finish the preview.");
 		SetGeneratingState(false);
-		wxMessageBox("Not enough memory to finish the preview.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Not enough memory to finish the preview.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	} catch (const std::exception& exception) {
 		plan.reset();
 		previewPanel->SetPlan(nullptr, {}, launchFloor);
 		statusText->SetLabel("Could not finish the preview.");
 		SetGeneratingState(false);
-		wxMessageBox(wxString("Could not finish the preview: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString("Could not finish the preview: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	statusText->SetLabel(plan->hasErrors() ? "Preview generated with validation errors. Review the Validation tab." : "Preview ready. The open map is still unchanged.");
@@ -1388,7 +1388,7 @@ void ProceduralGeneratorDialog::OnInterpretBrief(wxCommandEvent&) {
 	if (!interpreted.unknown.empty()) {
 		summary += "\nUnknown (ignored): " + JoinWords(interpreted.unknown);
 	}
-	const int answer = wxMessageBox("Interpreted configuration:\n\n" + summary + "\n\nApply this interpretation to the structured controls?", "Confirm Generation Brief", wxYES_NO | wxICON_QUESTION, this);
+	const int answer = TRMessageBox("Interpreted configuration:\n\n" + summary + "\n\nApply this interpretation to the structured controls?", "Confirm Generation Brief", wxYES_NO | wxICON_QUESTION, this);
 	interpretedText->SetLabel("Interpreted configuration:\n" + summary);
 	interpretedText->Wrap(760);
 	if (answer != wxYES) {
@@ -1475,7 +1475,7 @@ bool ProceduralGeneratorDialog::ConfirmDestructiveApply() const {
 		modeText, impact.eligibleTiles, impact.groundsReplaced, impact.bordersRemoved, impact.wallsRemoved, impact.objectsRemoved,
 		impact.blockingObjectsRemoved, impact.skippedProtectedTiles, impact.objectsPreserved
 	);
-	return wxMessageBox(message, "Confirm generated map changes", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, const_cast<ProceduralGeneratorDialog*>(this)) == wxYES;
+	return TRMessageBox(message, "Confirm generated map changes", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, const_cast<ProceduralGeneratorDialog*>(this)) == wxYES;
 }
 
 bool ProceduralGeneratorDialog::ApplyPlan(wxString& error) {
@@ -1684,7 +1684,7 @@ void ProceduralGeneratorDialog::OnApply(wxCommandEvent&) {
 	const auto currentRequest = ReadRequest(requestError);
 	if (!requestError.empty() || !plan || !RequestsEquivalent(currentRequest, plan->request)) {
 		const wxString message = requestError.empty() ? wxString("Settings changed after the preview was generated. Generate a new preview before applying.") : requestError;
-		wxMessageBox(message, "Procedural Map Generator", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox(message, "Procedural Map Generator", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	if (!ConfirmDestructiveApply()) {
@@ -1693,7 +1693,7 @@ void ProceduralGeneratorDialog::OnApply(wxCommandEvent&) {
 	statusText->SetLabel("Applying with active-client brushes and one Undo transaction...");
 	wxString error;
 	if (!ApplyPlan(error)) {
-		wxMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		statusText->SetLabel("Apply failed; the original map was preserved.");
 		return;
 	}
@@ -1707,7 +1707,7 @@ void ProceduralGeneratorDialog::OnSavePreset(wxCommandEvent&) {
 	wxString error;
 	const auto request = ReadRequest(error);
 	if (!error.empty()) {
-		wxMessageBox(error, "Save Preset", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Save Preset", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	wxFileDialog dialog(this, "Save procedural preset", wxEmptyString, "procedural-preset.json", "JSON preset (*.json)|*.json", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
@@ -1751,7 +1751,7 @@ void ProceduralGeneratorDialog::OnSavePreset(wxCommandEvent&) {
 			throw std::runtime_error("Could not finish writing the preset file.");
 		}
 	} catch (const std::exception& exception) {
-		wxMessageBox(wxString::FromUTF8(exception.what()), "Save Preset", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString::FromUTF8(exception.what()), "Save Preset", wxOK | wxICON_ERROR, this);
 	}
 }
 
@@ -1772,7 +1772,7 @@ void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
 		}
 		const int savedClient = json.value("clientVersion", -1);
 		if (savedClient != g_gui.GetCurrentVersionID()) {
-			wxMessageBox("This preset was saved for a different client version. Brush names will be validated against the currently active client; missing brushes will remain unselected.", "Client version changed", wxOK | wxICON_WARNING, this);
+			TRMessageBox("This preset was saved for a different client version. Brush names will be validated against the currently active client; missing brushes will remain unselected.", "Client version changed", wxOK | wxICON_WARNING, this);
 		}
 		presetChoice->SetSelection(std::clamp(json.value("preset", 0), 0, static_cast<int>(ProceduralMap::Preset::Count) - 1));
 		seedText->SetValue(wxString::Format("%llu", static_cast<unsigned long long>(json.value("seed", uint64_t { 1 }))));
@@ -1829,7 +1829,7 @@ void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
 				message += "\n- " + wxstr(name);
 			}
 			message += "\n\nThey were left unselected. Choose compatible brushes from the active client before generating.";
-			wxMessageBox(message, "Missing active-client brushes", wxOK | wxICON_WARNING, this);
+			TRMessageBox(message, "Missing active-client brushes", wxOK | wxICON_WARNING, this);
 		}
 		// Invalidate preview before clearing plan
 		if (previewPanel) {
@@ -1840,7 +1840,7 @@ void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
 		regenerateButton->Enable(false);
 		statusText->SetLabel("Preset loaded and validated by brush name. Generate a new preview.");
 	} catch (const std::exception& exception) {
-		wxMessageBox(wxString::FromUTF8(exception.what()), "Load Preset", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString::FromUTF8(exception.what()), "Load Preset", wxOK | wxICON_ERROR, this);
 	}
 }
 
@@ -1861,11 +1861,11 @@ bool RunProceduralMapGenerator(wxWindow* parent, Editor& editor, int currentFloo
 		ProceduralGeneratorDialog dialog(parent, editor, currentFloor, initialBrief, initialWidth, initialHeight);
 		return dialog.ShowModal() == wxID_OK;
 	} catch (const std::bad_alloc&) {
-		wxMessageBox("Not enough memory to open the Procedural Map Generator for this selection.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
+		TRMessageBox("Not enough memory to open the Procedural Map Generator for this selection.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
 	} catch (const std::exception& exception) {
-		wxMessageBox(wxString("Could not open the Procedural Map Generator: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxString("Could not open the Procedural Map Generator: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
 	} catch (...) {
-		wxMessageBox("Could not open the Procedural Map Generator because of an unexpected failure.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
+		TRMessageBox("Could not open the Procedural Map Generator because of an unexpected failure.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
 	}
 	return false;
 }

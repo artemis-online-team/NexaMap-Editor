@@ -711,13 +711,13 @@ void MapCanvas::UpdatePositionStatus(int x, int y) {
 	Tile* tile = editor.map.getTile(map_x, map_y, floor);
 	if (tile) {
 		if (tile->spawn && g_settings.getInteger(Config::SHOW_SPAWNS)) {
-			ss << "Spawn radius: " << tile->spawn->getSize();
+			ss << TR("Spawn radius: ") << tile->spawn->getSize();
 		} else if (tile->creature && g_settings.getInteger(Config::SHOW_CREATURES)) {
-			ss << (tile->creature->isNpc() ? "NPC" : "Monster");
-			ss << " \"" << wxstr(tile->creature->getName()) << "\" spawntime: " << tile->creature->getSpawnTime();
-			ss << " weight: " << tile->creature->getWeight();
+			ss << (tile->creature->isNpc() ? wxString("NPC") : TR("Monster"));
+			ss << " \"" << wxstr(tile->creature->getName()) << TR("\" spawntime: ") << tile->creature->getSpawnTime();
+			ss << TR(" weight: ") << tile->creature->getWeight();
 		} else if (Item* item = tile->getTopItem()) {
-			ss << "Item \"" << wxstr(item->getName()) << "\"";
+			ss << TR("Item \"") << wxstr(item->getName()) << "\"";
 			ss << " id:" << item->getID();
 			ss << " cid:" << item->getClientID();
 			if (item->getUniqueID()) {
@@ -729,13 +729,13 @@ void MapCanvas::UpdatePositionStatus(int x, int y) {
 			if (item->hasWeight()) {
 				wxString s;
 				s.Printf("%.2f", item->getWeight());
-				ss << " weight: " << s;
+				ss << TR(" weight: ") << s;
 			}
 		} else {
-			ss << "Nothing";
+			ss << TR("Nothing");
 		}
 		if (tile->hasZone()) {
-			ss << " | Zones: ";
+			ss << TR(" | Zones: ");
 			size_t remaining = tile->zones.size();
 			for (unsigned int zoneId : tile->zones) {
 				ss << zoneId;
@@ -749,7 +749,7 @@ void MapCanvas::UpdatePositionStatus(int x, int y) {
 			}
 		}
 	} else {
-		ss << "Nothing";
+		ss << TR("Nothing");
 	}
 
 	g_gui.root->SetStatusText(ss, 1);
@@ -761,7 +761,7 @@ void MapCanvas::UpdateZoomStatus() {
 	}
 	int percentage = (int)((1.0 / zoom) * 100);
 	wxString ss;
-	ss << "zoom: " << percentage << "%";
+	ss << TR("zoom: ") << percentage << "%";
 	g_gui.root->SetStatusText(ss, 3);
 }
 

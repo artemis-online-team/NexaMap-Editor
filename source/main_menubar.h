@@ -375,6 +375,10 @@ public:
 	const std::map<std::string, MenuBar::Action*>& GetActions() const {
 		return actions;
 	}
+	// Language menu ("Idioma / Language"): English or Portuguese (Brazil)
+	void OnLanguageEnglish(wxCommandEvent& event);
+	void OnLanguagePortuguese(wxCommandEvent& event);
+
 	// Update menu item labels to match current HotkeyManager effective keys
 	void UpdateLabelHotkeys();
 	bool DispatchAction(MenuBar::ActionID actionId);
@@ -385,6 +389,8 @@ protected:
 
 	// Load and returns a menu item, also sets accelerator
 	wxObject* LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayString& warnings, wxString& error);
+	// Appends the "Idioma / Language" menu (built in code, so it exists with any menubar.xml)
+	void AppendLanguageMenu();
 	// Checks the items in the menus according to the settings (in config)
 	void LoadValues();
 	void SearchItems(bool unique, bool action, bool container, bool writable, bool zones, bool onSelection = false);

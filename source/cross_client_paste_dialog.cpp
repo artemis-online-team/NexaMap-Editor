@@ -355,7 +355,7 @@ namespace {
 		void SelectDestination(uint16_t destinationId, bool reportError = false) {
 			if (!CrossClientClipboard::isCompatibleDestination(row.source, destinationId)) {
 				if (reportError) {
-					wxMessageBox(
+					TRMessageBox(
 						"That ID does not exist in the destination or has an incompatible item type. Choose an item from the compatible list.",
 						"Destination item not compatible",
 						wxOK | wxICON_WARNING,
@@ -644,7 +644,7 @@ void CrossClientPasteDialog::ResolveRow(size_t rowIndex) {
 	}
 	wxString error;
 	if (!CrossClientClipboard::resolveMapping(analysis, rowIndex, dialog.GetDestinationId(), error)) {
-		wxMessageBox(error, "Could not map destination item", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Could not map destination item", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	RefreshState();
@@ -666,10 +666,10 @@ void CrossClientPasteDialog::ApplyRecommendedMappings() {
 		}
 	}
 	if (mappings.empty()) {
-		wxMessageBox("No unresolved item has a unique, high-confidence visual match. Review uncertain items manually.", "No compatible automatic matches", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("No unresolved item has a unique, high-confidence visual match. Review uncertain items manually.", "No compatible automatic matches", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
-	const int answer = wxMessageBox(
+	const int answer = TRMessageBox(
 		wxString::Format("Auto-map %zu item types using high-confidence visual matches without close alternatives?\n\nThis only updates the review. You can inspect or change every mapping before Apply & Paste.", mappings.size()),
 		"Review automatic mappings",
 		wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION,

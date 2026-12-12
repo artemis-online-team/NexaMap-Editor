@@ -533,8 +533,8 @@ void ZonesPalettePanel::OnClickDeleteZone(wxCommandEvent&) {
 		+ name + " from every tile in the map.\n"
 				 "This operation is stored as one undo/redo action."
 	);
-	wxMessageDialog dialog(this, message, "Delete Zone", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING);
-	dialog.SetYesNoLabels("Delete", "Cancel");
+	wxMessageDialog dialog(this, TR(message), TR("Delete Zone"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING);
+	dialog.SetYesNoLabels(TR("Delete"), TR("Cancel"));
 	if (dialog.ShowModal() != wxID_YES) {
 		return;
 	}
@@ -872,7 +872,7 @@ void ZonesPalettePanel::OnClickImportZone(wxCommandEvent&) {
 
 	if (invalidDefinitions != 0 || duplicateDefinitions != 0) {
 		const std::string report = "Import aborted before changing the map.\n\nInvalid zone definitions: " + std::to_string(invalidDefinitions) + "\nDuplicate names or IDs in file: " + std::to_string(duplicateDefinitions);
-		wxMessageBox(wxstr(report), "Zone Import Error", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxstr(report), "Zone Import Error", wxOK | wxICON_ERROR, this);
 		g_gui.SetStatusText("Zone import aborted: invalid or duplicate definitions.");
 		return;
 	}
@@ -886,8 +886,8 @@ void ZonesPalettePanel::OnClickImportZone(wxCommandEvent&) {
 
 	if (conflicts != 0 || invalidPositions != 0) {
 		const std::string report = "Zone import validation found issues:\n\nConflicting zones (kept unchanged): " + std::to_string(conflicts) + "\nInvalid positions (skipped): " + std::to_string(invalidPositions) + "\n\nImport all remaining valid data as one undoable action?";
-		wxMessageDialog confirm(this, wxstr(report), "Confirm Zone Import", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING);
-		confirm.SetYesNoLabels("Import", "Cancel");
+		wxMessageDialog confirm(this, TR(wxstr(report)), TR("Confirm Zone Import"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING);
+		confirm.SetYesNoLabels(TR("Import"), TR("Cancel"));
 		if (confirm.ShowModal() != wxID_YES) {
 			return;
 		}

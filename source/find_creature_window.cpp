@@ -190,7 +190,7 @@ void FindCreatureDialog::OnListDoubleClick(wxCommandEvent& event) {
 
 void FindCreatureDialog::OnClickOK(wxCommandEvent& WXUNUSED(event)) {
 	if (getQuery().empty()) {
-		wxMessageBox(wxString::FromUTF8("Digite o nome de um monstro ou NPC (ou escolha na lista)."), GetTitle(), wxOK | wxICON_INFORMATION, this);
+		TRMessageBox(wxString::FromUTF8("Digite o nome de um monstro ou NPC (ou escolha na lista)."), GetTitle(), wxOK | wxICON_INFORMATION, this);
 		name_text->SetFocus();
 		return;
 	}

@@ -103,7 +103,7 @@ namespace {
 		if (document.getColors().size() <= maximumExactColors) {
 			return true;
 		}
-		const int result = wxMessageBox(
+		const int result = TRMessageBox(
 			wxString::Format(
 				"This PNG contains %llu opaque colors, but exact mode supports at most %llu.\n\nSimplify the colors now?",
 				static_cast<unsigned long long>(document.getColors().size()),
@@ -116,7 +116,7 @@ namespace {
 		}
 		std::string error;
 		if (!document.quantizeColors(6, error)) {
-			wxMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, parent);
+			TRMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, parent);
 			return false;
 		}
 		return true;
@@ -353,7 +353,7 @@ namespace {
 			std::string error;
 			if (!LoadPng(dialog.GetPath(), *replacement, error) || !LimitColorCount(this, *replacement)) {
 				if (!error.empty()) {
-					wxMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, this);
+					TRMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, this);
 				}
 				return;
 			}
@@ -368,7 +368,7 @@ namespace {
 			if (selection == 0) {
 				document_->restoreOriginalColors();
 				if (document_->getColors().size() > maximumExactColors) {
-					wxMessageBox(wxString::Format("Exact mode supports at most %llu colors. The palette was simplified so every color remains editable.", static_cast<unsigned long long>(maximumExactColors)), "PNG Color Palette", wxOK | wxICON_INFORMATION, this);
+					TRMessageBox(wxString::Format("Exact mode supports at most %llu colors. The palette was simplified so every color remains editable.", static_cast<unsigned long long>(maximumExactColors)), "PNG Color Palette", wxOK | wxICON_INFORMATION, this);
 					std::string error;
 					document_->quantizeColors(6, error);
 					palette_->SetSelection(1);
@@ -377,7 +377,7 @@ namespace {
 				static constexpr uint8_t levels[] = { 6, 5, 4, 3, 2 };
 				std::string error;
 				if (!document_->quantizeColors(levels[selection - 1], error)) {
-					wxMessageBox(wxstr(error), "PNG Color Palette", wxOK | wxICON_ERROR, this);
+					TRMessageBox(wxstr(error), "PNG Color Palette", wxOK | wxICON_ERROR, this);
 					return;
 				}
 			}
@@ -516,7 +516,7 @@ namespace {
 				return;
 			}
 			if (!g_items.typeExists(id) || !g_items[id].isGroundTile()) {
-				wxMessageBox("The selected Server ID is not a valid ground item for the loaded client.", "Import PNG", wxOK | wxICON_WARNING, this);
+				TRMessageBox("The selected Server ID is not a valid ground item for the loaded client.", "Import PNG", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			mappings_[selectedColor_] = static_cast<uint16_t>(id);
@@ -546,7 +546,7 @@ namespace {
 				return true;
 			}
 			if (!g_items.typeExists(id) || !g_items[id].isGroundTile()) {
-				wxMessageBox(label + " must be 0 (skip) or a valid ground Server ID.", "Import PNG", wxOK | wxICON_WARNING, this);
+				TRMessageBox(label + " must be 0 (skip) or a valid ground Server ID.", "Import PNG", wxOK | wxICON_WARNING, this);
 				return false;
 			}
 			return true;
@@ -564,21 +564,21 @@ namespace {
 			}
 			const int mode = modeChoice_->GetSelection();
 			if (mode != newMapMode && !g_gui.GetCurrentEditor()) {
-				wxMessageBox("Open a map before using this import mode.", "Import PNG", wxOK | wxICON_WARNING, this);
+				TRMessageBox("Open a map before using this import mode.", "Import PNG", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			std::string error;
 			uint64_t mappedTiles = 0;
 			if (!document_->countMappedTiles(mappings_, options, mappedTiles, error)) {
-				wxMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			if (mappedTiles == 0) {
-				wxMessageBox("No PNG color is mapped to a ground item.", "Import PNG", wxOK | wxICON_WARNING, this);
+				TRMessageBox("No PNG color is mapped to a ground item.", "Import PNG", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			const wxString operation = mode == newMapMode ? "create a new editable map" : (mode == mergeEmptyMode ? "add grounds to empty tiles" : "replace existing grounds");
-			if (wxMessageBox(wxString::Format("This will %s using %llu real ground tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mappedTiles)), "Confirm PNG Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+			if (TRMessageBox(wxString::Format("This will %s using %llu real ground tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mappedTiles)), "Confirm PNG Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
 				return;
 			}
 			wxLogMessage(wxString::Format("PNG import: %s, %dx%d source, %llu mapped output tiles.", sourcePath_, document_->getWidth(), document_->getHeight(), static_cast<unsigned long long>(mappedTiles)));
@@ -621,7 +621,7 @@ namespace {
 				editor.map.clear(true);
 				editor.map.clearChanges();
 				const wxString message = cancelledByUser ? wxString("PNG import cancelled. The incomplete new map was cleared.") : wxstr(error);
-				wxMessageBox(message, "Import PNG", wxOK | (cancelledByUser ? wxICON_INFORMATION : wxICON_ERROR), this);
+				TRMessageBox(message, "Import PNG", wxOK | (cancelledByUser ? wxICON_INFORMATION : wxICON_ERROR), this);
 				return false;
 			}
 			progress.Update(100);
@@ -644,7 +644,7 @@ namespace {
 			editor->map.doChange();
 			FinishView(options);
 			saveAfterApply_ = saveAfter_->GetValue();
-			wxMessageBox(wxString::Format("Created %llu real ground tiles.\nThe map is fully editable and can be saved as .otbm.", static_cast<unsigned long long>(mappedTiles)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format("Created %llu real ground tiles.\nThe map is fully editable and can be saved as .otbm.", static_cast<unsigned long long>(mappedTiles)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -697,12 +697,12 @@ namespace {
 			if (!success) {
 				batch->rollback();
 				const wxString message = cancelledByUser ? wxString("PNG import cancelled. All committed chunks were rolled back.") : wxstr(error);
-				wxMessageBox(message, "Import PNG", wxOK | (cancelledByUser ? wxICON_INFORMATION : wxICON_ERROR), this);
+				TRMessageBox(message, "Import PNG", wxOK | (cancelledByUser ? wxICON_INFORMATION : wxICON_ERROR), this);
 				return;
 			}
 			batch->addAndCommitAction(action.release());
 			if (batch->size() == 0) {
-				wxMessageBox("No eligible current-map tile changed.", "Import PNG", wxOK | wxICON_INFORMATION, this);
+				TRMessageBox("No eligible current-map tile changed.", "Import PNG", wxOK | wxICON_INFORMATION, this);
 				return;
 			}
 			editor->actionQueue->addBatch(batch.release());
@@ -712,7 +712,7 @@ namespace {
 			editor->map.setHeight(std::max(editor->map.getHeight(), options.offsetY + height));
 			editor->map.doChange();
 			FinishView(options);
-			wxMessageBox(wxString::Format("Applied %llu real ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format("Applied %llu real ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -779,7 +779,7 @@ bool RunPngMapImport(wxWindow* parent) {
 	std::string error;
 	if (!LoadPng(fileDialog.GetPath(), *document, error)) {
 		wxLogWarning("PNG import failed: " + wxstr(error));
-		wxMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxstr(error), "Import PNG", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 	if (!LimitColorCount(parent, *document)) {

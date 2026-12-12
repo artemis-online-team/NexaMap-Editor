@@ -213,7 +213,7 @@ void AdvancedReplaceWindow::DeleteSelectedRuleSet() {
 		return;
 	}
 	const wxString selected = savedRuleChoice->GetStringSelection();
-	if (wxMessageBox(wxString::Format("Delete saved rule set '%s'?", selected), "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format("Delete saved rule set '%s'?", selected), "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	std::string error;
@@ -282,7 +282,7 @@ void AdvancedReplaceWindow::ExecuteReplace() {
 		g_gui.InvalidateAutoborderPreview();
 		canvas.RefreshViewport();
 	}
-	wxMessageBox(summary, "Advanced Replace", wxOK | wxICON_INFORMATION, this);
+	TRMessageBox(summary, "Advanced Replace", wxOK | wxICON_INFORMATION, this);
 }
 
 void AdvancedReplaceWindow::UpdateScopeStatus() {

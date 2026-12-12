@@ -244,7 +244,7 @@ void IngamePreviewWindow::ApplyPreviewState() {
 	canvas->SetPlaytestEffects(static_cast<Playtest::Weather>(std::max(0, weatherChoice->GetSelection())), elapsed, controller.doorOverrides());
 	canvas->SetIngamePreviewPlayer(position, static_cast<Direction>(controller.facing()), controller.offsetX(), controller.offsetY(), controller.animationFrame());
 	hud->SetPosition(position);
-	const wxString status = wxString::FromUTF8(controller.status());
+	const wxString status = TR(wxString::FromUTF8(controller.status()));
 	if (statusText->GetLabel() != status) {
 		statusText->SetLabel(status);
 		statusText->SetToolTip(status);

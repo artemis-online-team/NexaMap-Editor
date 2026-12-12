@@ -216,12 +216,12 @@ FavoritesPalettePanel::FavoritesPalettePanel(wxWindow* parent) :
 		if (!HasCurrentResources()) {
 			return;
 		}
-		if (wxMessageBox("Remove all favorites for this resource workspace?\nFavorites for other clients and servers will be kept.", "Clear All Favorites", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES || !HasCurrentResources()) {
+		if (TRMessageBox("Remove all favorites for this resource workspace?\nFavorites for other clients and servers will be kept.", "Clear All Favorites", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES || !HasCurrentResources()) {
 			return;
 		}
 		std::string error;
 		if (!g_gui.GetFavorites().clearContext(context_, error)) {
-			wxMessageBox(wxString::FromUTF8(error), "Favorites", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::FromUTF8(error), "Favorites", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		g_gui.RefreshFavorites();

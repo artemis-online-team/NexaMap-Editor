@@ -110,7 +110,7 @@ void NewMapTabDialog::SelectMode(bool useCurrentClient) {
 
 void NewMapTabDialog::OnCreate(wxCommandEvent&) {
 	if (!useCurrent && (clientPicker->GetPath().empty() || serverPicker->GetPath().empty())) {
-		wxMessageBox("Select both the client folder and the server root.", "New Tab", wxOK | wxICON_WARNING, this);
+		TRMessageBox("Select both the client folder and the server root.", "New Tab", wxOK | wxICON_WARNING, this);
 		return;
 	}
 	EndModal(wxID_OK);

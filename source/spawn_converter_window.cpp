@@ -226,7 +226,7 @@ bool SpawnConverterWindow::ConfirmOverwrite(const std::vector<std::filesystem::p
 	if (existing.empty()) {
 		return true;
 	}
-	allowOverwrite = wxMessageBox("The following output file(s) already exist:" + existing + "\n\nOverwrite them?", "Confirm spawn XML overwrite", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) == wxYES;
+	allowOverwrite = TRMessageBox("The following output file(s) already exist:" + existing + "\n\nOverwrite them?", "Confirm spawn XML overwrite", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) == wxYES;
 	return allowOverwrite;
 }
 
@@ -279,7 +279,7 @@ void SpawnConverterWindow::OnConvert(wxCommandEvent& WXUNUSED(event)) {
 
 void SpawnConverterWindow::ShowConversionResult(const SpawnXmlConversionResult& result) {
 	if (!result.success) {
-		wxMessageBox(wxString::FromUTF8(result.error.c_str()), result.canceled ? "Conversion canceled" : "Spawn conversion failed", wxOK | (result.canceled ? wxICON_INFORMATION : wxICON_ERROR), this);
+		TRMessageBox(wxString::FromUTF8(result.error.c_str()), result.canceled ? "Conversion canceled" : "Spawn conversion failed", wxOK | (result.canceled ? wxICON_INFORMATION : wxICON_ERROR), this);
 		return;
 	}
 	const SpawnXmlConversionReport& report = result.report;
@@ -305,7 +305,7 @@ void SpawnConverterWindow::ShowConversionResult(const SpawnXmlConversionResult& 
 			message << "\n- " << wxString::FromUTF8(warning.c_str());
 		}
 	}
-	wxMessageBox(message, "Spawn conversion complete", wxOK | wxICON_INFORMATION, this);
+	TRMessageBox(message, "Spawn conversion complete", wxOK | wxICON_INFORMATION, this);
 }
 
 bool RunSpawnConverter(wxWindow* parent) {

@@ -107,17 +107,17 @@ void BorderLearningWindow::Open(wxWindow* parent, Editor& editor, int floor) {
 		return;
 	}
 	if (!editor.hasSelection()) {
-		wxMessageBox("No map tiles are selected. Select an area containing a ground transition and try again.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("No map tiles are selected. Select an area containing a ground transition and try again.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 
 	BorderLearningSnapshot snapshot = BorderLearningScanner::capture(editor.selection, editor.map, floor);
 	if (snapshot.selectedTileCount == 0) {
-		wxMessageBox("The selection has no tiles on the current floor. Border Learning analyzes the current floor only.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("The selection has no tiles on the current floor. Border Learning analyzes the current floor only.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 	if (BorderLearningAnalyzer::detectTransitions(snapshot).empty()) {
-		wxMessageBox(
+		TRMessageBox(
 			"No terrain transition was found in the selected area.\nSelect tiles containing at least two adjacent ground types and try again.",
 			"Border Learning", wxOK | wxICON_INFORMATION, parent
 		);
@@ -279,12 +279,12 @@ void BorderLearningWindow::BindEvents() {
 
 void BorderLearningWindow::ReanalyzeSelection() {
 	if (!editor_ || g_gui.GetCurrentEditor() != editor_) {
-		wxMessageBox("Return to the map that started this learning session before analyzing its selection.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("Return to the map that started this learning session before analyzing its selection.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	snapshot_ = BorderLearningScanner::capture(editor_->selection, editor_->map, g_gui.GetCurrentFloor());
 	if (snapshot_.selectedTileCount == 0) {
-		wxMessageBox("The selection has no tiles on the current floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("The selection has no tiles on the current floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	PopulateTransitions();
@@ -292,12 +292,12 @@ void BorderLearningWindow::ReanalyzeSelection() {
 
 void BorderLearningWindow::AddSelectionEvidence() {
 	if (!editor_ || g_gui.GetCurrentEditor() != editor_) {
-		wxMessageBox("Return to the map that started this learning session before adding evidence.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("Return to the map that started this learning session before adding evidence.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	const BorderLearningSnapshot additional = BorderLearningScanner::capture(editor_->selection, editor_->map, g_gui.GetCurrentFloor());
 	if (additional.selectedTileCount == 0) {
-		wxMessageBox("The current selection has no tiles on this learning session's floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("The current selection has no tiles on this learning session's floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -310,7 +310,7 @@ void BorderLearningWindow::AddSelectionEvidence() {
 		}
 	}
 	if (!added) {
-		wxMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -350,7 +350,7 @@ void BorderLearningWindow::AnalyzeSelectedTransition() {
 	session_.clear();
 	std::string error;
 	if (!session_.addSnapshot(snapshot_, transitions_[selection], &error)) {
-		wxMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	result_ = session_.infer(GroundBrush::classifyBorderMask);
@@ -624,10 +624,10 @@ void BorderLearningWindow::OpenInBorderWorkspace() {
 	if (exactBorderMatch_ && matchedBorderId_ != 0) {
 		wxMessageDialog duplicateDialog(
 			this,
-			wxString::Format("Loaded Border %u already has the same learned slots. Open the existing border instead of creating a duplicate?", matchedBorderId_),
-			"Existing border detected", wxYES_NO | wxCANCEL | wxICON_INFORMATION
+			wxString::Format(TR("Loaded Border %u already has the same learned slots. Open the existing border instead of creating a duplicate?"), matchedBorderId_),
+			TR("Existing border detected"), wxYES_NO | wxCANCEL | wxICON_INFORMATION
 		);
-		duplicateDialog.SetYesNoCancelLabels("Open Existing", "Create New Draft", "Cancel");
+		duplicateDialog.SetYesNoCancelLabels(TR("Open Existing"), TR("Create New Draft"), TR("Cancel"));
 		const int choice = duplicateDialog.ShowModal();
 		if (choice == wxCANCEL) {
 			return;

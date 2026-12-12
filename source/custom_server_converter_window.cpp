@@ -181,7 +181,7 @@ void CustomServerConverterWindow::onConvert(wxCommandEvent& WXUNUSED(event)) {
 	if (safeDestination != FileSaveTransaction::NormalizePath(options.destinationRoot)) {
 		options.destinationRoot = safeDestination;
 		destinationPicker->SetPath(PickerString(safeDestination));
-		wxMessageBox(
+		TRMessageBox(
 			"The selected folder contains the source server. NexaMap selected a safe separate output folder instead:\n\n" + PickerString(safeDestination),
 			"Output folder adjusted",
 			wxOK | wxICON_INFORMATION,
@@ -192,7 +192,7 @@ void CustomServerConverterWindow::onConvert(wxCommandEvent& WXUNUSED(event)) {
 	options.scope.itemsXml = itemsXmlCheck->GetValue();
 	options.scope.itemsOtb = itemsOtbCheck->GetValue();
 	options.allowDuplicateClientIds = allowDuplicateClientIdsCheck->GetValue();
-	if (wxMessageBox("Convert to the selected output folder? The source server will remain unchanged.", "Confirm custom conversion", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+	if (TRMessageBox("Convert to the selected output folder? The source server will remain unchanged.", "Confirm custom conversion", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
 		return;
 	}
 	const CustomServerConversionReport report = ConvertCustomServer(options);
@@ -202,7 +202,7 @@ void CustomServerConverterWindow::onConvert(wxCommandEvent& WXUNUSED(event)) {
 		std::cerr << "[CustomConverter] FAILED: " << report.error << std::endl;
 	}
 	const wxString text = wxString::FromUTF8(report.format(options));
-	wxMessageBox(text, report.success ? "Custom conversion complete" : "Custom conversion failed", wxOK | (report.success ? wxICON_INFORMATION : wxICON_ERROR), this);
+	TRMessageBox(text, report.success ? "Custom conversion complete" : "Custom conversion failed", wxOK | (report.success ? wxICON_INFORMATION : wxICON_ERROR), this);
 }
 
 void RunCustomServerConverter(wxWindow* parent) {

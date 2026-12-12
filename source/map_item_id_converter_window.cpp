@@ -231,13 +231,13 @@ void MapItemIdConverterWindow::onConfirm(wxCommandEvent& WXUNUSED(event)) {
 		if (memoryText.empty() || memoryText.StartsWith("-") || !memoryText.ToULongLong(&memoryGiB) || memoryGiB == 0) {
 			memoryLimitSpin->SetFocus();
 			memoryLimitSpin->SetSelection(-1, -1);
-			wxMessageBox("Enter a positive whole number of GB for the memory limit.", "Invalid memory limit", wxOK | wxICON_ERROR, this);
+			TRMessageBox("Enter a positive whole number of GB for the memory limit.", "Invalid memory limit", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		if (memoryGiB > static_cast<wxULongLong_t>(maximumMemoryLimitGiB)) {
 			memoryLimitSpin->SetFocus();
 			memoryLimitSpin->SetSelection(-1, -1);
-			wxMessageBox(wxString::Format("Enter a memory limit from 1 to %d GB for this machine and process architecture.", maximumMemoryLimitGiB), "Unsafe memory limit", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::Format("Enter a memory limit from 1 to %d GB for this machine and process architecture.", maximumMemoryLimitGiB), "Unsafe memory limit", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		selectedMemoryGiB = static_cast<int>(memoryGiB);
@@ -246,32 +246,32 @@ void MapItemIdConverterWindow::onConfirm(wxCommandEvent& WXUNUSED(event)) {
 	const MapItemIdConversionOptions options = getOptions();
 	std::error_code filesystemError;
 	if (options.source.empty() || !std::filesystem::is_regular_file(options.source, filesystemError) || filesystemError) {
-		wxMessageBox("Select an existing source .otbm file.", "Invalid source", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select an existing source .otbm file.", "Invalid source", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (options.destination.empty()) {
-		wxMessageBox("Select a destination .otbm file.", "Missing destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select a destination .otbm file.", "Missing destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (ClientVersion::get(options.targetVersion.client) == nullptr) {
-		wxMessageBox("Select a supported target map version.", "Missing target version", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select a supported target map version.", "Missing target version", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (as_lower_str(options.source.extension().string()) != ".otbm" || as_lower_str(options.destination.extension().string()) != ".otbm") {
-		wxMessageBox("Source and destination must use the .otbm extension.", "Invalid file type", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Source and destination must use the .otbm extension.", "Invalid file type", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (FileSaveTransaction::PathsReferToSameFile(options.source, options.destination)) {
-		wxMessageBox("Source and destination must be different files.", "Unsafe destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Source and destination must be different files.", "Unsafe destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	filesystemError.clear();
 	const bool destinationExists = std::filesystem::exists(options.destination, filesystemError);
 	if (filesystemError) {
-		wxMessageBox("The destination cannot be inspected.", "Invalid destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("The destination cannot be inspected.", "Invalid destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
-	if (destinationExists && wxMessageBox("The destination already exists. Replace it after successful validation?", "Confirm replacement", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (destinationExists && TRMessageBox("The destination already exists. Replace it after successful validation?", "Confirm replacement", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	if (customMode) {

@@ -663,7 +663,7 @@ void WelcomeDialogPanel::OnSelectClient(wxCommandEvent& WXUNUSED(event)) {
 	wxString error;
 	wxArrayString warnings;
 	if (!g_workspace.configureClient(dialog.GetPath(), error, warnings)) {
-		wxMessageBox(error, "Client folder not supported", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Client folder not supported", wxOK | wxICON_ERROR, this);
 	} else {
 		for (const wxString& warning : warnings) {
 			wxLogWarning("Client detection: %s", warning);
@@ -706,7 +706,7 @@ void WelcomeDialogPanel::OnSelectServer(wxCommandEvent& WXUNUSED(event)) {
 	RefreshWorkspaceDashboard();
 	std::cerr << "[workspace] Server selection finished" << std::endl;
 	if (!error.empty()) {
-		wxMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
+		TRMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
 	}
 }
 
@@ -715,7 +715,7 @@ void WelcomeDialogPanel::OnRescanServer(wxCommandEvent& WXUNUSED(event)) {
 	g_workspace.rescanServer(error);
 	RefreshWorkspaceDashboard();
 	if (!error.empty()) {
-		wxMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
+		TRMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
 	}
 }
 
@@ -844,11 +844,11 @@ void WelcomeDialogPanel::OnThemeChanged(wxCommandEvent& event) {
 	m_theme_prompt_open = true;
 	wxMessageDialog confirmation(
 		this,
-		"The selected theme will be applied after restarting the application.",
-		"Restart required",
+		TR("The selected theme will be applied after restarting the application."),
+		TR("Restart required"),
 		wxYES_NO | wxCANCEL | wxICON_INFORMATION
 	);
-	confirmation.SetYesNoLabels("Restart Now", "Restart Later");
+	confirmation.SetYesNoLabels(TR("Restart Now"), TR("Restart Later"));
 	const int result = confirmation.ShowModal();
 	m_theme_prompt_open = false;
 

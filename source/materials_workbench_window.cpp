@@ -124,7 +124,7 @@ namespace {
 	}
 
 	void ShowInvalidItemId(wxWindow* parent) {
-		wxMessageBox("Select a valid item ID.", "Materials Workbench", wxOK | wxICON_WARNING, parent);
+		TRMessageBox("Select a valid item ID.", "Materials Workbench", wxOK | wxICON_WARNING, parent);
 	}
 
 	class BrushTreeData final : public wxTreeItemData {
@@ -602,7 +602,7 @@ bool MaterialsWorkbenchWindow::LoadCatalog(const wxString& path) {
 	std::set<wxString> visited;
 	wxString error;
 	if (!ScanMaterialsFile(path, visited, error)) {
-		wxMessageBox(error, "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	std::cerr << "[materials] Parsed " << records_.size() << " brushes from "
@@ -798,7 +798,7 @@ bool MaterialsWorkbenchWindow::ResolvePendingChanges(const wxString& action) {
 	if (!dirty_) {
 		return true;
 	}
-	int answer = wxMessageBox(wxString::Format("Save changes to %s before you %s?", records_[currentBrush_].name, action), "Unsaved brush changes", wxYES_NO | wxCANCEL | wxICON_WARNING, this);
+	int answer = TRMessageBox(wxString::Format("Save changes to %s before you %s?", records_[currentBrush_].name, action), "Unsaved brush changes", wxYES_NO | wxCANCEL | wxICON_WARNING, this);
 	if (answer == wxCANCEL) {
 		return false;
 	}
@@ -1321,14 +1321,14 @@ void MaterialsWorkbenchWindow::CreateBrush() {
 	}
 	pugi::xml_node root = MaterialsRoot(document);
 	if (!root) {
-		wxMessageBox("The XML file does not contain <materials> or <materialsextension>. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("The XML file does not contain <materials> or <materialsextension>. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	pugi::xml_node brush = root.append_child("brush");
 	SetAttribute(brush, "name", nameDialog.GetValue());
 	SetAttribute(brush, "type", kTypes[typeDialog.GetSelection()]);
 	if (!wxCopyFile(rootMaterialsPath_, rootMaterialsPath_ + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (document.save_file(rootMaterialsPath_.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
@@ -1341,7 +1341,7 @@ void MaterialsWorkbenchWindow::DeleteBrush() {
 		return;
 	}
 	const BrushRecord record = records_[currentBrush_];
-	if (wxMessageBox(wxString::Format("Delete brush '%s' from %s?", record.name, record.sourceName), "Delete Brush", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format("Delete brush '%s' from %s?", record.name, record.sourceName), "Delete Brush", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	pugi::xml_document document;
@@ -1354,7 +1354,7 @@ void MaterialsWorkbenchWindow::DeleteBrush() {
 		return;
 	}
 	if (!wxCopyFile(record.sourcePath, record.sourcePath + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The brush was not deleted.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The brush was not deleted.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	root.remove_child(brush);
@@ -1394,7 +1394,7 @@ bool MaterialsWorkbenchWindow::SaveCurrentBrush() {
 	}
 	for (int i = 0; i < static_cast<int>(records_.size()); ++i) {
 		if (i != currentBrush_ && records_[i].name == newName) {
-			wxMessageBox("Another brush already uses this name.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+			TRMessageBox("Another brush already uses this name.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 			return false;
 		}
 	}
@@ -1511,11 +1511,11 @@ bool MaterialsWorkbenchWindow::SaveCurrentBrush() {
 		}
 	}
 	if (!wxCopyFile(record.sourcePath, record.sourcePath + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	if (!document.save_file(record.sourcePath.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
-		wxMessageBox("Could not save the XML file. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not save the XML file. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	record.name = newName;
@@ -1532,7 +1532,7 @@ bool MaterialsWorkbenchWindow::SaveCurrentBrush() {
 	RefreshHeader();
 	RefreshActionState();
 	PopulateCatalog();
-	SetStatusText("Brush saved to XML. Use File > Reload Data Files to apply it to the current runtime.");
+	SetStatusText(TR("Brush saved to XML. Use File > Reload Data Files to apply it to the current runtime."));
 	return true;
 }
 
@@ -1541,7 +1541,7 @@ void MaterialsWorkbenchWindow::RevertCurrentBrush() {
 		return;
 	}
 	const wxString name = records_[currentBrush_].name;
-	if (dirty_ && wxMessageBox("Discard unsaved brush changes?", "Materials Workbench", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+	if (dirty_ && TRMessageBox("Discard unsaved brush changes?", "Materials Workbench", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
 		return;
 	}
 	LoadCatalog(rootMaterialsPath_);
