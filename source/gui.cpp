@@ -179,7 +179,7 @@ namespace {
 			ok = g_creatures.importMonstersFromLuaDir(luaDirectory, importError, warnings, creatureProgress, false, &importedRecords);
 		}
 		if (!ok) {
-			warnings.push_back(wxString::Format("Couldn't import %s from the Server Workspace: %s", wxString::FromUTF8(kind), importError));
+			warnings.push_back(wxString::Format(TR("Couldn't import %s from the Server Workspace: %s"), wxString::FromUTF8(kind), importError));
 			return;
 		}
 		// Save cache for next startup.
@@ -547,7 +547,7 @@ void GUI::discoverDataDirectory(const wxString& existentFile) {
 
 bool GUI::LoadVersion(ClientVersionID version, wxString& error, wxArrayString& warnings, bool force, bool workspaceAlreadyRefreshed) {
 	if (ClientVersion::get(version) == nullptr) {
-		error = wxString::Format("Unsupported client version! (%d)", version);
+		error = wxString::Format(TR("Unsupported client version! (%d)"), version);
 		return false;
 	}
 	bool serverResourcesChanged = false;
@@ -975,7 +975,7 @@ bool GUI::LoadDataFiles(wxString& error, wxArrayString& warnings) {
 
 	g_gui.SetLoadIndeterminate("Initializing editor brushes...");
 	g_brushes.init();
-	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format("Building palettes: %zu / %zu resource entries", completed, total)); });
+	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format(TR("Building palettes: %zu / %zu resource entries"), completed, total)); });
 
 	g_gui.SetLoadDone(100, "Classic resources ready.");
 	GetActiveEditorResourceSession()->favoritesContext = FavoriteResources::CaptureContext();
@@ -1069,7 +1069,7 @@ bool GUI::LoadCanaryCrystalDataFiles(wxString& error, wxArrayString& warnings) {
 	g_brushes.init();
 	SetLoadIndeterminate("Building Canary/Crystal palettes...");
 	wxLogMessage("Canary/Crystal: building item and creature palettes.");
-	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format("Building palettes: %zu / %zu resource entries", completed, total)); });
+	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format(TR("Building palettes: %zu / %zu resource entries"), completed, total)); });
 	wxLogMessage("Canary/Crystal: dedicated data load completed.");
 	SetLoadDone(100, "Canary/Crystal palettes ready.");
 	GetActiveEditorResourceSession()->favoritesContext = FavoriteResources::CaptureContext();
@@ -1217,7 +1217,7 @@ bool GUI::NewMap() {
 
 void GUI::OpenMap() {
 	wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0 ? MAP_LOAD_FILE_WILDCARD_OTGZ : MAP_LOAD_FILE_WILDCARD;
-	wxFileDialog dialog(root, "Open map file", wxEmptyString, wxEmptyString, wildcard, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(root, TR("Open map file"), wxEmptyString, wxEmptyString, TR(wildcard), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 
 	if (dialog.ShowModal() == wxID_OK) {
 		LoadMap(dialog.GetPath());
@@ -1233,7 +1233,7 @@ void GUI::SaveMap() {
 		SaveCurrentMap(true);
 	} else {
 		wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0 ? MAP_SAVE_FILE_WILDCARD_OTGZ : MAP_SAVE_FILE_WILDCARD;
-		wxFileDialog dialog(root, "Save...", wxEmptyString, wxEmptyString, wildcard, wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+		wxFileDialog dialog(root, TR("Save..."), wxEmptyString, wxEmptyString, TR(wildcard), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 		Map& map = GetCurrentMap();
 		const MapVersion previousVersion = map.mapVersion;
@@ -1265,7 +1265,7 @@ void GUI::SaveMapAs() {
 	}
 
 	wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0 ? MAP_SAVE_FILE_WILDCARD_OTGZ : MAP_SAVE_FILE_WILDCARD;
-	wxFileDialog dialog(root, "Save As...", "", "", wildcard, wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+	wxFileDialog dialog(root, TR("Save As..."), "", "", TR(wildcard), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 	Map& map = GetCurrentMap();
 	const MapVersion previousVersion = map.mapVersion;
@@ -1522,6 +1522,7 @@ void GUI::LoadPerspective() {
 
 			wxAuiPaneInfo& info = aui_manager->GetPane(palette);
 			aui_manager->LoadPaneInfo(wxstr(name), info);
+			info.Caption(TR("Palette")); // the saved layout keeps the caption of the language it was saved in
 
 			if (info.IsFloatable()) {
 				bool offscreen = true;
@@ -1558,7 +1559,7 @@ void GUI::LoadPerspective() {
 
 			wxAuiPaneInfo& info = aui_manager->GetPane(minimap);
 			info.Name("Minimap")
-				.Caption("Minimap")
+				.Caption(TR("Minimap"))
 				.Dockable(true)
 				.Floatable(true)
 				.CloseButton(true)
@@ -1586,6 +1587,7 @@ void GUI::LoadPerspective() {
 			if (ingame_preview && !savedLayout.empty()) {
 				wxAuiPaneInfo& info = aui_manager->GetPane(ingame_preview);
 				aui_manager->LoadPaneInfo(wxstr(savedLayout), info);
+				info.Caption(TR("Map Playtest"));
 				info.Show(true);
 			}
 		}
@@ -1628,9 +1630,9 @@ void GUI::SavePerspective() {
 SearchResultWindow* GUI::ShowSearchWindow(const wxString& caption /* = "Search Results" */, bool duplicateItems /* = false */) {
 	if (search_result_window == nullptr) {
 		search_result_window = newd SearchResultWindow(root);
-		aui_manager->AddPane(search_result_window, wxAuiPaneInfo().Caption(caption));
+		aui_manager->AddPane(search_result_window, wxAuiPaneInfo().Caption(TR(caption)));
 	} else {
-		aui_manager->GetPane(search_result_window).Caption(caption).Show();
+		aui_manager->GetPane(search_result_window).Caption(TR(caption)).Show();
 	}
 	search_result_window->SetDuplicateMode(duplicateItems);
 	aui_manager->Update();
@@ -1693,7 +1695,7 @@ PaletteWindow* GUI::CreatePalette() {
 	}
 
 	auto* palette = newd PaletteWindow(root, g_materials.tilesets);
-	aui_manager->AddPane(palette, wxAuiPaneInfo().Caption("Palette").TopDockable(false).BottomDockable(false));
+	aui_manager->AddPane(palette, wxAuiPaneInfo().Caption(TR("Palette")).TopDockable(false).BottomDockable(false));
 	aui_manager->Update();
 
 	// Make us the active palette
@@ -1781,7 +1783,7 @@ void GUI::CreateMinimap() {
 			minimap,
 			wxAuiPaneInfo()
 				.Name("Minimap")
-				.Caption("Minimap")
+				.Caption(TR("Minimap"))
 				.Right()
 				.Dockable(true)
 				.Floatable(true)
@@ -1843,7 +1845,7 @@ void GUI::CreateIngamePreview() {
 			ingame_preview,
 			wxAuiPaneInfo()
 				.Name("IngamePreview")
-				.Caption("Map Playtest")
+				.Caption(TR("Map Playtest"))
 				.Float()
 				.Dockable(true)
 				.CloseButton(true)
@@ -1923,7 +1925,7 @@ void GUI::RefreshView() {
 }
 
 void GUI::CreateLoadBar(wxString message, bool canCancel /* = false */) {
-	progressText = std::move(message);
+	progressText = TR(message);
 
 	progressFrom = 0;
 	progressTo = 100;
@@ -1933,7 +1935,7 @@ void GUI::CreateLoadBar(wxString message, bool canCancel /* = false */) {
 	destroyPending = false;
 
 	progressBar = new wxProgressDialog(
-		"Loading",
+		TR("Loading"),
 		progressText + " (0%)",
 		100,
 		root,
@@ -1962,14 +1964,15 @@ bool GUI::SetLoadIndeterminate(const wxString& message) {
 		return true;
 	}
 	const auto now = std::chrono::steady_clock::now();
-	if (message == progressText && currentProgress == -1 && now - lastProgressPump < std::chrono::milliseconds(100)) {
+	const wxString translatedMessage = TR(message);
+	if (translatedMessage == progressText && currentProgress == -1 && now - lastProgressPump < std::chrono::milliseconds(100)) {
 		return true;
 	}
-	progressText = message;
+	progressText = translatedMessage;
 	currentProgress = -1;
 	lastProgressPump = now;
 	progressUpdating = true;
-	const bool shouldContinue = progressBar->Pulse(message);
+	const bool shouldContinue = progressBar->Pulse(translatedMessage);
 	progressUpdating = false;
 	if (destroyPending) {
 		DestroyLoadBar();
@@ -1983,9 +1986,10 @@ bool GUI::SetLoadDone(int32_t done, const wxString& newMessage) {
 		return true;
 	}
 
-	const bool messageChanged = !newMessage.empty() && newMessage != progressText;
+	const wxString translatedMessage = newMessage.empty() ? newMessage : TR(newMessage);
+	const bool messageChanged = !translatedMessage.empty() && translatedMessage != progressText;
 	if (messageChanged) {
-		progressText = newMessage;
+		progressText = translatedMessage;
 	}
 
 	// currentProgress stores the scaled value, so the throttle has to compare
@@ -2319,8 +2323,8 @@ bool GUI::PrepareCrossClientPaste(Editor& editor) {
 	};
 
 	wxProgressDialog progress(
-		"Cross-Client Paste",
-		"Comparing destination sprites and item metadata...",
+		TR("Cross-Client Paste"),
+		TR("Comparing destination sprites and item metadata..."),
 		100,
 		root,
 		wxPD_APP_MODAL | wxPD_CAN_ABORT | wxPD_SMOOTH | wxPD_AUTO_HIDE
@@ -2359,7 +2363,7 @@ bool GUI::PrepareCrossClientPaste(Editor& editor) {
 		PopupDialog(root, "Cross-Client Paste", error, wxOK | wxICON_ERROR);
 		return false;
 	}
-	SetStatusText(wxString::Format("Cross-client paste ready: %u matched, %u remapped.", analysis.matched, analysis.remapped));
+	SetStatusText(wxString::Format(TR("Cross-client paste ready: %u matched, %u remapped."), analysis.matched, analysis.remapped));
 	return true;
 }
 
@@ -2368,7 +2372,7 @@ void GUI::StartPasting() {
 		pasting = true;
 		secondary_map = &copybuffer.getBufferMap();
 		const uint64_t tileCount = copybuffer.getTileCount();
-		SetStatusText(wxString::Format("Paste ready: %llu tiles. Move the outline and click the map to place the complete area.", static_cast<unsigned long long>(tileCount)));
+		SetStatusText(wxString::Format(TR("Paste ready: %llu tiles. Move the outline and click the map to place the complete area."), static_cast<unsigned long long>(tileCount)));
 	}
 }
 
@@ -2453,7 +2457,7 @@ void GUI::ChangeFloor(int new_floor) {
 
 void GUI::SetStatusText(const wxString& text) {
 	if (root) {
-		root->SetStatusText(text, 0);
+		root->SetStatusText(TR(text), 0);
 	}
 }
 
@@ -2982,7 +2986,7 @@ long GUI::PopupDialog(wxWindow* parent, const wxString& title, const wxString& t
 		return wxID_ANY;
 	}
 
-	wxMessageDialog dlg(parent, text, title, style);
+	wxMessageDialog dlg(parent, TR(text), TR(title), style);
 	return dlg.ShowModal();
 }
 
@@ -2996,9 +3000,14 @@ void GUI::ListDialog(wxWindow* parent, const wxString& title, const wxArrayStrin
 	}
 
 	wxArrayString list_items(param_items);
+	if (i18n::IsActive()) {
+		for (wxString& entry : list_items) {
+			entry = TR(entry);
+		}
+	}
 
 	// Create the window
-	auto* dlg = newd wxDialog(parent, wxID_ANY, title, wxDefaultPosition, wxDefaultSize, wxRESIZE_BORDER | wxCAPTION | wxCLOSE_BOX);
+	auto* dlg = newd wxDialog(parent, wxID_ANY, TR(title), wxDefaultPosition, wxDefaultSize, wxRESIZE_BORDER | wxCAPTION | wxCLOSE_BOX);
 
 	wxSizer* sizer = newd wxBoxSizer(wxVERTICAL);
 	auto* item_list = newd wxListBox(dlg, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0, nullptr, wxLB_SINGLE);

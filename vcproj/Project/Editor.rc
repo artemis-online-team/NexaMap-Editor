@@ -3,6 +3,9 @@
 
 IDI_ICON1 ICON DISCARDABLE "editor_icon.ico"
 
+// Portuguese (Brazil) interface table, used when data/lang/pt-BR.txt is not next to the executable.
+NEXAMAP_LANG_PTBR RCDATA "../../data/lang/pt-BR.txt"
+
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION NEXAMAP_VERSION_COMMA
  PRODUCTVERSION NEXAMAP_VERSION_COMMA

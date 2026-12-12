@@ -80,6 +80,8 @@ add_subdirectory(source/protobuf)
 include(source/CMakeLists.txt)
 if(WIN32)
 	list(APPEND rme_SRC "${CMAKE_CURRENT_SOURCE_DIR}/vcproj/Project/Editor.rc")
+	# The Portuguese interface table is embedded in the executable (RCDATA NEXAMAP_LANG_PTBR).
+	set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/vcproj/Project/Editor.rc" PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/lang/pt-BR.txt")
 endif()
 add_executable(${PROJECT_NAME} ${rme_H} ${rme_SRC})
 

@@ -1,4 +1,5 @@
 #include "hotkey_dialog.h"
+#include "i18n.h"
 
 #include <wx/listctrl.h>
 #include <wx/textctrl.h>
@@ -155,7 +156,7 @@ HotkeyDialog::HotkeyDialog(wxWindow* parent, MainMenuBar* menubar,
 		auto infoIt = actionInfo_.find(actionId);
 		if (infoIt == actionInfo_.end()) return;
 
-		wxTextEntryDialog dlg(this, "Edit help text:", "Edit Help", infoIt->second.help);
+		wxTextEntryDialog dlg(this, TR("Edit help text:"), TR("Edit Help"), infoIt->second.help);
 		if (dlg.ShowModal() == wxID_OK) {
 			wxString newHelp = dlg.GetValue();
 			infoIt->second.help = newHelp;
@@ -207,9 +208,9 @@ void HotkeyDialog::BuildDisplayData() {
 		}
 		
 		auto infoIt = actionInfo_.find(actionId);
-		wxString category = infoIt != actionInfo_.end() ? infoIt->second.category : wxString();
-		wxString help = infoIt != actionInfo_.end() ? infoIt->second.help : wxString();
-		wxString itemName = infoIt != actionInfo_.end() ? infoIt->second.itemName : wxString();
+		wxString category = infoIt != actionInfo_.end() ? TR(infoIt->second.category) : wxString();
+		wxString help = infoIt != actionInfo_.end() ? TR(infoIt->second.help) : wxString();
+		wxString itemName = infoIt != actionInfo_.end() ? TR(infoIt->second.itemName) : wxString();
 		wxString effectiveKey = entryIt->second.EffectiveKey();
 
 		// Build display item
@@ -298,7 +299,7 @@ void HotkeyDialog::PopulateList() {
 		hotkeyList_->SetItem(idx, 1, item.actionName);
 		hotkeyList_->SetItemPtrData(idx, static_cast<long>(item.action));
 		
-		wxString hk = item.hotkey.empty() ? wxString("(none)") : item.hotkey;
+		wxString hk = item.hotkey.empty() ? TR("(none)") : item.hotkey;
 		hotkeyList_->SetItem(idx, 2, hk);
 		hotkeyList_->SetItem(idx, 3, item.help);
 	}
@@ -439,7 +440,7 @@ void HotkeyDialog::OnKeyDown(wxKeyEvent& event) {
 bool HotkeyDialog::GetSelectedAction(long& selectedIndex, MenuBar::ActionID& actionId) {
 	selectedIndex = hotkeyList_->GetNextItem(-1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED);
 	if (selectedIndex == -1) {
-		wxMessageBox("Please select an action first", "Error", wxOK | wxICON_ERROR);
+		TRMessageBox("Please select an action first", "Error", wxOK | wxICON_ERROR);
 		return false;
 	}
 	
@@ -466,7 +467,7 @@ bool HotkeyDialog::CheckHotkeyConflict(const wxString& hotkey, MenuBar::ActionID
 		auto infoIt = actionInfo_.find(actionId);
 		wxString conflictName = infoIt != actionInfo_.end() ? infoIt->second.name : wxString("Unknown");
 		
-		int result = wxMessageBox(
+		int result = TRMessageBox(
 			"This hotkey is already assigned to: " + conflictName + "\n\nDo you want to reassign it?",
 			"Duplicate Hotkey",
 			wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION
@@ -479,7 +480,7 @@ bool HotkeyDialog::CheckHotkeyConflict(const wxString& hotkey, MenuBar::ActionID
 			// Update the conflicting action's row in the list
 			for (int i = 0; i < hotkeyList_->GetItemCount(); ++i) {
 				if (static_cast<MenuBar::ActionID>(hotkeyList_->GetItemData(i)) == actionId) {
-					hotkeyList_->SetItem(i, 2, "(none)");
+					hotkeyList_->SetItem(i, 2, TR("(none)"));
 					break;
 				}
 			}
@@ -510,7 +511,7 @@ void HotkeyDialog::OnSetButton(wxCommandEvent&) {
 
 	// Validate hotkey format
 	if (!ValidateHotkeyString(newHotkey, error)) {
-		wxMessageBox(error, "Invalid Hotkey", wxOK | wxICON_ERROR);
+		TRMessageBox(error, "Invalid Hotkey", wxOK | wxICON_ERROR);
 		return;
 	}
 

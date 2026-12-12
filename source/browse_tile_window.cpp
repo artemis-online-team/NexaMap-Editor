@@ -200,7 +200,7 @@ void BrowseTileWindow::OnItemSelected(wxCommandEvent& WXUNUSED(event)) {
 
 void BrowseTileWindow::OnClickDelete(wxCommandEvent& WXUNUSED(event)) {
 	item_list->RemoveSelected();
-	item_count_txt->SetLabelText("Item count:  " + i2ws(static_cast<int>(item_list->GetItemCount())));
+	item_count_txt->SetLabelText(TR("Item count:  ") + i2ws(static_cast<int>(item_list->GetItemCount())));
 }
 
 void BrowseTileWindow::OnClickSelectRaw(wxCommandEvent& WXUNUSED(event)) {

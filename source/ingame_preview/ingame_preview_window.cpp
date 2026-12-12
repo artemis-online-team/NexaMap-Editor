@@ -50,15 +50,15 @@ IngamePreviewWindow::IngamePreviewWindow(wxWindow* parent) :
 	auto* controls = new wxWrapSizer(wxHORIZONTAL);
 	followSelection = new wxCheckBox(this, wxID_ANY, "Follow selection");
 	followSelection->SetValue(true);
-	followSelection->SetToolTip("Follow the selection or editor camera. Walking switches to independent playtest movement.");
+	followSelection->SetToolTip(TR("Follow the selection or editor camera. Walking switches to independent playtest movement."));
 	lightingEnabled = new wxCheckBox(this, wxID_ANY, "Lighting");
 	lightingEnabled->SetValue(true);
 	weatherChoice = new wxChoice(this, wxID_ANY);
 	for (const char* label : { "Weather: Off", "Rain", "Storm", "Fog", "Snow", "Desert Heat" }) {
-		weatherChoice->Append(label);
+		weatherChoice->Append(TR(label));
 	}
 	weatherChoice->SetSelection(0);
-	weatherChoice->SetToolTip("Preview the selected weather in any area. Storm includes occasional lightning. No weather data is saved to the map.");
+	weatherChoice->SetToolTip(TR("Preview the selected weather in any area. Storm includes occasional lightning. No weather data is saved to the map."));
 	auto* reset = new wxButton(this, wxID_ANY, "Reset view");
 	for (wxWindow* control : { static_cast<wxWindow*>(followSelection), static_cast<wxWindow*>(lightingEnabled), static_cast<wxWindow*>(weatherChoice), static_cast<wxWindow*>(reset) }) {
 		controls->Add(control, 0, wxALIGN_CENTER_VERTICAL | wxALL, FromDIP(4));
@@ -136,7 +136,7 @@ void IngamePreviewWindow::ReleaseEditor(Editor* closingEditor) {
 	controller.reset({ -1, -1, -1 });
 	input.clear();
 	hud->SetPosition(controller.position());
-	statusText->SetLabel("Open a map to playtest.");
+	statusText->SetLabel(TR("Open a map to playtest."));
 	Layout();
 }
 void IngamePreviewWindow::SyncEditor(Editor* activeEditor) {
@@ -151,7 +151,7 @@ void IngamePreviewWindow::SyncEditor(Editor* activeEditor) {
 	lastTarget = { -1, -1, -1 };
 	if (!editor) {
 		hud->SetPosition(controller.position());
-		statusText->SetLabel("Open a map to playtest.");
+		statusText->SetLabel(TR("Open a map to playtest."));
 		Layout();
 		return;
 	}
@@ -244,7 +244,7 @@ void IngamePreviewWindow::ApplyPreviewState() {
 	canvas->SetPlaytestEffects(static_cast<Playtest::Weather>(std::max(0, weatherChoice->GetSelection())), elapsed, controller.doorOverrides());
 	canvas->SetIngamePreviewPlayer(position, static_cast<Direction>(controller.facing()), controller.offsetX(), controller.offsetY(), controller.animationFrame());
 	hud->SetPosition(position);
-	const wxString status = wxString::FromUTF8(controller.status());
+	const wxString status = TR(wxString::FromUTF8(controller.status()));
 	if (statusText->GetLabel() != status) {
 		statusText->SetLabel(status);
 		statusText->SetToolTip(status);

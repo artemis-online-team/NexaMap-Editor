@@ -4,6 +4,7 @@
 #include "mcp_server.h"
 
 #include "../settings.h"
+#include "../i18n.h"
 
 #include <algorithm>
 
@@ -64,9 +65,9 @@ namespace mcp {
 		write_->SetToolTip("Disabled by default. Mutating MCP tools are refused until explicitly enabled.");
 		root->Add(write_, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
 
-		auto* usage = new wxStaticText(this, wxID_ANY, "Where to write the prompt:\n"
+		auto* usage = new wxStaticText(this, wxID_ANY, TR("Where to write the prompt:\n"
 													   "• Inside NexaMap now: Tools > Procedural Map Generator > Preset > Generation Brief.\n"
-													   "• With AI: connect this endpoint to Codex/ChatGPT/Claude, then write the prompt in the AI chat.");
+													   "• With AI: connect this endpoint to Codex/ChatGPT/Claude, then write the prompt in the AI chat."));
 		usage->Wrap(FromDIP(560));
 		root->Add(usage, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
 
@@ -120,11 +121,11 @@ namespace mcp {
 	void Window::refreshStatus() {
 		Server& server = Server::Instance();
 		if (server.running()) {
-			status_->SetLabel("Status: " + wxString::FromUTF8(server.endpoint()) + (server.writeAllowed() ? " (writes allowed)" : " (read-only)"));
+			status_->SetLabel(TR("Status: ") + wxString::FromUTF8(server.endpoint()) + (server.writeAllowed() ? TR(" (writes allowed)") : TR(" (read-only)")));
 		} else if (!server.lastError().empty()) {
-			status_->SetLabel("Status: stopped — " + wxString::FromUTF8(server.lastError()));
+			status_->SetLabel(TR("Status: stopped — ") + wxString::FromUTF8(server.lastError()));
 		} else {
-			status_->SetLabel("Status: stopped");
+			status_->SetLabel(TR("Status: stopped"));
 		}
 		enabled_->SetValue(server.running());
 	}

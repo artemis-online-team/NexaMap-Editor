@@ -404,9 +404,9 @@ void WelcomeDialog::ActivateAction(wxWindowID action, const wxString& path) {
 		wxString selectedPath = path;
 		if (selectedPath.empty()) {
 			const wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0
-				? "(*.otbm;*.otgz)|*.otbm;*.otgz"
-				: "(*.otbm)|*.otbm|Compressed OpenTibia Binary Map (*.otgz)|*.otgz";
-			wxFileDialog fileDialog(this, "Open map file", "", "", wildcard, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+				? wxString("(*.otbm;*.otgz)|*.otbm;*.otgz")
+				: TR("(*.otbm)|*.otbm|Compressed OpenTibia Binary Map (*.otgz)|*.otgz");
+			wxFileDialog fileDialog(this, TR("Open map file"), "", "", wildcard, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 			if (fileDialog.ShowModal() != wxID_OK) {
 				return;
 			}
@@ -466,20 +466,20 @@ WelcomeDialogPanel::WelcomeDialogPanel(WelcomeDialog* dialog, const wxString& ti
 
 	auto* navigationLabel = makeText(navigationPanel, "NAVIGATION", -2, true, subtle);
 	navigationSizer->Add(navigationLabel, 0, wxLEFT | wxRIGHT | wxBOTTOM, FROM_DIP(this, 12));
-	AddNavigationItem(navigationPanel, navigationSizer, "icon_open_project.png", "Workspace", "Client + server resources", "Open the configured Server Workspace.", WELCOME_DIALOG_OPEN_WORKSPACE, true);
-	AddNavigationItem(navigationPanel, navigationSizer, "icon_new_map.png", "New Map", "Create an OTBM map", "Create a new OTBM map.", wxID_NEW);
-	AddNavigationItem(navigationPanel, navigationSizer, "icon_open_project.png", "Open Map", "Open an existing map", "Open an existing OTBM map.", wxID_OPEN);
-	AddNavigationItem(navigationPanel, navigationSizer, "icon_multiplayer.png", "Multiplayer", "Join a shared map", "Join a multiplayer NexaMap session by host/IP, port and password.", WELCOME_DIALOG_MULTIPLAYER_JOIN);
-	AddNavigationItem(navigationPanel, navigationSizer, "icon_map_converter.png", "Converters", "Maps and custom servers", "Open standard or custom server converters.", WELCOME_DIALOG_MAP_CONVERTER);
-	AddNavigationItem(navigationPanel, navigationSizer, "icon_preferences.png", "Preferences", "Configure the editor", "Configure NexaMap Editor.", wxID_PREFERENCES);
+	AddNavigationItem(navigationPanel, navigationSizer, "icon_open_project.png", TR("Workspace"), TR("Client + server resources"), TR("Open the configured Server Workspace."), WELCOME_DIALOG_OPEN_WORKSPACE, true);
+	AddNavigationItem(navigationPanel, navigationSizer, "icon_new_map.png", TR("New Map"), TR("Create an OTBM map"), TR("Create a new OTBM map."), wxID_NEW);
+	AddNavigationItem(navigationPanel, navigationSizer, "icon_open_project.png", TR("Open Map"), TR("Open an existing map"), TR("Open an existing OTBM map."), wxID_OPEN);
+	AddNavigationItem(navigationPanel, navigationSizer, "icon_multiplayer.png", TR("Multiplayer"), TR("Join a shared map"), TR("Join a multiplayer NexaMap session by host/IP, port and password."), WELCOME_DIALOG_MULTIPLAYER_JOIN);
+	AddNavigationItem(navigationPanel, navigationSizer, "icon_map_converter.png", TR("Converters"), TR("Maps and custom servers"), TR("Open standard or custom server converters."), WELCOME_DIALOG_MAP_CONVERTER);
+	AddNavigationItem(navigationPanel, navigationSizer, "icon_preferences.png", TR("Preferences"), TR("Configure the editor"), TR("Configure NexaMap Editor."), wxID_PREFERENCES);
 
 	navigationSizer->AddStretchSpacer();
 	auto* themeLabel = makeText(navigationPanel, "APPEARANCE", -2, true, subtle);
 	navigationSizer->Add(themeLabel, 0, wxLEFT | wxRIGHT | wxBOTTOM, FROM_DIP(this, 12));
 	auto* themeSizer = newd wxBoxSizer(wxHORIZONTAL);
-	m_system_theme_choice = newd WelcomeThemeChoice(navigationPanel, 0, "icon_system.png", "System");
-	m_dark_theme_choice = newd WelcomeThemeChoice(navigationPanel, 1, "icon_dark.png", "Dark");
-	m_light_theme_choice = newd WelcomeThemeChoice(navigationPanel, 2, "icon_light.png", "Light");
+	m_system_theme_choice = newd WelcomeThemeChoice(navigationPanel, 0, "icon_system.png", TR("System"));
+	m_dark_theme_choice = newd WelcomeThemeChoice(navigationPanel, 1, "icon_dark.png", TR("Dark"));
+	m_light_theme_choice = newd WelcomeThemeChoice(navigationPanel, 2, "icon_light.png", TR("Light"));
 	for (WelcomeThemeChoice* choice : { m_system_theme_choice, m_dark_theme_choice, m_light_theme_choice }) {
 		choice->Bind(wxEVT_BUTTON, &WelcomeDialogPanel::OnThemeChanged, this);
 		themeSizer->Add(choice, 1, wxEXPAND | wxRIGHT, choice == m_light_theme_choice ? 0 : FROM_DIP(this, 4));
@@ -523,7 +523,7 @@ WelcomeDialogPanel::WelcomeDialogPanel(WelcomeDialog* dialog, const wxString& ti
 	clientHeaderRow->Add(clientHeader, 0, wxALIGN_CENTER_VERTICAL);
 	clientHeaderRow->AddStretchSpacer();
 	clientHeaderRow->Add(m_client_status_label, 0, wxALIGN_CENTER_VERTICAL);
-	auto* selectClient = newd WorkspaceActionButton(clientCard, "Select Client Folder");
+	auto* selectClient = newd WorkspaceActionButton(clientCard, TR("Select Client Folder"));
 	selectClient->Bind(wxEVT_BUTTON, &WelcomeDialogPanel::OnSelectClient, this);
 	m_client_path_label = makeText(clientCard, "No client folder selected", -1, false, cyan);
 	clientSizer->Add(clientHeaderRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, FROM_DIP(this, 11));
@@ -542,7 +542,7 @@ WelcomeDialogPanel::WelcomeDialogPanel(WelcomeDialog* dialog, const wxString& ti
 	m_server_status_label = makeText(serverCard, "Waiting", -2, true, subtle);
 	serverHeaderRow->Add(m_server_status_label, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FROM_DIP(this, 8));
 	serverHeaderRow->Add(makeText(serverCard, "AUTO", -2, true, cyan), 0, wxALIGN_CENTER_VERTICAL);
-	auto* selectServer = newd WorkspaceActionButton(serverCard, "Select Server Folder", true);
+	auto* selectServer = newd WorkspaceActionButton(serverCard, TR("Select Server Folder"), true);
 	selectServer->Bind(wxEVT_BUTTON, &WelcomeDialogPanel::OnSelectServer, this);
 	m_server_path_label = makeText(serverCard, "No server folder selected", -1, false, cyan);
 	serverSizer->Add(serverHeaderRow, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, FROM_DIP(this, 11));
@@ -593,7 +593,7 @@ WelcomeDialogPanel::WelcomeDialogPanel(WelcomeDialog* dialog, const wxString& ti
 	addSummary("ID Mode", m_id_mode_value);
 	addSummary("Items", m_items_source_value);
 	addSummary("Status", m_workspace_status_value);
-	m_open_workspace_button = newd WorkspaceActionButton(summaryCard, "Open Editor", true);
+	m_open_workspace_button = newd WorkspaceActionButton(summaryCard, TR("Open Editor"), true);
 	m_open_workspace_button->Bind(wxEVT_BUTTON, &WelcomeDialogPanel::OnOpenWorkspace, this);
 	m_open_workspace_button->SetMinSize(FROM_DIP(this, wxSize(124, 34)));
 	summaryBody->Add(m_open_workspace_button, 0, wxALIGN_CENTER_VERTICAL);
@@ -624,7 +624,7 @@ WelcomeDialogPanel::WelcomeDialogPanel(WelcomeDialog* dialog, const wxString& ti
 	creditText->SetFont(FontWithPointSize(GetFont(), std::max(11, GetFont().GetPointSize() + 1), true));
 	creditText->SetForegroundColour(wxColour(255, 211, 77));
 	creditText->SetBackgroundColour(background);
-	creditText->SetToolTip("NexaMap Editor developers: Mateuzkl, Skyyzyy and SoyFabi");
+	creditText->SetToolTip(TR("NexaMap Editor developers: Mateuzkl, Skyyzyy and SoyFabi"));
 	footerSizer->Add(creditText, 0, wxALIGN_RIGHT);
 	contentSizer->Add(footerSizer, 0, wxALIGN_RIGHT | wxRIGHT | wxBOTTOM, FROM_DIP(this, 14));
 	contentPanel->SetSizer(contentSizer);
@@ -655,7 +655,7 @@ void WelcomeDialogPanel::UpdateInputs() {
 
 void WelcomeDialogPanel::OnSelectClient(wxCommandEvent& WXUNUSED(event)) {
 	const wxString current = g_workspace.getClient().rootPath;
-	wxDirDialog dialog(this, "Select the Tibia client folder", current, wxDD_DIR_MUST_EXIST);
+	wxDirDialog dialog(this, TR("Select the Tibia client folder"), current, wxDD_DIR_MUST_EXIST);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -663,7 +663,7 @@ void WelcomeDialogPanel::OnSelectClient(wxCommandEvent& WXUNUSED(event)) {
 	wxString error;
 	wxArrayString warnings;
 	if (!g_workspace.configureClient(dialog.GetPath(), error, warnings)) {
-		wxMessageBox(error, "Client folder not supported", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Client folder not supported", wxOK | wxICON_ERROR, this);
 	} else {
 		for (const wxString& warning : warnings) {
 			wxLogWarning("Client detection: %s", warning);
@@ -682,7 +682,7 @@ void WelcomeDialogPanel::OnSelectServer(wxCommandEvent& WXUNUSED(event)) {
 		current = wxString::FromUTF8(g_workspace.getServer().rootPath.string());
 #endif
 	}
-	wxDirDialog dialog(this, "Select the OT server root folder", current, wxDD_DIR_MUST_EXIST);
+	wxDirDialog dialog(this, TR("Select the OT server root folder"), current, wxDD_DIR_MUST_EXIST);
 	std::cerr << "[workspace] Opening native server folder dialog" << std::endl;
 	if (dialog.ShowModal() != wxID_OK) {
 		std::cerr << "[workspace] Server folder selection cancelled" << std::endl;
@@ -706,7 +706,7 @@ void WelcomeDialogPanel::OnSelectServer(wxCommandEvent& WXUNUSED(event)) {
 	RefreshWorkspaceDashboard();
 	std::cerr << "[workspace] Server selection finished" << std::endl;
 	if (!error.empty()) {
-		wxMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
+		TRMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
 	}
 }
 
@@ -715,7 +715,7 @@ void WelcomeDialogPanel::OnRescanServer(wxCommandEvent& WXUNUSED(event)) {
 	g_workspace.rescanServer(error);
 	RefreshWorkspaceDashboard();
 	if (!error.empty()) {
-		wxMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
+		TRMessageBox(error, "Server scan completed", wxOK | wxICON_WARNING, this);
 	}
 }
 
@@ -748,8 +748,8 @@ void WelcomeDialogPanel::RefreshWorkspaceDashboard() {
 		label->SetLabel(value);
 		label->SetToolTip(value);
 	};
-	auto setResource = [&](wxStaticText* label, const wxString& name, bool found, const wxString& foundText = "Found", bool required = false) {
-		const wxString status = found ? foundText : wxString("Not found");
+	auto setResource = [&](wxStaticText* label, const wxString& name, bool found, const wxString& foundText = TR("Found"), bool required = false) {
+		const wxString status = found ? foundText : TR("Not found");
 		label->SetLabel(name + "  |  " + status);
 		label->SetToolTip(label->GetLabel());
 		label->SetForegroundColour(found ? green : (required ? danger : warning));
@@ -757,55 +757,55 @@ void WelcomeDialogPanel::RefreshWorkspaceDashboard() {
 
 	if (client.valid) {
 		setPath(m_client_path_label, client.rootPath);
-		m_client_status_label->SetLabel("Ready  |  " + client.versionName);
+		m_client_status_label->SetLabel(TR("Ready  |  ") + client.versionName);
 		m_client_status_label->SetForegroundColour(green);
 	} else {
-		setPath(m_client_path_label, client.rootPath.empty() ? wxString("No client folder selected") : client.rootPath);
-		m_client_status_label->SetLabel(client.rootPath.empty() ? "Waiting" : "Not recognized");
+		setPath(m_client_path_label, client.rootPath.empty() ? TR("No client folder selected") : client.rootPath);
+		m_client_status_label->SetLabel(client.rootPath.empty() ? TR("Waiting") : TR("Not recognized"));
 		m_client_status_label->SetForegroundColour(client.rootPath.empty() ? subtle : danger);
 	}
 
 	if (!server.rootPath.empty()) {
 		setPath(m_server_path_label, pathText(server.rootPath));
-		m_server_status_label->SetLabel(server.hasRequiredResources() ? wxString("Ready  |  ") + wxString::FromUTF8(server.serverProfile) : wxString("Item DB missing"));
+		m_server_status_label->SetLabel(server.hasRequiredResources() ? TR("Ready  |  ") + wxString::FromUTF8(server.serverProfile) : TR("Item DB missing"));
 		m_server_status_label->SetForegroundColour(server.hasRequiredResources() ? green : danger);
 	} else {
-		setPath(m_server_path_label, "No server folder selected");
-		m_server_status_label->SetLabel("Waiting");
+		setPath(m_server_path_label, TR("No server folder selected"));
+		m_server_status_label->SetLabel(TR("Waiting"));
 		m_server_status_label->SetForegroundColour(subtle);
 	}
 
 	if (server.usesCanaryCrystalLoader()) {
-		setResource(m_items_otb_status, "appearances.dat", server.hasAppearances(), "Found", true);
+		setResource(m_items_otb_status, "appearances.dat", server.hasAppearances(), TR("Found"), true);
 	} else {
-		setResource(m_items_otb_status, "items.otb", server.hasItemsOtb(), "Found", true);
+		setResource(m_items_otb_status, "items.otb", server.hasItemsOtb(), TR("Found"), true);
 	}
 	setResource(m_items_xml_status, "items.xml", server.itemsXmlFingerprint.exists);
-	setResource(m_maps_status, "Maps", !server.maps.empty(), wxString::Format("%llu found", static_cast<unsigned long long>(server.maps.size())));
-	setResource(m_monsters_status, "Monsters", !server.monstersDirectory.empty(), "Found");
-	setResource(m_npcs_status, "NPCs", !server.npcsDirectory.empty(), "Found");
+	setResource(m_maps_status, TR("Maps"), !server.maps.empty(), wxString::Format(TR("%llu found"), static_cast<unsigned long long>(server.maps.size())));
+	setResource(m_monsters_status, TR("Monsters"), !server.monstersDirectory.empty(), TR("Found"));
+	setResource(m_npcs_status, TR("NPCs"), !server.npcsDirectory.empty(), TR("Found"));
 
 	m_protocol_value->SetLabel(client.valid ? client.versionName : wxString("-"));
 	const ItemIdMode idMode = g_workspace.getEffectiveItemIdMode();
 	const ItemIdModePreference idPreference = g_workspace.getItemIdModePreference();
 	const wxString preferenceLabel = idPreference == ItemIdModePreference::ServerId
-		? wxString("Manual")
-		: (idPreference == ItemIdModePreference::ClientId ? wxString("Manual") : wxString("Auto"));
-	m_id_mode_value->SetLabel(idMode == ItemIdMode::Unknown ? wxString("Needs review") : preferenceLabel + "  |  " + wxString::FromUTF8(ItemIdModeName(idMode)));
+		? TR("Manual")
+		: (idPreference == ItemIdModePreference::ClientId ? TR("Manual") : TR("Auto"));
+	m_id_mode_value->SetLabel(idMode == ItemIdMode::Unknown ? TR("Needs review") : preferenceLabel + "  |  " + wxString::FromUTF8(ItemIdModeName(idMode)));
 	m_id_mode_value->SetForegroundColour(idMode == ItemIdMode::Unknown ? warning : cyan);
 	m_items_source_value->SetLabel(server.usesCanaryCrystalLoader() ? wxString("appearances.dat") : (server.hasItemsOtb() ? wxString("items.otb") : wxString("-")));
-	m_workspace_status_value->SetLabel(g_workspace.isReady() ? "Ready" : "Setup required");
+	m_workspace_status_value->SetLabel(g_workspace.isReady() ? TR("Ready") : TR("Setup required"));
 	m_workspace_status_value->SetForegroundColour(g_workspace.isReady() ? green : warning);
 	m_open_workspace_button->Enable(g_workspace.isReady());
 
 	if (g_workspace.isReady()) {
-		m_ready_description->SetLabel("Ready - server resources load directly.");
+		m_ready_description->SetLabel(TR("Ready - server resources load directly."));
 		m_ready_description->SetForegroundColour(green);
 	} else if (!client.valid) {
-		m_ready_description->SetLabel("Select a supported client folder.");
+		m_ready_description->SetLabel(TR("Select a supported client folder."));
 		m_ready_description->SetForegroundColour(subtle);
 	} else {
-		m_ready_description->SetLabel("Select a compatible server root containing items.otb or appearances.dat.");
+		m_ready_description->SetLabel(TR("Select a compatible server root containing items.otb or appearances.dat."));
 		m_ready_description->SetForegroundColour(subtle);
 	}
 
@@ -844,11 +844,11 @@ void WelcomeDialogPanel::OnThemeChanged(wxCommandEvent& event) {
 	m_theme_prompt_open = true;
 	wxMessageDialog confirmation(
 		this,
-		"The selected theme will be applied after restarting the application.",
-		"Restart required",
+		TR("The selected theme will be applied after restarting the application."),
+		TR("Restart required"),
 		wxYES_NO | wxCANCEL | wxICON_INFORMATION
 	);
-	confirmation.SetYesNoLabels("Restart Now", "Restart Later");
+	confirmation.SetYesNoLabels(TR("Restart Now"), TR("Restart Later"));
 	const int result = confirmation.ShowModal();
 	m_theme_prompt_open = false;
 
@@ -878,7 +878,7 @@ void WelcomeDialogPanel::SetThemeSelection(int theme) {
 
 void WelcomeDialogPanel::UpdateThemeStatus() {
 	const bool pending = g_settings.getInteger(Config::THEME) != m_active_theme;
-	const wxString text = pending ? wxString("Restart to apply theme") : m_version_text;
+	const wxString text = pending ? TR("Restart to apply theme") : m_version_text;
 	m_theme_status_label->SetLabel(text);
 	m_theme_status_label->SetToolTip(text);
 	m_theme_status_label->SetForegroundColour(pending ? WelcomeThemeStyle::Get(Theme::Role::Accent) : WelcomeThemeStyle::Get(Theme::Role::TextSubtle));
@@ -1037,7 +1037,7 @@ WelcomeThemeChoice::WelcomeThemeChoice(wxWindow* parent, int theme, const wxStri
 	m_label(label) {
 	SetBackgroundStyle(wxBG_STYLE_PAINT);
 	SetName(label + " theme");
-	const wxString tooltip = "Use the " + label.Lower() + " appearance after restarting NexaMap Editor.";
+	const wxString tooltip = TR("Use the ") + label.Lower() + TR(" appearance after restarting NexaMap Editor.");
 	SetHelpText(tooltip);
 	SetToolTip(tooltip);
 	RebuildBitmap();
@@ -1200,7 +1200,7 @@ void WelcomeBrandPanel::OnPaint(wxPaintEvent& WXUNUSED(event)) {
 	wxString suffix;
 	const wxString editorSuffix = "Editor";
 	if (name.EndsWith(editorSuffix)) {
-		suffix = editorSuffix;
+		suffix = TR("Editor");
 		name = name.Left(name.length() - editorSuffix.length());
 	}
 	while (titlePointSize > 18 && dc.GetTextExtent(name + suffix).x > maximumTextWidth) {
@@ -1211,7 +1211,7 @@ void WelcomeBrandPanel::OnPaint(wxPaintEvent& WXUNUSED(event)) {
 	const wxSize suffixSize = dc.GetTextExtent(suffix);
 	const wxSize titleSize(nameSize.x + suffixSize.x, std::max(nameSize.y, suffixSize.y));
 
-	const wxString slogan = "Create. Convert. Build Worlds.";
+	const wxString slogan = TR("Create. Convert. Build Worlds.");
 	int sloganPointSize = compact ? 11 : (size.x < FROM_DIP(this, 560) ? 13 : 16);
 	dc.SetFont(FontWithPointSize(GetFont(), sloganPointSize));
 	while (sloganPointSize > 9 && dc.GetTextExtent(slogan).x > maximumTextWidth) {
@@ -1220,7 +1220,7 @@ void WelcomeBrandPanel::OnPaint(wxPaintEvent& WXUNUSED(event)) {
 	const wxFont sloganFont = dc.GetFont();
 	const wxSize sloganSize = dc.GetTextExtent(slogan);
 
-	const wxString description = "Next-generation OTBM mapping tools";
+	const wxString description = TR("Next-generation OTBM mapping tools");
 	int descriptionPointSize = compact ? 9 : 11;
 	dc.SetFont(FontWithPointSize(GetFont(), descriptionPointSize));
 	while (descriptionPointSize > 8 && dc.GetTextExtent(description).x > maximumTextWidth) {
@@ -1362,30 +1362,30 @@ WelcomeFeaturesPanel::WelcomeFeaturesPanel(wxWindow* parent) :
 		newd WelcomeFeatureItem(
 			this,
 			"icon_powerful_tools.png",
-			"Powerful Tools",
-			"Advanced editing made easy",
-			"Access advanced mapping tools, visual workspaces, brushes and editing features designed to make map creation faster and easier."
+			TR("Powerful Tools"),
+			TR("Advanced editing made easy"),
+			TR("Access advanced mapping tools, visual workspaces, brushes and editing features designed to make map creation faster and easier.")
 		),
 		newd WelcomeFeatureItem(
 			this,
 			"icon_smart_conversion.png",
-			"Smart Conversion",
-			"Seamless format compatibility",
-			"Convert maps, item IDs, spawns and NPC files between supported TFS, Canary and Crystal formats while preserving important map data."
+			TR("Smart Conversion"),
+			TR("Seamless format compatibility"),
+			TR("Convert maps, item IDs, spawns and NPC files between supported TFS, Canary and Crystal formats while preserving important map data.")
 		),
 		newd WelcomeFeatureItem(
 			this,
 			"icon_build_worlds.png",
-			"Build Worlds",
-			"Design epic maps and experiences",
-			"Create and edit cities, hunting areas, dungeons, mountains, castles and complete OpenTibia worlds."
+			TR("Build Worlds"),
+			TR("Design epic maps and experiences"),
+			TR("Create and edit cities, hunting areas, dungeons, mountains, castles and complete OpenTibia worlds.")
 		),
 		newd WelcomeFeatureItem(
 			this,
 			"icon_optimized_performance.png",
-			"Optimized Performance",
-			"Fast, stable and reliable",
-			"Provides fast loading, conversion and editing with optimized CPU and memory usage for large maps."
+			TR("Optimized Performance"),
+			TR("Fast, stable and reliable"),
+			TR("Provides fast loading, conversion and editing with optimized CPU and memory usage for large maps.")
 		),
 	};
 	for (WelcomeFeatureItem* item : m_items) {
@@ -1509,7 +1509,7 @@ RecentItem::RecentItem(RecentMapsPanel* parent, const wxString& itemName, const 
 	SetBackgroundStyle(wxBG_STYLE_PAINT);
 	SetMinSize(wxSize(-1, FROM_DIP(this, m_server_type.empty() ? 40 : 68)));
 	SetName(wxFileNameFromPath(m_item_text));
-	const wxString details = m_server_type.empty() ? m_item_text : m_item_text + "\nType: " + m_server_type;
+	const wxString details = m_server_type.empty() ? m_item_text : m_item_text + TR("\nType: ") + m_server_type;
 	SetHelpText(details);
 	SetToolTip(details);
 	Bind(wxEVT_PAINT, &RecentItem::OnPaint, this);
@@ -1590,11 +1590,11 @@ void RecentItem::OnPaint(wxPaintEvent& WXUNUSED(event)) {
 		const wxString path = Ellipsize(m_item_text, dc, wxELLIPSIZE_MIDDLE, width);
 		dc.DrawText(path, textX, FROM_DIP(this, 25));
 		dc.SetTextForeground(WelcomeThemeStyle::Get(Theme::Role::Accent));
-		dc.DrawText("Type: " + m_server_type, textX, FROM_DIP(this, 45));
+		dc.DrawText(TR("Type: ") + m_server_type, textX, FROM_DIP(this, 45));
 	}
 	dc.SetFont(FontWithPointSize(GetFont(), std::max(8, GetFont().GetPointSize() - 1), true));
 	dc.SetTextForeground(m_hovered || m_selected ? WelcomeThemeStyle::Get(Theme::Role::Accent) : WelcomeThemeStyle::Get(Theme::Role::TextSubtle));
-	const wxString action = "Open";
+	const wxString action = TR("Open");
 	const wxSize actionSize = dc.GetTextExtent(action);
 	dc.DrawText(action, bounds.width - actionSize.x - FROM_DIP(this, 14), std::max(0, (bounds.height - actionSize.y) / 2));
 	DrawFocusRing(dc, this, Deflated(bounds, FROM_DIP(this, 3)), 3);

@@ -44,15 +44,15 @@
 namespace {
 	MapStorageFormat ChooseMapStorageFormat(const OTBMFileMetadata& metadata, const MapFormatDetection& detection) {
 		wxArrayString choices;
-		choices.Add("TFS - Server IDs and one combined spawn XML");
-		choices.Add("Canary/Crystal - ClientIDs and separate monster/NPC XML");
+		choices.Add(TR("TFS - Server IDs and one combined spawn XML"));
+		choices.Add(TR("Canary/Crystal - ClientIDs and separate monster/NPC XML"));
 		wxString message = wxstr(detection.reason);
 		if (detection.conflict) {
-			message += "\n\nConflicting format evidence was found. Choose which format should be used to open this map:";
+			message += TR("\n\nConflicting format evidence was found. Choose which format should be used to open this map:");
 		} else {
-			message += "\n\nThe format cannot be determined safely. Choose how this map should be opened:";
+			message += TR("\n\nThe format cannot be determined safely. Choose how this map should be opened:");
 		}
-		wxSingleChoiceDialog dialog(g_gui.root, message, "Choose map format", choices);
+		wxSingleChoiceDialog dialog(g_gui.root, message, TR("Choose map format"), choices);
 		dialog.SetSelection(metadata.version.otbm >= MAP_OTBM_5 ? 1 : 0);
 		if (dialog.ShowModal() != wxID_OK) {
 			return MapStorageFormat::Unknown;
@@ -86,10 +86,10 @@ namespace {
 		wxSingleChoiceDialog dialog(
 			g_gui.root,
 			wxString::Format(
-				"The OTBM item version %d does not match a configured TFS client.\nChoose the client profile used by this map:",
+				TR("The OTBM item version %d does not match a configured TFS client.\nChoose the client profile used by this map:"),
 				headerVersion
 			),
-			"Choose TFS client profile",
+			TR("Choose TFS client profile"),
 			choices
 		);
 		dialog.SetSelection(suggestedIndex);

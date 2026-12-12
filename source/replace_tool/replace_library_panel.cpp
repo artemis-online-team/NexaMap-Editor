@@ -124,7 +124,7 @@ void ReplaceLibraryPanel::Reload() {
 	similaritySource = ServerItemId();
 	similarityGrid->SetItems({});
 	similarityService.StartIndexing(catalog.GetItems());
-	similarityStatus->SetLabel(wxString::Format("Indexing sprites: 0 / %zu", similarityService.GetTotalCount()));
+	similarityStatus->SetLabel(wxString::Format(TR("Indexing sprites: 0 / %zu"), similarityService.GetTotalCount()));
 }
 
 void ReplaceLibraryPanel::SetSimilaritySource(ServerItemId serverId) {
@@ -232,7 +232,7 @@ void ReplaceLibraryPanel::OnGridSelection(ReplaceItemGridPanel* source, const Re
 void ReplaceLibraryPanel::UpdateSimilarityResults() {
 	if (!similaritySource.isValid()) {
 		similarityGrid->SetItems({});
-		similarityStatus->SetLabel("Select an item to find visually similar sprites");
+		similarityStatus->SetLabel(TR("Select an item to find visually similar sprites"));
 		similarityRefreshTimer.Stop();
 		return;
 	}
@@ -240,7 +240,7 @@ void ReplaceLibraryPanel::UpdateSimilarityResults() {
 	std::vector<ReplaceLibraryItem> matches = similarityService.FindSimilar(similaritySource, 50);
 	similarityGrid->SetItems(std::move(matches));
 	const bool pending = similarityService.HasPendingWork();
-	similarityStatus->SetLabel(wxString::Format("Similar to SID %u - indexed %zu / %zu%s", similaritySource.value, similarityService.GetIndexedCount(), similarityService.GetTotalCount(), pending ? "" : " - complete"));
+	similarityStatus->SetLabel(wxString::Format(TR("Similar to SID %u - indexed %zu / %zu%s"), similaritySource.value, similarityService.GetIndexedCount(), similarityService.GetTotalCount(), pending ? wxString() : TR(" - complete")));
 	if (!pending) {
 		similarityRefreshTimer.Stop();
 	}

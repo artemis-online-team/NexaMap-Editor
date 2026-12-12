@@ -369,10 +369,10 @@ ImportMapWindow::ImportMapWindow(wxWindow* parent, Editor& editor) :
 
 	// Import options
 	wxArrayString house_choices;
-	house_choices.Add("Smart Merge");
-	house_choices.Add("Insert");
-	house_choices.Add("Merge");
-	house_choices.Add("Don't Import");
+	house_choices.Add(TR("Smart Merge"));
+	house_choices.Add(TR("Insert"));
+	house_choices.Add(TR("Merge"));
+	house_choices.Add(TR("Don't Import"));
 
 	// House options
 	tmpsizer = newd wxStaticBoxSizer(new wxStaticBox(this, wxID_ANY, "House Import Behaviour"), wxVERTICAL);
@@ -383,8 +383,8 @@ ImportMapWindow::ImportMapWindow(wxWindow* parent, Editor& editor) :
 
 	// Import options
 	wxArrayString spawn_choices;
-	spawn_choices.Add("Merge");
-	spawn_choices.Add("Don't Import");
+	spawn_choices.Add(TR("Merge"));
+	spawn_choices.Add(TR("Don't Import"));
 
 	// Spawn options
 	tmpsizer = newd wxStaticBoxSizer(new wxStaticBox(this, wxID_ANY, "Spawn Import Behaviour"), wxVERTICAL);
@@ -407,7 +407,7 @@ ImportMapWindow::ImportMapWindow(wxWindow* parent, Editor& editor) :
 ImportMapWindow::~ImportMapWindow() = default;
 
 void ImportMapWindow::OnClickBrowse(wxCommandEvent& WXUNUSED(event)) {
-	wxFileDialog dialog(this, "Import...", "", "", "*.otbm", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Import..."), "", "", "*.otbm", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	int ok = dialog.ShowModal();
 
 	if (ok == wxID_OK) {
@@ -503,21 +503,21 @@ ExportMiniMapWindow::ExportMiniMapWindow(wxWindow* parent, Editor& editor) :
 
 	// Format options (shares the File Name row, matching upstream layout)
 	wxArrayString format_choices;
-	format_choices.Add(".otmm (Client Minimap)");
-	format_choices.Add(".png (PNG Image)");
-	format_choices.Add(".bmp (Bitmap Image)");
+	format_choices.Add(TR(".otmm (Client Minimap)"));
+	format_choices.Add(TR(".png (PNG Image)"));
+	format_choices.Add(TR(".bmp (Bitmap Image)"));
 	format_options = newd wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, format_choices);
 	format_options->SetSelection(0);
 	tmpsizer->Add(format_options, 1, wxALL, 5);
 
 	// Export options
 	wxArrayString choices;
-	choices.Add("All Floors");
-	choices.Add("Ground Floor");
-	choices.Add("Specific Floor");
+	choices.Add(TR("All Floors"));
+	choices.Add(TR("Ground Floor"));
+	choices.Add(TR("Specific Floor"));
 
 	if (editor.hasSelection()) {
-		choices.Add("Selected Area");
+		choices.Add(TR("Selected Area"));
 	}
 
 	// Area options
@@ -555,7 +555,7 @@ void ExportMiniMapWindow::OnExportTypeChange(wxCommandEvent& event) {
 }
 
 void ExportMiniMapWindow::OnClickBrowse(wxCommandEvent& WXUNUSED(event)) {
-	wxDirDialog dialog(nullptr, "Select the output folder", "", wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
+	wxDirDialog dialog(nullptr, TR("Select the output folder"), "", wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
 	if (dialog.ShowModal() == wxID_OK) {
 		const wxString& directory = dialog.GetPath();
 		directory_text_field->ChangeValue(directory);
@@ -600,13 +600,13 @@ void ExportMiniMapWindow::OnClickCancel(wxCommandEvent& WXUNUSED(event)) {
 
 void ExportMiniMapWindow::CheckValues() {
 	if (directory_text_field->IsEmpty()) {
-		error_field->SetLabel("Type or select an output folder.");
+		error_field->SetLabel(TR("Type or select an output folder."));
 		ok_button->Enable(false);
 		return;
 	}
 
 	if (file_name_text_field->IsEmpty()) {
-		error_field->SetLabel("Type a name for the file.");
+		error_field->SetLabel(TR("Type a name for the file."));
 		ok_button->Enable(false);
 		return;
 	}
@@ -614,13 +614,13 @@ void ExportMiniMapWindow::CheckValues() {
 	FileName directory(directory_text_field->GetValue());
 
 	if (!directory.Exists()) {
-		error_field->SetLabel("Output folder not found.");
+		error_field->SetLabel(TR("Output folder not found."));
 		ok_button->Enable(false);
 		return;
 	}
 
 	if (!directory.IsDirWritable()) {
-		error_field->SetLabel("Output folder is not writable.");
+		error_field->SetLabel(TR("Output folder is not writable."));
 		ok_button->Enable(false);
 		return;
 	}
@@ -682,7 +682,7 @@ ExportTilesetsWindow::ExportTilesetsWindow(wxWindow* parent, Editor& editor) :
 ExportTilesetsWindow::~ExportTilesetsWindow() = default;
 
 void ExportTilesetsWindow::OnClickBrowse(wxCommandEvent& WXUNUSED(event)) {
-	wxDirDialog dialog(nullptr, "Select the output folder", "", wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
+	wxDirDialog dialog(nullptr, TR("Select the output folder"), "", wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
 	if (dialog.ShowModal() == wxID_OK) {
 		const wxString& directory = dialog.GetPath();
 		directory_text_field->ChangeValue(directory);
@@ -789,13 +789,13 @@ void ExportTilesetsWindow::OnClickCancel(wxCommandEvent& WXUNUSED(event)) {
 
 void ExportTilesetsWindow::CheckValues() {
 	if (directory_text_field->IsEmpty()) {
-		error_field->SetLabel("Type or select an output folder.");
+		error_field->SetLabel(TR("Type or select an output folder."));
 		ok_button->Enable(false);
 		return;
 	}
 
 	if (file_name_text_field->IsEmpty()) {
-		error_field->SetLabel("Type a name for the file.");
+		error_field->SetLabel(TR("Type a name for the file."));
 		ok_button->Enable(false);
 		return;
 	}
@@ -803,13 +803,13 @@ void ExportTilesetsWindow::CheckValues() {
 	FileName directory(directory_text_field->GetValue());
 
 	if (!directory.Exists()) {
-		error_field->SetLabel("Output folder not found.");
+		error_field->SetLabel(TR("Output folder not found."));
 		ok_button->Enable(false);
 		return;
 	}
 
 	if (!directory.IsDirWritable()) {
-		error_field->SetLabel("Output folder is not writable.");
+		error_field->SetLabel(TR("Output folder is not writable."));
 		ok_button->Enable(false);
 		return;
 	}
@@ -1164,9 +1164,9 @@ void FindDialogListBox::OnDrawItem(wxDC& dc, const wxRect& rect, size_t n) const
 	auto layout = PaletteModel::CalculateListItemLayout(rect.GetX(), rect.GetY(), rect.GetWidth(), rect.GetHeight(), iconDim, charHeight);
 
 	if (no_matches) {
-		dc.DrawText("No matches for your search.", layout.textX, layout.textY);
+		dc.DrawText(TR("No matches for your search."), layout.textX, layout.textY);
 	} else if (cleared) {
-		dc.DrawText("Please enter your search string.", layout.textX, layout.textY);
+		dc.DrawText(TR("Please enter your search string."), layout.textX, layout.textY);
 	} else {
 		if (n >= brushlist.size() || !brushlist[n]) {
 			return;

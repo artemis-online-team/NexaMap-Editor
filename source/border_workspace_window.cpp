@@ -120,12 +120,12 @@ void BorderWorkspaceWindow::Open(wxWindow* parent) {
 
 void BorderWorkspaceWindow::OpenForItems(wxWindow* parent, const std::vector<ItemCount>& items) {
 	if (!g_gui.IsVersionLoaded()) {
-		wxMessageBox("Load a client version before opening Border Workspace.", "Border Workspace", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("Load a client version before opening Border Workspace.", "Border Workspace", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 	if (!IsAvailableForCurrentClient()) {
-		wxMessageBox(
-			wxString::Format("The canonical editor materials.xml was not found:\n%s", CurrentMaterialsPath()),
+		TRMessageBox(
+			wxString::Format(TR("The canonical editor materials.xml was not found:\n%s"), CurrentMaterialsPath()),
 			"Border Workspace", wxOK | wxICON_ERROR, parent
 		);
 		return;
@@ -161,7 +161,7 @@ void BorderWorkspaceWindow::OpenForItems(wxWindow* parent, const std::vector<Ite
 
 bool BorderWorkspaceWindow::OpenBorder(wxWindow* parent, int borderId) {
 	if (!g_gui.IsVersionLoaded() || !IsAvailableForCurrentClient()) {
-		wxMessageBox("Load a workspace with valid canonical editor data before opening Border Workspace.", "Border Workspace", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("Load a workspace with valid canonical editor data before opening Border Workspace.", "Border Workspace", wxOK | wxICON_INFORMATION, parent);
 		return false;
 	}
 
@@ -196,7 +196,7 @@ bool BorderWorkspaceWindow::OpenBorder(wxWindow* parent, int borderId) {
 	}
 	if (recordIndex < 0 || !window->FocusBorder(recordIndex, slot)) {
 		if (recordIndex < 0) {
-			wxMessageBox(wxString::Format("Border %d was not found in the current materials catalog.", borderId), "Border Workspace", wxOK | wxICON_INFORMATION, parent);
+			TRMessageBox(wxString::Format(TR("Border %d was not found in the current materials catalog."), borderId), "Border Workspace", wxOK | wxICON_INFORMATION, parent);
 		}
 		if (created) {
 			WindowInstance() = nullptr;
@@ -213,12 +213,12 @@ bool BorderWorkspaceWindow::OpenBorder(wxWindow* parent, int borderId) {
 
 bool BorderWorkspaceWindow::OpenDraft(wxWindow* parent, const Draft& draft) {
 	if (!g_gui.IsVersionLoaded()) {
-		wxMessageBox("Load a client version before opening Border Workspace.", "Border Workspace", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("Load a client version before opening Border Workspace.", "Border Workspace", wxOK | wxICON_INFORMATION, parent);
 		return false;
 	}
 	if (!IsAvailableForCurrentClient()) {
-		wxMessageBox(
-			wxString::Format("The canonical editor materials.xml was not found:\n%s", CurrentMaterialsPath()),
+		TRMessageBox(
+			wxString::Format(TR("The canonical editor materials.xml was not found:\n%s"), CurrentMaterialsPath()),
 			"Border Workspace", wxOK | wxICON_ERROR, parent
 		);
 		return false;
@@ -317,8 +317,8 @@ void BorderWorkspaceWindow::BuildLayout() {
 	metaGrid->Add(groupCtrl_, 1, wxEXPAND);
 	metaGrid->Add(newd wxStaticText(metaBox->GetStaticBox(), wxID_ANY, "Border Style"), 0, wxALIGN_CENTER_VERTICAL);
 	typeChoice_ = newd wxChoice(metaBox->GetStaticBox(), wxID_ANY);
-	typeChoice_->Append("normal");
-	typeChoice_->Append("optional");
+	typeChoice_->Append(TR("normal"));
+	typeChoice_->Append(TR("optional"));
 	metaGrid->Add(typeChoice_, 1, wxEXPAND);
 	metaBox->Add(metaGrid, 0, wxEXPAND | wxALL, FromDIP(7));
 	auto* metaActions = newd wxBoxSizer(wxHORIZONTAL);
@@ -486,7 +486,7 @@ void BorderWorkspaceWindow::BindEvents() {
 
 void BorderWorkspaceWindow::LoadDefaultMaterialsFile() {
 	if (!g_gui.IsVersionLoaded()) {
-		sourceLabel_->SetLabel("Load a workspace, then open Border Workspace again; or choose a materials.xml manually.");
+		sourceLabel_->SetLabel(TR("Load a workspace, then open Border Workspace again; or choose a materials.xml manually."));
 		return;
 	}
 	LoadCatalog(CurrentMaterialsPath());
@@ -496,7 +496,7 @@ void BorderWorkspaceWindow::OpenMaterialsFile() {
 	if (!ResolvePendingChanges("open another materials file")) {
 		return;
 	}
-	wxFileDialog dialog(this, "Open materials.xml", wxEmptyString, "materials.xml", "XML files (*.xml)|*.xml", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Open materials.xml"), wxEmptyString, "materials.xml", TR("XML files (*.xml)|*.xml"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() == wxID_OK) {
 		LoadCatalog(dialog.GetPath());
 	}
@@ -509,7 +509,7 @@ bool BorderWorkspaceWindow::LoadCatalog(const wxString& path) {
 	wxString error;
 	if (!ScanMaterialsFile(path, visited, error)) {
 		records_ = std::move(oldRecords);
-		wxMessageBox(error, "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Border Workspace", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	rootMaterialsPath_ = NormalizePath(path);
@@ -517,7 +517,7 @@ bool BorderWorkspaceWindow::LoadCatalog(const wxString& path) {
 	hasOriginalRecord_ = false;
 	dirty_ = false;
 	RebuildItemIndex();
-	fileLabel_->SetLabel(wxString::Format("%s  |  %zu border sets in %zu files", path, records_.size(), visited.size()));
+	fileLabel_->SetLabel(wxString::Format(TR("%s  |  %zu border sets in %zu files"), path, records_.size(), visited.size()));
 	fileLabel_->SetToolTip(path);
 	PopulateBorderList();
 	if (!records_.empty()) {
@@ -596,13 +596,13 @@ bool BorderWorkspaceWindow::OpenItems(const std::vector<ItemCount>& items) {
 	if (choices.empty()) {
 		wxString message;
 		if (totalItems == 1 && items.size() == 1) {
-			message = wxString::Format("Item ID %d was not found in any loaded border set.", items.front().itemId);
+			message = wxString::Format(TR("Item ID %d was not found in any loaded border set."), items.front().itemId);
 		} else {
 			message = "None of the selected item IDs were found in the loaded border sets.";
 		}
 		message << "\n\nYou can open Border Workspace for a manual search.";
-		wxMessageDialog dialog(this, message, "Border item not found", wxYES_NO | wxICON_INFORMATION);
-		dialog.SetYesNoLabels("Open Border Workspace", "Cancel");
+		wxMessageDialog dialog(this, TR(message), TR("Border item not found"), wxYES_NO | wxICON_INFORMATION);
+		dialog.SetYesNoLabels(TR("Open Border Workspace"), TR("Cancel"));
 		return dialog.ShowModal() == wxID_YES;
 	}
 
@@ -623,17 +623,17 @@ bool BorderWorkspaceWindow::OpenItems(const std::vector<ItemCount>& items) {
 		wxArrayString labels;
 		for (const Choice& choice : choices) {
 			const BorderRecord& record = records_[choice.recordIndex];
-			wxString label = wxString::Format("Border %d", record.id);
+			wxString label = wxString::Format(TR("Border %d"), record.id);
 			if (!record.description.IsEmpty()) {
 				label << " - " << record.description;
 			}
-			label << wxString::Format(" | %s | %s | %llu match%s", EdgeLabel(choice.slot), record.sourceName, static_cast<unsigned long long>(choice.count), choice.count == 1 ? "" : "es");
+			label << wxString::Format(TR(" | %s | %s | %llu match%s"), EdgeLabel(choice.slot), record.sourceName, static_cast<unsigned long long>(choice.count), choice.count == 1 ? "" : "es");
 			labels.Add(label);
 		}
 		const wxString prompt = totalItems == 1
-			? wxString::Format("Item ID %d is used by multiple border slots. Select which border to edit.", items.front().itemId)
-			: wxString("The selection matches multiple border sets. The strongest match is listed first.");
-		wxSingleChoiceDialog dialog(this, prompt, "Select Border Set", labels);
+			? wxString::Format(TR("Item ID %d is used by multiple border slots. Select which border to edit."), items.front().itemId)
+			: TR("The selection matches multiple border sets. The strongest match is listed first.");
+		wxSingleChoiceDialog dialog(this, prompt, TR("Select Border Set"), labels);
 		dialog.SetSelection(0);
 		if (dialog.ShowModal() != wxID_OK) {
 			return false;
@@ -683,7 +683,7 @@ bool BorderWorkspaceWindow::LoadDraft(const Draft& draft) {
 	RebuildItemIndex();
 	RefreshWorkspace();
 	PopulateBorderList();
-	SetStatusText("Learned draft loaded. Review every slot; XML is unchanged until Save Border Set is pressed.");
+	SetStatusText(TR("Learned draft loaded. Review every slot; XML is unchanged until Save Border Set is pressed."));
 	return true;
 }
 
@@ -694,7 +694,7 @@ bool BorderWorkspaceWindow::FocusBorder(int recordIndex, int slot) {
 	const int targetId = records_[recordIndex].id;
 	const wxString targetSourcePath = records_[recordIndex].sourcePath;
 	if (recordIndex != currentRecord_) {
-		if (!ResolvePendingChanges(wxString::Format("open Border %d", targetId))) {
+		if (!ResolvePendingChanges(wxString::Format(TR("open Border %d"), targetId))) {
 			return false;
 		}
 		recordIndex = FindRecord(targetId, targetSourcePath);
@@ -745,12 +745,12 @@ bool BorderWorkspaceWindow::ScanMaterialsFile(const wxString& path, std::set<wxS
 	pugi::xml_document document;
 	const pugi::xml_parse_result result = document.load_file(normalized.mb_str());
 	if (!result) {
-		error = wxString::Format("Could not parse %s: %s", normalized, wxString::FromUTF8(result.description()));
+		error = wxString::Format(TR("Could not parse %s: %s"), normalized, wxString::FromUTF8(result.description()));
 		return false;
 	}
 	pugi::xml_node root = MaterialsRoot(document);
 	if (!root) {
-		error = wxString::Format("%s does not contain <materials> or <materialsextension>.", normalized);
+		error = wxString::Format(TR("%s does not contain <materials> or <materialsextension>."), normalized);
 		return false;
 	}
 
@@ -795,7 +795,7 @@ void BorderWorkspaceWindow::PopulateBorderList() {
 	int selectedVisible = wxNOT_FOUND;
 	for (int i = 0; i < static_cast<int>(records_.size()); ++i) {
 		const BorderRecord& record = records_[i];
-		wxString label = wxString::Format("Border %d", record.id);
+		wxString label = wxString::Format(TR("Border %d"), record.id);
 		if (!record.description.IsEmpty()) {
 			label << " - " << record.description;
 		}
@@ -821,13 +821,13 @@ bool BorderWorkspaceWindow::ResolvePendingChanges(const wxString& action) {
 	}
 	wxMessageDialog dialog(
 		this,
-		wxString::Format("Save changes to %s before you %s?", headingLabel_->GetLabel(), action),
-		"Unsaved border changes", wxYES_NO | wxCANCEL | wxICON_WARNING
+		wxString::Format(TR("Save changes to %s before you %s?"), headingLabel_->GetLabel(), TR(action)),
+		TR("Unsaved border changes"), wxYES_NO | wxCANCEL | wxICON_WARNING
 	);
 	if (action.StartsWith("open Border")) {
-		dialog.SetYesNoCancelLabels("Save and Open", "Discard and Open", "Cancel");
+		dialog.SetYesNoCancelLabels(TR("Save and Open"), TR("Discard and Open"), TR("Cancel"));
 	} else {
-		dialog.SetYesNoCancelLabels("Save", "Discard", "Cancel");
+		dialog.SetYesNoCancelLabels(TR("Save"), TR("Discard"), TR("Cancel"));
 	}
 	const int answer = dialog.ShowModal();
 	if (answer == wxCANCEL) {
@@ -874,24 +874,24 @@ void BorderWorkspaceWindow::LoadSelection(int recordIndex) {
 void BorderWorkspaceWindow::RefreshWorkspace() {
 	const bool hasSelection = currentRecord_ >= 0 && currentRecord_ < static_cast<int>(records_.size());
 	if (!hasSelection) {
-		headingLabel_->SetLabel("Border Workspace");
-		sourceLabel_->SetLabel("No border sets found in this materials catalog.");
+		headingLabel_->SetLabel(TR("Border Workspace"));
+		sourceLabel_->SetLabel(TR("No border sets found in this materials catalog."));
 		for (int i = 0; i < 12; ++i) {
 			slotButtons_[i]->SetSprite(0);
 			slotButtons_[i]->SetValue(false);
 			previewButtons_[i]->SetSprite(0);
 			previewButtons_[i]->SetValue(false);
-			slotLabels_[i]->SetLabel("empty");
+			slotLabels_[i]->SetLabel(TR("empty"));
 		}
-		selectedEdgeLabel_->SetLabel("Edge: -");
+		selectedEdgeLabel_->SetLabel(TR("Edge: -"));
 		selectedItemCtrl_->SetValue(0);
 		selectedItemPreview_->SetSprite(0);
 		RefreshButtons();
 		return;
 	}
 	const BorderRecord& record = records_[currentRecord_];
-	headingLabel_->SetLabel(wxString::Format("Border Workspace — Border %d%s", record.id, dirty_ ? " *" : ""));
-	sourceLabel_->SetLabel(record.sourceIndex < 0 ? wxString::Format("Unsaved learned draft; target XML: %s", record.sourcePath) : wxString::Format("Editing XML directly: %s", record.sourcePath));
+	headingLabel_->SetLabel(wxString::Format(TR("Border Workspace — Border %d%s"), record.id, dirty_ ? " *" : ""));
+	sourceLabel_->SetLabel(record.sourceIndex < 0 ? wxString::Format(TR("Unsaved learned draft; target XML: %s"), record.sourcePath) : wxString::Format(TR("Editing XML directly: %s"), record.sourcePath));
 	sourceLabel_->SetToolTip(record.sourcePath);
 	for (int i = 0; i < 12; ++i) {
 		RefreshSlot(i);
@@ -908,7 +908,7 @@ void BorderWorkspaceWindow::RefreshSlot(int slot) {
 	const int spriteId = ItemSpriteId(itemId);
 	slotButtons_[slot]->SetSprite(spriteId);
 	previewButtons_[slot]->SetSprite(spriteId);
-	slotLabels_[slot]->SetLabel(itemId > 0 ? wxString::Format("%d", itemId) : wxString("empty"));
+	slotLabels_[slot]->SetLabel(itemId > 0 ? wxString::Format("%d", itemId) : TR("empty"));
 }
 
 void BorderWorkspaceWindow::RefreshButtons() {
@@ -931,7 +931,7 @@ void BorderWorkspaceWindow::SelectSlot(int slot) {
 		slotButtons_[i]->SetValue(i == slot);
 		previewButtons_[i]->SetValue(i == slot);
 	}
-	selectedEdgeLabel_->SetLabel(wxString::Format("Edge: %s (%s)", EdgeLabel(slot), EdgeName(slot)));
+	selectedEdgeLabel_->SetLabel(wxString::Format(TR("Edge: %s (%s)"), EdgeLabel(slot), EdgeName(slot)));
 	const int itemId = records_[currentRecord_].items[slot];
 	selectedItemCtrl_->SetValue(itemId);
 	selectedItemPreview_->SetSprite(ItemSpriteId(itemId));
@@ -951,7 +951,7 @@ void BorderWorkspaceWindow::ApplySelectedItem() {
 	}
 	const int itemId = selectedItemCtrl_->GetValue();
 	if (itemId > 0 && !g_items.typeExists(itemId)) {
-		wxMessageBox(wxString::Format("Item ID %d is not valid for the loaded client.", itemId), "Border Workspace", wxOK | wxICON_WARNING, this);
+		TRMessageBox(wxString::Format(TR("Item ID %d is not valid for the loaded client."), itemId), "Border Workspace", wxOK | wxICON_WARNING, this);
 		return;
 	}
 	records_[currentRecord_].items[selectedSlot_] = itemId;
@@ -979,7 +979,7 @@ bool BorderWorkspaceWindow::SaveCurrentBorder() {
 	const int newId = idCtrl_->GetValue();
 	for (int i = 0; i < static_cast<int>(records_.size()); ++i) {
 		if (i != currentRecord_ && records_[i].id == newId) {
-			wxMessageBox(wxString::Format("Border ID %d already exists in this catalog.", newId), "Border Workspace", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::Format(TR("Border ID %d already exists in this catalog."), newId), "Border Workspace", wxOK | wxICON_ERROR, this);
 			return false;
 		}
 	}
@@ -987,7 +987,7 @@ bool BorderWorkspaceWindow::SaveCurrentBorder() {
 	pugi::xml_document document;
 	pugi::xml_parse_result result = document.load_file(record.sourcePath.mb_str());
 	if (!result) {
-		wxMessageBox("Could not reopen the source XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not reopen the source XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	pugi::xml_node root = MaterialsRoot(document);
@@ -1009,7 +1009,7 @@ bool BorderWorkspaceWindow::SaveCurrentBorder() {
 		border = BorderAt(root, record.sourceIndex);
 	}
 	if (!border) {
-		wxMessageBox("The border moved or was removed on disk. Reload the catalog and try again.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("The border moved or was removed on disk. Reload the catalog and try again.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	pugi::xml_attribute idAttribute = border.attribute("id");
@@ -1053,11 +1053,11 @@ bool BorderWorkspaceWindow::SaveCurrentBorder() {
 
 	const wxString backupPath = record.sourcePath + ".bak";
 	if (!wxCopyFile(record.sourcePath, backupPath, true)) {
-		wxMessageBox("Could not create the XML backup. The border was not saved.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The border was not saved.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	if (!document.save_file(record.sourcePath.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
-		wxMessageBox("Could not save the source XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not save the source XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	record.id = newId;
@@ -1070,7 +1070,7 @@ bool BorderWorkspaceWindow::SaveCurrentBorder() {
 	RebuildItemIndex();
 	RefreshWorkspace();
 	PopulateBorderList();
-	SetStatusText(wxString::Format("Saved Border %d. Backup: %s. Reload data files to apply it to the current session.", newId, backupPath));
+	SetStatusText(wxString::Format(TR("Saved Border %d. Backup: %s. Reload data files to apply it to the current session."), newId, backupPath));
 	return true;
 }
 
@@ -1078,7 +1078,7 @@ void BorderWorkspaceWindow::RevertCurrentBorder() {
 	if (currentRecord_ < 0) {
 		return;
 	}
-	if (!dirty_ || wxMessageBox("Discard the unsaved changes to this border?", "Border Workspace", wxYES_NO | wxICON_QUESTION, this) == wxYES) {
+	if (!dirty_ || TRMessageBox("Discard the unsaved changes to this border?", "Border Workspace", wxYES_NO | wxICON_QUESTION, this) == wxYES) {
 		const int wantedId = records_[currentRecord_].id;
 		const wxString wantedSource = records_[currentRecord_].sourcePath;
 		LoadCatalog(rootMaterialsPath_);
@@ -1098,7 +1098,7 @@ void BorderWorkspaceWindow::CreateBorder() {
 	wxString targetPath = currentRecord_ >= 0 ? records_[currentRecord_].sourcePath : rootMaterialsPath_;
 	pugi::xml_document document;
 	if (!document.load_file(targetPath.mb_str())) {
-		wxMessageBox("Could not open the target XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not open the target XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	pugi::xml_node root = MaterialsRoot(document);
@@ -1112,11 +1112,11 @@ void BorderWorkspaceWindow::CreateBorder() {
 	pugi::xml_node border = root.append_child("border");
 	border.append_attribute("id").set_value(nextId);
 	if (!wxCopyFile(targetPath, targetPath + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The border was not created.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The border was not created.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (!document.save_file(targetPath.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
-		wxMessageBox("Could not save the new border.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not save the new border.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	LoadCatalog(rootMaterialsPath_);
@@ -1135,7 +1135,7 @@ void BorderWorkspaceWindow::DeleteCurrentBorder() {
 		return;
 	}
 	const BorderRecord record = records_[currentRecord_];
-	if (wxMessageBox(wxString::Format("Delete Border %d from %s?\n\nA .bak copy will be created first.", record.id, record.sourceName), "Delete Border Set", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format(TR("Delete Border %d from %s?\n\nA .bak copy will be created first."), record.id, record.sourceName), "Delete Border Set", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	pugi::xml_document document;
@@ -1148,12 +1148,12 @@ void BorderWorkspaceWindow::DeleteCurrentBorder() {
 		return;
 	}
 	if (!wxCopyFile(record.sourcePath, record.sourcePath + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The border was not deleted.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The border was not deleted.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	root.remove_child(border);
 	if (!document.save_file(record.sourcePath.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
-		wxMessageBox("Could not save the source XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not save the source XML file.", "Border Workspace", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	LoadCatalog(rootMaterialsPath_);

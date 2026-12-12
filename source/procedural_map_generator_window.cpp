@@ -403,7 +403,7 @@ private:
 		dc.Clear();
 		if (!plan || plan->request.width() <= 0 || plan->request.height() <= 0 || plan->cells.size() != plan->request.cellCount()) {
 			dc.SetTextForeground(wxColour(190, 194, 201));
-			dc.DrawText(plan ? "The current settings did not produce a drawable plan. Review Validation." : "Generate a preview to inspect the plan. The map is not modified.", 18, 18);
+			dc.DrawText(plan ? TR("The current settings did not produce a drawable plan. Review Validation.") : TR("Generate a preview to inspect the plan. The map is not modified."), 18, 18);
 			return;
 		}
 		if (floor < plan->request.minZ || floor > plan->request.maxZ) {
@@ -511,7 +511,7 @@ ProceduralGeneratorDialog::ProceduralGeneratorDialog(wxWindow* parent, Editor& e
 	}
 	if (!initialBrief.empty()) {
 		briefText->SetValue(wxString::FromUTF8(initialBrief));
-		interpretedText->SetLabel("Prompt received from the connected AI client. Choose Interpret Brief, review the settings, then generate a preview.");
+		interpretedText->SetLabel(TR("Prompt received from the connected AI client. Choose Interpret Brief, review the settings, then generate a preview."));
 		interpretedText->Wrap(760);
 	}
 	UpdateAreaSummary();
@@ -590,7 +590,7 @@ void ProceduralGeneratorDialog::BuildPresetPage(wxNotebook* parentNotebook) {
 	grid->Add(new wxStaticText(page, wxID_ANY, "Preset:"), 0, wxALIGN_CENTER_VERTICAL);
 	presetChoice = new wxChoice(page, wxID_ANY);
 	for (int preset = 0; preset < static_cast<int>(ProceduralMap::Preset::Count); ++preset) {
-		presetChoice->Append(ProceduralMap::PresetName(static_cast<ProceduralMap::Preset>(preset)));
+		presetChoice->Append(TR(ProceduralMap::PresetName(static_cast<ProceduralMap::Preset>(preset))));
 	}
 	presetChoice->SetSelection(0);
 	grid->Add(presetChoice, 1, wxEXPAND);
@@ -655,18 +655,18 @@ void ProceduralGeneratorDialog::BuildAreaPage(wxNotebook* parentNotebook) {
 	policy->AddGrowableCol(1, 1);
 	policy->Add(new wxStaticText(page, wxID_ANY, "Replacement mode:"), 0, wxALIGN_CENTER_VERTICAL);
 	replacementChoice = new wxChoice(page, wxID_ANY);
-	replacementChoice->Append("Empty tiles only");
-	replacementChoice->Append("Replace ground only");
-	replacementChoice->Append("Smart replace terrain, borders, walls and conflicts (recommended)");
-	replacementChoice->Append("Replace everything inside selection");
-	replacementChoice->Append("Blend with existing map");
+	replacementChoice->Append(TR("Empty tiles only"));
+	replacementChoice->Append(TR("Replace ground only"));
+	replacementChoice->Append(TR("Smart replace terrain, borders, walls and conflicts (recommended)"));
+	replacementChoice->Append(TR("Replace everything inside selection"));
+	replacementChoice->Append(TR("Blend with existing map"));
 	replacementChoice->SetSelection(2);
 	policy->Add(replacementChoice, 1, wxEXPAND);
 	policy->Add(new wxStaticText(page, wxID_ANY, "Edge blending:"), 0, wxALIGN_CENTER_VERTICAL);
 	edgeChoice = new wxChoice(page, wxID_ANY);
-	edgeChoice->Append("None");
-	edgeChoice->Append("Soft");
-	edgeChoice->Append("Strong");
+	edgeChoice->Append(TR("None"));
+	edgeChoice->Append(TR("Soft"));
+	edgeChoice->Append(TR("Strong"));
 	edgeChoice->SetSelection(1);
 	policy->Add(edgeChoice, 1, wxEXPAND);
 	edgeMargin = AddSpin(page, policy, "Blend margin:", 2, 1, 12, "The margin is clipped to the selected mask; tiles outside it are never changed.");
@@ -729,7 +729,7 @@ void ProceduralGeneratorDialog::BuildMaterialsPage(wxNotebook* parentNotebook) {
 	auto* grid = new wxFlexGridSizer(2, 8, 10);
 	grid->AddGrowableCol(1, 1);
 	for (size_t role = static_cast<size_t>(ProceduralMap::MaterialRole::Base); role < static_cast<size_t>(ProceduralMap::MaterialRole::Count); ++role) {
-		grid->Add(new wxStaticText(page, wxID_ANY, wxString::Format("%s ground brush:", wxString::FromUTF8(ProceduralMap::MaterialRoleName(static_cast<ProceduralMap::MaterialRole>(role))))), 0, wxALIGN_CENTER_VERTICAL);
+		grid->Add(new wxStaticText(page, wxID_ANY, wxString::Format(TR("%s ground brush:"), wxString::FromUTF8(ProceduralMap::MaterialRoleName(static_cast<ProceduralMap::MaterialRole>(role))))), 0, wxALIGN_CENTER_VERTICAL);
 		groundChoices[role] = new wxChoice(page, wxID_ANY);
 		grid->Add(groundChoices[role], 1, wxEXPAND);
 	}
@@ -774,7 +774,7 @@ void ProceduralGeneratorDialog::BuildPreviewPage(wxNotebook* parentNotebook) {
 void ProceduralGeneratorDialog::BuildValidationPage(wxNotebook* parentNotebook) {
 	auto* page = new wxPanel(parentNotebook);
 	auto* root = new wxBoxSizer(wxVERTICAL);
-	validationText = new wxTextCtrl(page, wxID_ANY, "Generate a preview to validate the plan and selected active-client brushes.", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_RICH2);
+	validationText = new wxTextCtrl(page, wxID_ANY, TR("Generate a preview to validate the plan and selected active-client brushes."), wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_RICH2);
 	root->Add(validationText, 1, wxEXPAND | wxALL, 8);
 	page->SetSizer(root);
 	parentNotebook->AddPage(page, "Validation");
@@ -823,7 +823,7 @@ void ProceduralGeneratorDialog::PopulateBrushChoice(wxChoice* choice, const std:
 	labels.Alloc(names.size() + 1);
 	std::vector<void*> clientData;
 	clientData.reserve(brushes.size() + 1);
-	labels.Add("<not selected>");
+	labels.Add(TR("<not selected>"));
 	clientData.push_back(nullptr);
 	for (size_t index = 0; index < brushes.size(); ++index) {
 		labels.Add(names[index]);
@@ -851,8 +851,8 @@ void ProceduralGeneratorDialog::FinishBrushInitialization() {
 		regenerateButton->Enable(false);
 		previewFloorChoice->Clear();
 		previewPanel->SetPlan(nullptr, {}, launchFloor);
-		validationText->SetValue("Material profile changed. Generate a new preview so sprites and validation match the selected active-client brushes.");
-		statusText->SetLabel("Material profile changed; preview invalidated.");
+		validationText->SetValue(TR("Material profile changed. Generate a new preview so sprites and validation match the selected active-client brushes."));
+		statusText->SetLabel(TR("Material profile changed; preview invalidated."));
 	};
 	for (size_t role = static_cast<size_t>(ProceduralMap::MaterialRole::Base); role < static_cast<size_t>(ProceduralMap::MaterialRole::Count); ++role) {
 		groundChoices[role]->Bind(wxEVT_CHOICE, invalidateMaterialPreview);
@@ -864,7 +864,7 @@ void ProceduralGeneratorDialog::FinishBrushInitialization() {
 	brushesReady = true;
 	SetGeneratingState(false);
 	progressGauge->SetValue(0);
-	statusText->SetLabel("Ready. Preview generation does not modify the map.");
+	statusText->SetLabel(TR("Ready. Preview generation does not modify the map."));
 }
 
 void ProceduralGeneratorDialog::SelectRecommendedBrushes() {
@@ -917,8 +917,8 @@ void ProceduralGeneratorDialog::UpdateAreaSummary() {
 	const int width = endX->GetValue() - startX->GetValue() + 1;
 	const int height = endY->GetValue() - startY->GetValue() + 1;
 	const int floors = endZ->GetValue() - startZ->GetValue() + 1;
-	const wxString mask = capturedSelection ? wxString::Format("exact mouse selection (%zu captured tiles)", selectedPositions.size()) : wxString("explicit rectangle");
-	areaSummary->SetLabel(wxString::Format("Area: %d x %d | Floors: %d (%d..%d) | Mask: %s", width, height, floors, startZ->GetValue(), endZ->GetValue(), mask));
+	const wxString mask = capturedSelection ? wxString::Format(TR("exact mouse selection (%zu captured tiles)"), selectedPositions.size()) : TR("explicit rectangle");
+	areaSummary->SetLabel(wxString::Format(TR("Area: %d x %d | Floors: %d (%d..%d) | Mask: %s"), width, height, floors, startZ->GetValue(), endZ->GetValue(), mask));
 }
 
 void ProceduralGeneratorDialog::UpdatePresetDefaults(bool force) {
@@ -1061,12 +1061,12 @@ ProceduralMap::GenerationRequest ProceduralGeneratorDialog::ReadRequest(wxString
 		return request;
 	}
 	if (request.maxX > editor.getMapWidth() || request.maxY > editor.getMapHeight()) {
-		error = wxString::Format("The rectangle exceeds the open map bounds (%u x %u).", static_cast<unsigned int>(editor.getMapWidth()), static_cast<unsigned int>(editor.getMapHeight()));
+		error = wxString::Format(TR("The rectangle exceeds the open map bounds (%u x %u)."), static_cast<unsigned int>(editor.getMapWidth()), static_cast<unsigned int>(editor.getMapHeight()));
 		return request;
 	}
 	const uint64_t cellCount = static_cast<uint64_t>(request.maxX - request.minX + 1) * static_cast<uint64_t>(request.maxY - request.minY + 1) * static_cast<uint64_t>(request.maxZ - request.minZ + 1);
 	if (cellCount > ProceduralMap::MaximumPlanCells) {
-		error = wxString::Format("The requested area exceeds the configured memory safety limit of %zu cells.", ProceduralMap::MaximumPlanCells);
+		error = wxString::Format(TR("The requested area exceeds the configured memory safety limit of %zu cells."), ProceduralMap::MaximumPlanCells);
 		return request;
 	}
 	try {
@@ -1118,7 +1118,7 @@ void ProceduralGeneratorDialog::SetGeneratingState(bool generating) {
 
 void ProceduralGeneratorDialog::StartGeneration(bool randomizeSeed) {
 	if (!brushesReady) {
-		statusText->SetLabel("Active-client brushes are still loading...");
+		statusText->SetLabel(TR("Active-client brushes are still loading..."));
 		return;
 	}
 	if (randomizeSeed) {
@@ -1129,7 +1129,7 @@ void ProceduralGeneratorDialog::StartGeneration(bool randomizeSeed) {
 	wxString error;
 	auto request = ReadRequest(error);
 	if (!error.empty()) {
-		wxMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	StopWorker();
@@ -1143,7 +1143,7 @@ void ProceduralGeneratorDialog::StartGeneration(bool randomizeSeed) {
 	workerStage = ProceduralMap::GenerationStage::ReadingSelection;
 	SetGeneratingState(true);
 	progressGauge->SetValue(0);
-	statusText->SetLabel("Generating worker-safe plan...");
+	statusText->SetLabel(TR("Generating worker-safe plan..."));
 	try {
 		worker = std::jthread([this, request = std::move(request)](std::stop_token stopToken) {
 			try {
@@ -1167,13 +1167,13 @@ void ProceduralGeneratorDialog::StartGeneration(bool randomizeSeed) {
 		});
 	} catch (const std::exception& exception) {
 		SetGeneratingState(false);
-		statusText->SetLabel("Could not start the generation worker.");
-		wxMessageBox(wxString("Could not start the generation worker: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		statusText->SetLabel(TR("Could not start the generation worker."));
+		TRMessageBox(wxString("Could not start the generation worker: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	} catch (...) {
 		SetGeneratingState(false);
-		statusText->SetLabel("Could not start the generation worker.");
-		wxMessageBox("Could not start the generation worker.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		statusText->SetLabel(TR("Could not start the generation worker."));
+		TRMessageBox("Could not start the generation worker.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	workerTimer->Start(kWorkerTimerIntervalMs);
@@ -1203,21 +1203,21 @@ void ProceduralGeneratorDialog::OnBrushTimer(wxTimerEvent&) {
 		}
 		++brushChoiceLoadIndex;
 		progressGauge->SetValue(static_cast<int>(brushChoiceLoadIndex * 100 / totalChoiceCount));
-		statusText->SetLabel(wxString::Format("Loading active-client brushes... %zu/%zu", brushChoiceLoadIndex, totalChoiceCount));
+		statusText->SetLabel(wxString::Format(TR("Loading active-client brushes... %zu/%zu"), brushChoiceLoadIndex, totalChoiceCount));
 		if (brushChoiceLoadIndex < totalChoiceCount) {
 			brushTimer->StartOnce(1);
 		} else {
 			FinishBrushInitialization();
 		}
 	} catch (const std::bad_alloc&) {
-		statusText->SetLabel("Not enough memory to load the active-client brush catalog.");
-		wxMessageBox("Not enough memory to load the active-client brush catalog.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		statusText->SetLabel(TR("Not enough memory to load the active-client brush catalog."));
+		TRMessageBox("Not enough memory to load the active-client brush catalog.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 	} catch (const std::exception& exception) {
-		statusText->SetLabel("Could not load the active-client brush catalog.");
-		wxMessageBox(wxString("Could not load active-client brushes: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		statusText->SetLabel(TR("Could not load the active-client brush catalog."));
+		TRMessageBox(wxString("Could not load active-client brushes: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 	} catch (...) {
-		statusText->SetLabel("Could not load the active-client brush catalog.");
-		wxMessageBox("An unexpected failure occurred while loading active-client brushes.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		statusText->SetLabel(TR("Could not load the active-client brush catalog."));
+		TRMessageBox("An unexpected failure occurred while loading active-client brushes.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 	}
 }
 
@@ -1256,12 +1256,12 @@ void ProceduralGeneratorDialog::OnWorkerTimer(wxTimerEvent&) {
 		statusText->SetLabel(wxstr(error));
 		SetGeneratingState(false);
 		if (error != "Generation cancelled." && !closing) {
-			wxMessageBox(wxstr(error), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxstr(error), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		}
 		return;
 	}
 	if (!generated) {
-		statusText->SetLabel("Generation stopped.");
+		statusText->SetLabel(TR("Generation stopped."));
 		SetGeneratingState(false);
 		return;
 	}
@@ -1286,19 +1286,19 @@ void ProceduralGeneratorDialog::OnWorkerTimer(wxTimerEvent&) {
 	} catch (const std::bad_alloc&) {
 		plan.reset();
 		previewPanel->SetPlan(nullptr, {}, launchFloor);
-		statusText->SetLabel("Not enough memory to finish the preview.");
+		statusText->SetLabel(TR("Not enough memory to finish the preview."));
 		SetGeneratingState(false);
-		wxMessageBox("Not enough memory to finish the preview.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Not enough memory to finish the preview.", "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	} catch (const std::exception& exception) {
 		plan.reset();
 		previewPanel->SetPlan(nullptr, {}, launchFloor);
-		statusText->SetLabel("Could not finish the preview.");
+		statusText->SetLabel(TR("Could not finish the preview."));
 		SetGeneratingState(false);
-		wxMessageBox(wxString("Could not finish the preview: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString("Could not finish the preview: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, this);
 		return;
 	}
-	statusText->SetLabel(plan->hasErrors() ? "Preview generated with validation errors. Review the Validation tab." : "Preview ready. The open map is still unchanged.");
+	statusText->SetLabel(plan->hasErrors() ? TR("Preview generated with validation errors. Review the Validation tab.") : TR("Preview ready. The open map is still unchanged."));
 	regenerateButton->Enable(true);
 	applyButton->Enable(!plan->hasErrors());
 	SetGeneratingState(false);
@@ -1320,8 +1320,8 @@ void ProceduralGeneratorDialog::UpdateValidationReport() {
 		return;
 	}
 	wxString report;
-	report << wxString::Format("Preset: %s\nSeed: %llu\nPlan hash: %016llX\n\n", wxString::FromUTF8(ProceduralMap::PresetName(plan->request.preset)), static_cast<unsigned long long>(plan->request.seed), static_cast<unsigned long long>(plan->stableHash));
-	report << wxString::Format("Selected cells: %zu\nProtected cells excluded from planning: %zu\nPlanned tiles: %zu\nWalkable tiles: %zu\nWall positions: %zu\nDecoration positions: %zu\nPoints of interest: %zu\nRooms / chambers placed: %zu\nDetected walkable regions: %zu\nConnectivity repairs: %zu\nApproximate plan memory: %.2f MiB\n\n", plan->statistics.allowedTiles, plan->statistics.protectedTiles, plan->statistics.plannedTiles, plan->statistics.walkableTiles, plan->statistics.wallTiles, plan->statistics.decorationTiles, plan->statistics.pointOfInterestTiles, plan->statistics.roomsPlaced, plan->statistics.connectedRegions, plan->statistics.repairedConnections, plan->statistics.approximateBytes / (1024.0 * 1024.0));
+	report << wxString::Format(TR("Preset: %s\nSeed: %llu\nPlan hash: %016llX\n\n"), wxString::FromUTF8(ProceduralMap::PresetName(plan->request.preset)), static_cast<unsigned long long>(plan->request.seed), static_cast<unsigned long long>(plan->stableHash));
+	report << wxString::Format(TR("Selected cells: %zu\nProtected cells excluded from planning: %zu\nPlanned tiles: %zu\nWalkable tiles: %zu\nWall positions: %zu\nDecoration positions: %zu\nPoints of interest: %zu\nRooms / chambers placed: %zu\nDetected walkable regions: %zu\nConnectivity repairs: %zu\nApproximate plan memory: %.2f MiB\n\n"), plan->statistics.allowedTiles, plan->statistics.protectedTiles, plan->statistics.plannedTiles, plan->statistics.walkableTiles, plan->statistics.wallTiles, plan->statistics.decorationTiles, plan->statistics.pointOfInterestTiles, plan->statistics.roomsPlaced, plan->statistics.connectedRegions, plan->statistics.repairedConnections, plan->statistics.approximateBytes / (1024.0 * 1024.0));
 	ProtectionSummary protection;
 	for (int z = plan->request.minZ; z <= plan->request.maxZ; ++z) {
 		for (int y = plan->request.minY; y <= plan->request.maxY; ++y) {
@@ -1332,13 +1332,13 @@ void ProceduralGeneratorDialog::UpdateValidationReport() {
 			}
 		}
 	}
-	report << wxString::Format("Protected tiles (always excluded): %zu\n  Houses/exits: %zu\n  Doors: %zu\n  Teleports: %zu\n  Depots: %zu\n  Spawns: %zu\n  Creatures/NPCs: %zu\n  Waypoints/towns: %zu\n  Unique/Action items: %zu\n  Customized item attributes: %zu\n  Non-empty containers: %zu\n  Zones/flags: %zu\n\n", protection.tiles, protection.houses, protection.doors, protection.teleports, protection.depots, protection.spawns, protection.creatures, protection.waypointsOrTowns, protection.uniqueOrActionItems, protection.customizedItems, protection.containers, protection.zonesOrFlags);
+	report << wxString::Format(TR("Protected tiles (always excluded): %zu\n  Houses/exits: %zu\n  Doors: %zu\n  Teleports: %zu\n  Depots: %zu\n  Spawns: %zu\n  Creatures/NPCs: %zu\n  Waypoints/towns: %zu\n  Unique/Action items: %zu\n  Customized item attributes: %zu\n  Non-empty containers: %zu\n  Zones/flags: %zu\n\n"), protection.tiles, protection.houses, protection.doors, protection.teleports, protection.depots, protection.spawns, protection.creatures, protection.waypointsOrTowns, protection.uniqueOrActionItems, protection.customizedItems, protection.containers, protection.zonesOrFlags);
 	const ApplyImpactSummary impact = ComputeApplyImpact(editor, *plan);
-	report << wxString::Format("Apply impact for the selected replacement mode:\n  Eligible tiles: %zu\n  Skipped by policy/blending: %zu\n  Existing grounds replaced: %zu\n  Stale borders removed: %zu\n  Existing walls replaced/removed: %zu\n  Conflicting unprotected objects removed: %zu (%zu blocking)\n  Non-conflicting objects preserved: %zu\n\n", impact.eligibleTiles, impact.skippedByPolicyTiles, impact.groundsReplaced, impact.bordersRemoved, impact.wallsRemoved, impact.objectsRemoved, impact.blockingObjectsRemoved, impact.objectsPreserved);
+	report << wxString::Format(TR("Apply impact for the selected replacement mode:\n  Eligible tiles: %zu\n  Skipped by policy/blending: %zu\n  Existing grounds replaced: %zu\n  Stale borders removed: %zu\n  Existing walls replaced/removed: %zu\n  Conflicting unprotected objects removed: %zu (%zu blocking)\n  Non-conflicting objects preserved: %zu\n\n"), impact.eligibleTiles, impact.skippedByPolicyTiles, impact.groundsReplaced, impact.bordersRemoved, impact.wallsRemoved, impact.objectsRemoved, impact.blockingObjectsRemoved, impact.objectsPreserved);
 	if (plan->issues.empty()) {
-		report << "Validation: no problems found.\n";
+		report << TR("Validation: no problems found.\n");
 	} else {
-		report << "Validation findings:\n";
+		report << TR("Validation findings:\n");
 		for (const auto& issue : plan->issues) {
 			const char* severity = issue.severity == ProceduralMap::IssueSeverity::Error ? "ERROR" : issue.severity == ProceduralMap::IssueSeverity::Warning ? "WARNING"
 																																							 : "INFO";
@@ -1381,15 +1381,15 @@ void ProceduralGeneratorDialog::OnPreviewFloorChanged(wxCommandEvent&) {
 void ProceduralGeneratorDialog::OnInterpretBrief(wxCommandEvent&) {
 	const auto interpreted = ProceduralMap::InterpretBrief(briefText->GetValue().ToStdString());
 	if (!interpreted.hasSupportedTerms) {
-		interpretedText->SetLabel("No supported terms were found. Structured settings were not changed.");
+		interpretedText->SetLabel(TR("No supported terms were found. Structured settings were not changed."));
 		return;
 	}
-	wxString summary = wxString::Format("Preset: %s\nRecognized: %s", wxString::FromUTF8(ProceduralMap::PresetName(interpreted.preset)), JoinWords(interpreted.recognized));
+	wxString summary = wxString::Format(TR("Preset: %s\nRecognized: %s"), wxString::FromUTF8(ProceduralMap::PresetName(interpreted.preset)), JoinWords(interpreted.recognized));
 	if (!interpreted.unknown.empty()) {
-		summary += "\nUnknown (ignored): " + JoinWords(interpreted.unknown);
+		summary += TR("\nUnknown (ignored): ") + JoinWords(interpreted.unknown);
 	}
-	const int answer = wxMessageBox("Interpreted configuration:\n\n" + summary + "\n\nApply this interpretation to the structured controls?", "Confirm Generation Brief", wxYES_NO | wxICON_QUESTION, this);
-	interpretedText->SetLabel("Interpreted configuration:\n" + summary);
+	const int answer = TRMessageBox("Interpreted configuration:\n\n" + summary + "\n\nApply this interpretation to the structured controls?", "Confirm Generation Brief", wxYES_NO | wxICON_QUESTION, this);
+	interpretedText->SetLabel(TR("Interpreted configuration:\n") + summary);
 	interpretedText->Wrap(760);
 	if (answer != wxYES) {
 		return;
@@ -1471,11 +1471,11 @@ bool ProceduralGeneratorDialog::ConfirmDestructiveApply() const {
 	}
 	const wxString modeText = replaceEverything ? "Replace everything" : "Smart replacement";
 	const wxString message = wxString::Format(
-		"%s will modify %zu eligible tiles.\n\nExisting layers to remove:\n- %zu grounds\n- %zu borders\n- %zu walls\n- %zu conflicting unprotected objects (%zu blocking)\n\n%zu protected tiles and %zu non-conflicting objects remain untouched.\n\nContinue?",
+		TR("%s will modify %zu eligible tiles.\n\nExisting layers to remove:\n- %zu grounds\n- %zu borders\n- %zu walls\n- %zu conflicting unprotected objects (%zu blocking)\n\n%zu protected tiles and %zu non-conflicting objects remain untouched.\n\nContinue?"),
 		modeText, impact.eligibleTiles, impact.groundsReplaced, impact.bordersRemoved, impact.wallsRemoved, impact.objectsRemoved,
 		impact.blockingObjectsRemoved, impact.skippedProtectedTiles, impact.objectsPreserved
 	);
-	return wxMessageBox(message, "Confirm generated map changes", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, const_cast<ProceduralGeneratorDialog*>(this)) == wxYES;
+	return TRMessageBox(message, "Confirm generated map changes", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, const_cast<ProceduralGeneratorDialog*>(this)) == wxYES;
 }
 
 bool ProceduralGeneratorDialog::ApplyPlan(wxString& error) {
@@ -1684,17 +1684,17 @@ void ProceduralGeneratorDialog::OnApply(wxCommandEvent&) {
 	const auto currentRequest = ReadRequest(requestError);
 	if (!requestError.empty() || !plan || !RequestsEquivalent(currentRequest, plan->request)) {
 		const wxString message = requestError.empty() ? wxString("Settings changed after the preview was generated. Generate a new preview before applying.") : requestError;
-		wxMessageBox(message, "Procedural Map Generator", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox(message, "Procedural Map Generator", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	if (!ConfirmDestructiveApply()) {
 		return;
 	}
-	statusText->SetLabel("Applying with active-client brushes and one Undo transaction...");
+	statusText->SetLabel(TR("Applying with active-client brushes and one Undo transaction..."));
 	wxString error;
 	if (!ApplyPlan(error)) {
-		wxMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
-		statusText->SetLabel("Apply failed; the original map was preserved.");
+		TRMessageBox(error, "Procedural Map Generator", wxOK | wxICON_ERROR, this);
+		statusText->SetLabel(TR("Apply failed; the original map was preserved."));
 		return;
 	}
 	g_gui.RefreshView();
@@ -1707,10 +1707,10 @@ void ProceduralGeneratorDialog::OnSavePreset(wxCommandEvent&) {
 	wxString error;
 	const auto request = ReadRequest(error);
 	if (!error.empty()) {
-		wxMessageBox(error, "Save Preset", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Save Preset", wxOK | wxICON_ERROR, this);
 		return;
 	}
-	wxFileDialog dialog(this, "Save procedural preset", wxEmptyString, "procedural-preset.json", "JSON preset (*.json)|*.json", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+	wxFileDialog dialog(this, TR("Save procedural preset"), wxEmptyString, "procedural-preset.json", TR("JSON preset (*.json)|*.json"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -1751,12 +1751,12 @@ void ProceduralGeneratorDialog::OnSavePreset(wxCommandEvent&) {
 			throw std::runtime_error("Could not finish writing the preset file.");
 		}
 	} catch (const std::exception& exception) {
-		wxMessageBox(wxString::FromUTF8(exception.what()), "Save Preset", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString::FromUTF8(exception.what()), "Save Preset", wxOK | wxICON_ERROR, this);
 	}
 }
 
 void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
-	wxFileDialog dialog(this, "Load procedural preset", wxEmptyString, wxEmptyString, "JSON preset (*.json)|*.json", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Load procedural preset"), wxEmptyString, wxEmptyString, TR("JSON preset (*.json)|*.json"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -1772,7 +1772,7 @@ void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
 		}
 		const int savedClient = json.value("clientVersion", -1);
 		if (savedClient != g_gui.GetCurrentVersionID()) {
-			wxMessageBox("This preset was saved for a different client version. Brush names will be validated against the currently active client; missing brushes will remain unselected.", "Client version changed", wxOK | wxICON_WARNING, this);
+			TRMessageBox("This preset was saved for a different client version. Brush names will be validated against the currently active client; missing brushes will remain unselected.", "Client version changed", wxOK | wxICON_WARNING, this);
 		}
 		presetChoice->SetSelection(std::clamp(json.value("preset", 0), 0, static_cast<int>(ProceduralMap::Preset::Count) - 1));
 		seedText->SetValue(wxString::Format("%llu", static_cast<unsigned long long>(json.value("seed", uint64_t { 1 }))));
@@ -1829,7 +1829,7 @@ void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
 				message += "\n- " + wxstr(name);
 			}
 			message += "\n\nThey were left unselected. Choose compatible brushes from the active client before generating.";
-			wxMessageBox(message, "Missing active-client brushes", wxOK | wxICON_WARNING, this);
+			TRMessageBox(message, "Missing active-client brushes", wxOK | wxICON_WARNING, this);
 		}
 		// Invalidate preview before clearing plan
 		if (previewPanel) {
@@ -1838,9 +1838,9 @@ void ProceduralGeneratorDialog::OnLoadPreset(wxCommandEvent&) {
 		plan.reset();
 		applyButton->Enable(false);
 		regenerateButton->Enable(false);
-		statusText->SetLabel("Preset loaded and validated by brush name. Generate a new preview.");
+		statusText->SetLabel(TR("Preset loaded and validated by brush name. Generate a new preview."));
 	} catch (const std::exception& exception) {
-		wxMessageBox(wxString::FromUTF8(exception.what()), "Load Preset", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString::FromUTF8(exception.what()), "Load Preset", wxOK | wxICON_ERROR, this);
 	}
 }
 
@@ -1861,11 +1861,11 @@ bool RunProceduralMapGenerator(wxWindow* parent, Editor& editor, int currentFloo
 		ProceduralGeneratorDialog dialog(parent, editor, currentFloor, initialBrief, initialWidth, initialHeight);
 		return dialog.ShowModal() == wxID_OK;
 	} catch (const std::bad_alloc&) {
-		wxMessageBox("Not enough memory to open the Procedural Map Generator for this selection.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
+		TRMessageBox("Not enough memory to open the Procedural Map Generator for this selection.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
 	} catch (const std::exception& exception) {
-		wxMessageBox(wxString("Could not open the Procedural Map Generator: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxString("Could not open the Procedural Map Generator: ") + wxString::FromUTF8(exception.what()), "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
 	} catch (...) {
-		wxMessageBox("Could not open the Procedural Map Generator because of an unexpected failure.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
+		TRMessageBox("Could not open the Procedural Map Generator because of an unexpected failure.", "Procedural Map Generator", wxOK | wxICON_ERROR, parent);
 	}
 	return false;
 }

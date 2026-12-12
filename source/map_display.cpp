@@ -119,12 +119,12 @@ namespace {
 				sprite->DrawTo(&dc, SPRITE_SIZE_32x32, rect.GetX() + FromDIP(6), rect.GetY() + FromDIP(4), FromDIP(32), FromDIP(32));
 			}
 			dc.SetTextForeground(IsSelected(index) ? Theme::Get(Theme::Role::TextOnAccent) : Theme::Get(Theme::Role::Text));
-			wxString title = wxString::Format("Item ID %d", candidate.itemId);
+			wxString title = wxString::Format(TR("Item ID %d"), candidate.itemId);
 			if (!candidate.name.empty()) {
 				title << " - " << candidate.name;
 			}
 			dc.DrawText(title, rect.GetX() + FromDIP(46), rect.GetY() + FromDIP(4));
-			wxString stack = wxString::Format("Stack position %d%s", candidate.stackPosition, candidate.topmost ? " (top)" : "");
+			wxString stack = wxString::Format(TR("Stack position %d%s"), candidate.stackPosition, candidate.topmost ? TR(" (top)") : wxString());
 			dc.DrawText(stack, rect.GetX() + FromDIP(46), rect.GetY() + FromDIP(22));
 		}
 
@@ -711,13 +711,13 @@ void MapCanvas::UpdatePositionStatus(int x, int y) {
 	Tile* tile = editor.map.getTile(map_x, map_y, floor);
 	if (tile) {
 		if (tile->spawn && g_settings.getInteger(Config::SHOW_SPAWNS)) {
-			ss << "Spawn radius: " << tile->spawn->getSize();
+			ss << TR("Spawn radius: ") << tile->spawn->getSize();
 		} else if (tile->creature && g_settings.getInteger(Config::SHOW_CREATURES)) {
-			ss << (tile->creature->isNpc() ? "NPC" : "Monster");
-			ss << " \"" << wxstr(tile->creature->getName()) << "\" spawntime: " << tile->creature->getSpawnTime();
-			ss << " weight: " << tile->creature->getWeight();
+			ss << (tile->creature->isNpc() ? wxString("NPC") : TR("Monster"));
+			ss << " \"" << wxstr(tile->creature->getName()) << TR("\" spawntime: ") << tile->creature->getSpawnTime();
+			ss << TR(" weight: ") << tile->creature->getWeight();
 		} else if (Item* item = tile->getTopItem()) {
-			ss << "Item \"" << wxstr(item->getName()) << "\"";
+			ss << TR("Item \"") << wxstr(item->getName()) << "\"";
 			ss << " id:" << item->getID();
 			ss << " cid:" << item->getClientID();
 			if (item->getUniqueID()) {
@@ -729,13 +729,13 @@ void MapCanvas::UpdatePositionStatus(int x, int y) {
 			if (item->hasWeight()) {
 				wxString s;
 				s.Printf("%.2f", item->getWeight());
-				ss << " weight: " << s;
+				ss << TR(" weight: ") << s;
 			}
 		} else {
-			ss << "Nothing";
+			ss << TR("Nothing");
 		}
 		if (tile->hasZone()) {
-			ss << " | Zones: ";
+			ss << TR(" | Zones: ");
 			size_t remaining = tile->zones.size();
 			for (unsigned int zoneId : tile->zones) {
 				ss << zoneId;
@@ -749,7 +749,7 @@ void MapCanvas::UpdatePositionStatus(int x, int y) {
 			}
 		}
 	} else {
-		ss << "Nothing";
+		ss << TR("Nothing");
 	}
 
 	g_gui.root->SetStatusText(ss, 1);
@@ -761,7 +761,7 @@ void MapCanvas::UpdateZoomStatus() {
 	}
 	int percentage = (int)((1.0 / zoom) * 100);
 	wxString ss;
-	ss << "zoom: " << percentage << "%";
+	ss << TR("zoom: ") << percentage << "%";
 	g_gui.root->SetStatusText(ss, 3);
 }
 
@@ -1889,7 +1889,7 @@ void MapCanvas::OnWaypointRename(wxCommandEvent& WXUNUSED(event)) {
 	if (!wp) {
 		return;
 	}
-	const wxString newName = wxGetTextFromUser("Waypoint name", "Rename waypoint", wxstr(wp->name), this);
+	const wxString newName = wxGetTextFromUser(TR("Waypoint name"), TR("Rename waypoint"), wxstr(wp->name), this);
 	if (newName.empty()) {
 		return;
 	}
@@ -3183,18 +3183,18 @@ void MapPopupMenu::Update(Tile* cursorTile, wxWindow* canvas) {
 			}
 			if (entry) {
 				const wxString label = position + ": " + wxString::FromUTF8(entry->displayName)
-					+ wxString::Format(" [ID %u]", item->getID()) + (entry->kind == FavoriteKind::Item ? " (Item)" : " (Brush)");
+					+ wxString::Format(" [ID %u]", item->getID()) + (entry->kind == FavoriteKind::Item ? TR(" (Item)") : TR(" (Brush)"));
 				FavoriteResources::AppendMenu(*favoritesMenu, canvas, *entry, label);
 			}
 		};
-		appendItem(cursorTile->ground, "Ground");
+		appendItem(cursorTile->ground, TR("Ground"));
 		for (size_t index = 0; index < cursorTile->items.size(); ++index) {
 			Item* item = cursorTile->items[index];
-			appendItem(item, wxString::Format(item->isBorder() ? "Border %zu" : "Item %zu", index + 1));
+			appendItem(item, wxString::Format(item->isBorder() ? TR("Border %zu") : TR("Item %zu"), index + 1));
 		}
 		if (cursorTile->creature) {
 			if (const auto entry = FavoriteResources::FromBrush(cursorTile->creature->getBrush())) {
-				FavoriteResources::AppendMenu(*favoritesMenu, canvas, *entry, "Creature: " + wxString::FromUTF8(entry->displayName));
+				FavoriteResources::AppendMenu(*favoritesMenu, canvas, *entry, TR("Creature: ") + wxString::FromUTF8(entry->displayName));
 			}
 		}
 		if (favoritesMenu->GetMenuItemCount()) {

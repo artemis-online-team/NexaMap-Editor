@@ -69,38 +69,38 @@ PaletteWindow::PaletteWindow(wxWindow* parent, const TilesetContainer& tilesets)
 	choicebook = newd wxChoicebook(this, PALETTE_CHOICEBOOK, wxDefaultPosition, wxSize(230, 250));
 
 	terrain_palette = static_cast<BrushPalettePanel*>(CreateTerrainPalette(choicebook, tilesets));
-	choicebook->AddPage(terrain_palette, terrain_palette->GetName());
+	choicebook->AddPage(terrain_palette, TR(terrain_palette->GetName()));
 
 	doodad_palette = static_cast<BrushPalettePanel*>(CreateDoodadPalette(choicebook, tilesets));
-	choicebook->AddPage(doodad_palette, doodad_palette->GetName());
+	choicebook->AddPage(doodad_palette, TR(doodad_palette->GetName()));
 
 	collection_palette = static_cast<BrushPalettePanel*>(CreateCollectionPalette(choicebook, tilesets));
 	if (collection_palette) {
-		choicebook->AddPage(collection_palette, collection_palette->GetName());
+		choicebook->AddPage(collection_palette, TR(collection_palette->GetName()));
 	}
 
 	item_palette = static_cast<BrushPalettePanel*>(CreateItemPalette(choicebook, tilesets));
-	choicebook->AddPage(item_palette, item_palette->GetName());
+	choicebook->AddPage(item_palette, TR(item_palette->GetName()));
 
 	house_palette = static_cast<HousePalettePanel*>(CreateHousePalette(choicebook, tilesets));
-	choicebook->AddPage(house_palette, house_palette->GetName());
+	choicebook->AddPage(house_palette, TR(house_palette->GetName()));
 
 	waypoint_palette = static_cast<WaypointPalettePanel*>(CreateWaypointPalette(choicebook, tilesets));
-	choicebook->AddPage(waypoint_palette, waypoint_palette->GetName());
+	choicebook->AddPage(waypoint_palette, TR(waypoint_palette->GetName()));
 
 	zones_palette = static_cast<ZonesPalettePanel*>(CreateZonesPalette(choicebook, tilesets));
-	choicebook->AddPage(zones_palette, zones_palette->GetName());
+	choicebook->AddPage(zones_palette, TR(zones_palette->GetName()));
 
 	saved_terrain_palette = static_cast<SavedTerrainPalettePanel*>(CreateSavedTerrainPalette(choicebook, tilesets));
-	choicebook->AddPage(saved_terrain_palette, saved_terrain_palette->GetName());
+	choicebook->AddPage(saved_terrain_palette, TR(saved_terrain_palette->GetName()));
 
 	creature_palette = static_cast<CreaturePalettePanel*>(CreateCreaturePalette(choicebook, tilesets));
-	choicebook->AddPage(creature_palette, creature_palette->GetName());
+	choicebook->AddPage(creature_palette, TR(creature_palette->GetName()));
 
 	raw_palette = static_cast<BrushPalettePanel*>(CreateRAWPalette(choicebook, tilesets));
-	choicebook->AddPage(raw_palette, raw_palette->GetName());
+	choicebook->AddPage(raw_palette, TR(raw_palette->GetName()));
 	favorites_palette = new FavoritesPalettePanel(choicebook);
-	choicebook->AddPage(favorites_palette, favorites_palette->GetName());
+	choicebook->AddPage(favorites_palette, TR(favorites_palette->GetName()));
 
 	// Setup sizers
 	wxSizer* sizer = newd wxBoxSizer(wxVERTICAL);

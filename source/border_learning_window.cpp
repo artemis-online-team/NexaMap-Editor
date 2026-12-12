@@ -83,12 +83,12 @@ namespace {
 
 	wxString ConfidenceLabel(double confidence, bool ambiguous) {
 		if (ambiguous || confidence < 0.75) {
-			return "Ambiguous";
+			return TR("Ambiguous");
 		}
 		if (confidence >= 0.90) {
-			return "High";
+			return TR("High");
 		}
-		return "Medium";
+		return TR("Medium");
 	}
 
 	int ItemSpriteId(uint16_t itemId) {
@@ -107,17 +107,17 @@ void BorderLearningWindow::Open(wxWindow* parent, Editor& editor, int floor) {
 		return;
 	}
 	if (!editor.hasSelection()) {
-		wxMessageBox("No map tiles are selected. Select an area containing a ground transition and try again.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("No map tiles are selected. Select an area containing a ground transition and try again.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 
 	BorderLearningSnapshot snapshot = BorderLearningScanner::capture(editor.selection, editor.map, floor);
 	if (snapshot.selectedTileCount == 0) {
-		wxMessageBox("The selection has no tiles on the current floor. Border Learning analyzes the current floor only.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("The selection has no tiles on the current floor. Border Learning analyzes the current floor only.", "Border Learning", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 	if (BorderLearningAnalyzer::detectTransitions(snapshot).empty()) {
-		wxMessageBox(
+		TRMessageBox(
 			"No terrain transition was found in the selected area.\nSelect tiles containing at least two adjacent ground types and try again.",
 			"Border Learning", wxOK | wxICON_INFORMATION, parent
 		);
@@ -279,12 +279,12 @@ void BorderLearningWindow::BindEvents() {
 
 void BorderLearningWindow::ReanalyzeSelection() {
 	if (!editor_ || g_gui.GetCurrentEditor() != editor_) {
-		wxMessageBox("Return to the map that started this learning session before analyzing its selection.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("Return to the map that started this learning session before analyzing its selection.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	snapshot_ = BorderLearningScanner::capture(editor_->selection, editor_->map, g_gui.GetCurrentFloor());
 	if (snapshot_.selectedTileCount == 0) {
-		wxMessageBox("The selection has no tiles on the current floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("The selection has no tiles on the current floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	PopulateTransitions();
@@ -292,12 +292,12 @@ void BorderLearningWindow::ReanalyzeSelection() {
 
 void BorderLearningWindow::AddSelectionEvidence() {
 	if (!editor_ || g_gui.GetCurrentEditor() != editor_) {
-		wxMessageBox("Return to the map that started this learning session before adding evidence.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("Return to the map that started this learning session before adding evidence.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 	const BorderLearningSnapshot additional = BorderLearningScanner::capture(editor_->selection, editor_->map, g_gui.GetCurrentFloor());
 	if (additional.selectedTileCount == 0) {
-		wxMessageBox("The current selection has no tiles on this learning session's floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("The current selection has no tiles on this learning session's floor.", "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -310,7 +310,7 @@ void BorderLearningWindow::AddSelectionEvidence() {
 		}
 	}
 	if (!added) {
-		wxMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -325,14 +325,14 @@ void BorderLearningWindow::ResetEvidence() {
 void BorderLearningWindow::PopulateTransitions() {
 	transitions_ = BorderLearningAnalyzer::detectTransitions(snapshot_);
 	transitionChoice_->Clear();
-	selectionLabel_->SetLabel(wxString::Format("Floor: %d   Selected tiles: %zu   Ignored on other floors: %zu", snapshot_.floor, snapshot_.selectedTileCount, snapshot_.ignoredOtherFloorTiles));
+	selectionLabel_->SetLabel(wxString::Format(TR("Floor: %d   Selected tiles: %zu   Ignored on other floors: %zu"), snapshot_.floor, snapshot_.selectedTileCount, snapshot_.ignoredOtherFloorTiles));
 	for (const auto& transition : transitions_) {
 		const auto& familyA = snapshot_.groundFamilies[transition.familyA];
 		const auto& familyB = snapshot_.groundFamilies[transition.familyB];
-		transitionChoice_->Append(wxString::Format("%s  <->  %s   (%zu contacts)", wxString::FromUTF8(familyA.name.c_str()), wxString::FromUTF8(familyB.name.c_str()), transition.contacts));
+		transitionChoice_->Append(wxString::Format(TR("%s  <->  %s   (%zu contacts)"), wxString::FromUTF8(familyA.name.c_str()), wxString::FromUTF8(familyB.name.c_str()), transition.contacts));
 	}
 	if (transitions_.empty()) {
-		qualityLabel_->SetLabel("No terrain transition was found in the current selection.");
+		qualityLabel_->SetLabel(TR("No terrain transition was found in the current selection."));
 		session_.clear();
 		result_ = LearnedBorderResult {};
 		RefreshResult();
@@ -350,7 +350,7 @@ void BorderLearningWindow::AnalyzeSelectedTransition() {
 	session_.clear();
 	std::string error;
 	if (!session_.addSnapshot(snapshot_, transitions_[selection], &error)) {
-		wxMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxString::FromUTF8(error.c_str()), "Border Learning", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	result_ = session_.infer(GroundBrush::classifyBorderMask);
@@ -374,10 +374,10 @@ void BorderLearningWindow::RefreshResult() {
 		slotList_->SetItem(index, 1, itemText);
 		slotList_->SetItem(index, 2, slot.observations == 0 ? wxString("-") : wxString::Format("%zu", slot.observations));
 		slotList_->SetItem(index, 3, slot.observations == 0 ? wxString("-") : wxString::Format("%.0f%%", slot.confidence * 100.0));
-		slotList_->SetItem(index, 4, slot.alternatives.empty() ? wxString("Missing") : ConfidenceLabel(slot.confidence, slot.ambiguous));
+		slotList_->SetItem(index, 4, slot.alternatives.empty() ? TR("Missing") : ConfidenceLabel(slot.confidence, slot.ambiguous));
 	}
 
-	qualityLabel_->SetLabel(wxString::Format("Evidence quality: %.0f%%   Assigned: %zu/12   Boundary samples: %zu   Selections: %zu   Unique tiles: %zu   Unclassified items: %zu", result_.overallConfidence * 100.0, result_.assignedSlotCount, result_.boundaryObservations.size(), session_.getSelectionCount(), session_.getSnapshot().selectedTileCount, result_.unclassifiedItemIds.size()));
+	qualityLabel_->SetLabel(wxString::Format(TR("Evidence quality: %.0f%%   Assigned: %zu/12   Boundary samples: %zu   Selections: %zu   Unique tiles: %zu   Unclassified items: %zu"), result_.overallConfidence * 100.0, result_.assignedSlotCount, result_.boundaryObservations.size(), session_.getSelectionCount(), session_.getSnapshot().selectedTileCount, result_.unclassifiedItemIds.size()));
 	openWorkspaceButton_->Enable(result_.assignedSlotCount != 0);
 	addEvidenceButton_->Enable(!session_.empty());
 	resetEvidenceButton_->Enable(session_.getSelectionCount() > 1);
@@ -395,8 +395,8 @@ void BorderLearningWindow::RefreshSpritePreviews() {
 		const bool suggested = slot.itemId == 0 && itemId != 0;
 		slotPreviewButtons_[index]->SetSprite(ItemSpriteId(itemId));
 		slotPreviewButtons_[index]->SetValue(edge == selectedEdge_);
-		slotPreviewLabels_[index]->SetLabel(itemId == 0 ? wxString("empty") : wxString::Format(suggested ? "%u ?" : "%u", itemId));
-		slotPreviewButtons_[index]->SetToolTip(itemId == 0 ? wxString::Format("Slot %s: no candidate", EdgeName(edge)) : wxString::Format("Slot %s: Server ID %u%s", EdgeName(edge), itemId, suggested ? " (candidate)" : ""));
+		slotPreviewLabels_[index]->SetLabel(itemId == 0 ? TR("empty") : wxString::Format(suggested ? "%u ?" : "%u", itemId));
+		slotPreviewButtons_[index]->SetToolTip(itemId == 0 ? wxString::Format(TR("Slot %s: no candidate"), EdgeName(edge)) : wxString::Format(TR("Slot %s: Server ID %u%s"), EdgeName(edge), itemId, suggested ? TR(" (candidate)") : wxString()));
 	}
 }
 
@@ -469,17 +469,17 @@ void BorderLearningWindow::RefreshDiagnostics() {
 		matchedBorderId_ = best.borderId;
 		exactBorderMatch_ = best.exact;
 		if (best.exact) {
-			existingMatchLabel_->SetLabel(wxString::Format("Existing border match: Border %u is an exact duplicate (%zu slots).", best.borderId, best.matchingSlots));
+			existingMatchLabel_->SetLabel(wxString::Format(TR("Existing border match: Border %u is an exact duplicate (%zu slots)."), best.borderId, best.matchingSlots));
 		} else {
-			existingMatchLabel_->SetLabel(wxString::Format("Existing border match: Border %u is close — %zu/%zu learned slots match (%.0f%%), %zu conflict.", best.borderId, best.matchingSlots, best.learnedSlots, best.similarity * 100.0, best.conflictingSlots));
+			existingMatchLabel_->SetLabel(wxString::Format(TR("Existing border match: Border %u is close — %zu/%zu learned slots match (%.0f%%), %zu conflict."), best.borderId, best.matchingSlots, best.learnedSlots, best.similarity * 100.0, best.conflictingSlots));
 		}
 	} else {
-		existingMatchLabel_->SetLabel("Existing border match: no exact or close loaded border found.");
+		existingMatchLabel_->SetLabel(TR("Existing border match: no exact or close loaded border found."));
 	}
 	openExistingButton_->Enable(matchedBorderId_ != 0);
 
 	validation_ = BorderLearningAnalyzer::validateLearnedBorder(result_);
-	validationLabel_->SetLabel(wxString::Format("Observed validation: %zu match, %zu mismatch, %zu unresolved (%.0f%% comparable agreement).", validation_.matchedRoles, validation_.mismatchedRoles, validation_.unresolvedRoles, validation_.matchRate * 100.0));
+	validationLabel_->SetLabel(wxString::Format(TR("Observed validation: %zu match, %zu mismatch, %zu unresolved (%.0f%% comparable agreement)."), validation_.matchedRoles, validation_.mismatchedRoles, validation_.unresolvedRoles, validation_.matchRate * 100.0));
 	goToMismatchButton_->Enable(!validation_.mismatchPositions.empty());
 }
 
@@ -506,14 +506,14 @@ void BorderLearningWindow::RefreshSlotInspector() {
 	evidenceList_->Clear();
 	if (!slot) {
 		itemPreview_->SetSprite(0);
-		itemLabel_->SetLabel("Select a slot to inspect its candidates and evidence.");
+		itemLabel_->SetLabel(TR("Select a slot to inspect its candidates and evidence."));
 		useCandidateButton_->Enable(false);
 		goToEvidenceButton_->Enable(false);
 		return;
 	}
 
 	for (const auto& candidate : slot->alternatives) {
-		alternativeChoice_->Append(wxString::Format("ID %u - %.0f%% (%zu obs)", candidate.itemId, candidate.confidence * 100.0, candidate.observations));
+		alternativeChoice_->Append(wxString::Format(TR("ID %u - %.0f%% (%zu obs)"), candidate.itemId, candidate.confidence * 100.0, candidate.observations));
 	}
 	if (!slot->alternatives.empty()) {
 		size_t selectedCandidate = 0;
@@ -535,7 +535,7 @@ void BorderLearningWindow::RefreshCandidateInspector() {
 	const auto* candidate = CurrentCandidate();
 	if (!candidate) {
 		itemPreview_->SetSprite(0);
-		itemLabel_->SetLabel(wxString::Format("Slot %s has no correlated item candidate.", EdgeName(selectedEdge_)));
+		itemLabel_->SetLabel(wxString::Format(TR("Slot %s has no correlated item candidate."), EdgeName(selectedEdge_)));
 		useCandidateButton_->Enable(false);
 		goToEvidenceButton_->Enable(false);
 		return;
@@ -543,7 +543,7 @@ void BorderLearningWindow::RefreshCandidateInspector() {
 
 	const uint16_t clientId = g_items.typeExists(candidate->itemId) ? g_items[candidate->itemId].clientID : 0;
 	itemPreview_->SetSprite(ItemSpriteId(candidate->itemId));
-	itemLabel_->SetLabel(wxString::Format("Slot: %s\nServer ID: %u\nClient ID: %u\nPurity: %.0f%%\nBoundary rate: %.0f%%\nAverage stack: %.1f", EdgeName(selectedEdge_), candidate->itemId, clientId, candidate->purity * 100.0, candidate->boundaryOccurrenceRate * 100.0, candidate->averageStackIndex));
+	itemLabel_->SetLabel(wxString::Format(TR("Slot: %s\nServer ID: %u\nClient ID: %u\nPurity: %.0f%%\nBoundary rate: %.0f%%\nAverage stack: %.1f"), EdgeName(selectedEdge_), candidate->itemId, clientId, candidate->purity * 100.0, candidate->boundaryOccurrenceRate * 100.0, candidate->averageStackIndex));
 	for (const Position& position : candidate->evidence) {
 		evidenceList_->Append(wxString::Format("%d:%d:%d", position.x, position.y, position.z));
 	}
@@ -624,10 +624,10 @@ void BorderLearningWindow::OpenInBorderWorkspace() {
 	if (exactBorderMatch_ && matchedBorderId_ != 0) {
 		wxMessageDialog duplicateDialog(
 			this,
-			wxString::Format("Loaded Border %u already has the same learned slots. Open the existing border instead of creating a duplicate?", matchedBorderId_),
-			"Existing border detected", wxYES_NO | wxCANCEL | wxICON_INFORMATION
+			wxString::Format(TR("Loaded Border %u already has the same learned slots. Open the existing border instead of creating a duplicate?"), matchedBorderId_),
+			TR("Existing border detected"), wxYES_NO | wxCANCEL | wxICON_INFORMATION
 		);
-		duplicateDialog.SetYesNoCancelLabels("Open Existing", "Create New Draft", "Cancel");
+		duplicateDialog.SetYesNoCancelLabels(TR("Open Existing"), TR("Create New Draft"), TR("Cancel"));
 		const int choice = duplicateDialog.ShowModal();
 		if (choice == wxCANCEL) {
 			return;
@@ -679,7 +679,7 @@ void BorderLearningWindow::OpenInBorderWorkspace() {
 	}
 	const auto& familyA = analyzedSnapshot.groundFamilies[familyAIndex];
 	const auto& familyB = analyzedSnapshot.groundFamilies[familyBIndex];
-	draft.description = wxString::Format("learned %s / %s border", wxString::FromUTF8(familyA.name.c_str()), wxString::FromUTF8(familyB.name.c_str()));
+	draft.description = wxString::Format(TR("learned %s / %s border"), wxString::FromUTF8(familyA.name.c_str()), wxString::FromUTF8(familyB.name.c_str()));
 	if (BorderWorkspaceWindow::OpenDraft(GetParent(), draft)) {
 		Close();
 	}

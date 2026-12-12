@@ -124,7 +124,7 @@ namespace {
 	}
 
 	void ShowInvalidItemId(wxWindow* parent) {
-		wxMessageBox("Select a valid item ID.", "Materials Workbench", wxOK | wxICON_WARNING, parent);
+		TRMessageBox("Select a valid item ID.", "Materials Workbench", wxOK | wxICON_WARNING, parent);
 	}
 
 	class BrushTreeData final : public wxTreeItemData {
@@ -165,7 +165,7 @@ private:
 		dc.DrawText(caption_, FromDIP(8), FromDIP(6));
 		if (entries_.empty()) {
 			dc.SetTextForeground(Theme::Get(Theme::Role::TextSubtle));
-			dc.DrawText("No visual variants in this context.", FromDIP(16), FromDIP(42));
+			dc.DrawText(TR("No visual variants in this context."), FromDIP(16), FromDIP(42));
 			return;
 		}
 
@@ -262,7 +262,7 @@ void MaterialsWorkbenchWindow::BuildLayout() {
 	filterCtrl_->SetDescriptiveText("Filter catalog");
 	filterCtrl_->ShowCancelButton(true);
 	typeFilterCtrl_ = newd wxChoice(catalogPanel, wxID_ANY);
-	typeFilterCtrl_->Append("All brush types");
+	typeFilterCtrl_->Append(TR("All brush types"));
 	for (const wxString& type : kTypes) {
 		typeFilterCtrl_->Append(TypeLabel(type));
 	}
@@ -578,7 +578,7 @@ void MaterialsWorkbenchWindow::BindEvents() {
 
 void MaterialsWorkbenchWindow::LoadDefaultMaterialsFile() {
 	if (!g_gui.IsVersionLoaded()) {
-		subtitleLabel_->SetLabel("Load a workspace or use Open XML...");
+		subtitleLabel_->SetLabel(TR("Load a workspace or use Open XML..."));
 		return;
 	}
 	FileName path = FileName::DirName(GUI::GetEditorDataDirectory());
@@ -590,7 +590,7 @@ void MaterialsWorkbenchWindow::OpenMaterialsFile() {
 	if (!ResolvePendingChanges("open another catalog")) {
 		return;
 	}
-	wxFileDialog dialog(this, "Open materials.xml", wxEmptyString, "materials.xml", "XML files (*.xml)|*.xml", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Open materials.xml"), wxEmptyString, "materials.xml", TR("XML files (*.xml)|*.xml"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() == wxID_OK) {
 		LoadCatalog(dialog.GetPath());
 	}
@@ -602,7 +602,7 @@ bool MaterialsWorkbenchWindow::LoadCatalog(const wxString& path) {
 	std::set<wxString> visited;
 	wxString error;
 	if (!ScanMaterialsFile(path, visited, error)) {
-		wxMessageBox(error, "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	std::cerr << "[materials] Parsed " << records_.size() << " brushes from "
@@ -610,7 +610,7 @@ bool MaterialsWorkbenchWindow::LoadCatalog(const wxString& path) {
 	rootMaterialsPath_ = path;
 	currentBrush_ = -1;
 	dirty_ = false;
-	fileLabel_->SetLabel(wxString::Format("%zu brushes | %zu XML files | %s", records_.size(), visited.size(), path));
+	fileLabel_->SetLabel(wxString::Format(TR("%zu brushes | %zu XML files | %s"), records_.size(), visited.size(), path));
 	fileLabel_->SetToolTip(path);
 	PopulateCatalog();
 	if (!records_.empty()) {
@@ -632,7 +632,7 @@ bool MaterialsWorkbenchWindow::ScanMaterialsFile(const wxString& path, std::set<
 	pugi::xml_document document;
 	pugi::xml_parse_result result = document.load_file(normalized.mb_str());
 	if (!result) {
-		error = wxString::Format("Could not parse %s: %s", normalized, wxString::FromUTF8(result.description()));
+		error = wxString::Format(TR("Could not parse %s: %s"), normalized, wxString::FromUTF8(result.description()));
 		return false;
 	}
 	pugi::xml_node root = MaterialsRoot(document);
@@ -755,7 +755,7 @@ void MaterialsWorkbenchWindow::PopulateCatalog() {
 	const int filter = typeFilterCtrl_->GetSelection();
 	catalogTree_->Freeze();
 	catalogTree_->DeleteAllItems();
-	wxTreeItemId root = catalogTree_->AddRoot("Materials");
+	wxTreeItemId root = catalogTree_->AddRoot(TR("Materials"));
 	std::map<wxString, wxTreeItemId> groups;
 	for (const wxString& type : kTypes) {
 		groups[type] = catalogTree_->AppendItem(root, TypeLabel(type));
@@ -798,7 +798,7 @@ bool MaterialsWorkbenchWindow::ResolvePendingChanges(const wxString& action) {
 	if (!dirty_) {
 		return true;
 	}
-	int answer = wxMessageBox(wxString::Format("Save changes to %s before you %s?", records_[currentBrush_].name, action), "Unsaved brush changes", wxYES_NO | wxCANCEL | wxICON_WARNING, this);
+	int answer = TRMessageBox(wxString::Format(TR("Save changes to %s before you %s?"), records_[currentBrush_].name, action), "Unsaved brush changes", wxYES_NO | wxCANCEL | wxICON_WARNING, this);
 	if (answer == wxCANCEL) {
 		return false;
 	}
@@ -831,15 +831,15 @@ void MaterialsWorkbenchWindow::PopulateMetadata() {
 
 void MaterialsWorkbenchWindow::PopulateEditor() {
 	const wxString type = records_[currentBrush_].type;
-	editorTitleLabel_->SetLabel(TypeLabel(type) + " Editor");
+	editorTitleLabel_->SetLabel(TypeLabel(type) + TR(" Editor"));
 	if (type == "ground") {
-		editorHintLabel_->SetLabel("Edit weighted ground items and inspect their distribution preview.");
+		editorHintLabel_->SetLabel(TR("Edit weighted ground items and inspect their distribution preview."));
 	} else if (type == "wall") {
-		editorHintLabel_->SetLabel("Edit wall parts, alternatives and door definitions.");
+		editorHintLabel_->SetLabel(TR("Edit wall parts, alternatives and door definitions."));
 	} else if (type == "doodad") {
-		editorHintLabel_->SetLabel("Edit alternatives, single items and composite tile layers.");
+		editorHintLabel_->SetLabel(TR("Edit alternatives, single items and composite tile layers."));
 	} else {
-		editorHintLabel_->SetLabel("Edit layout contexts and weighted variants with a seamless preview.");
+		editorHintLabel_->SetLabel(TR("Edit layout contexts and weighted variants with a seamless preview."));
 	}
 	PopulateContexts();
 	PopulateItems();
@@ -852,15 +852,15 @@ void MaterialsWorkbenchWindow::PopulateContexts() {
 	const BrushRecord& record = records_[currentBrush_];
 	contextCtrl_->Clear();
 	if (record.type == "ground") {
-		contextLabel_->SetLabel("Variants");
-		contextCtrl_->Append("Weighted ground items");
+		contextLabel_->SetLabel(TR("Variants"));
+		contextCtrl_->Append(TR("Weighted ground items"));
 	} else if (record.type == "doodad") {
-		contextLabel_->SetLabel("Alternative");
+		contextLabel_->SetLabel(TR("Alternative"));
 		for (int i = 0; i < static_cast<int>(record.alternatives.size()); ++i) {
-			contextCtrl_->Append(wxString::Format("Alternative %d", i + 1));
+			contextCtrl_->Append(wxString::Format(TR("Alternative %d"), i + 1));
 		}
 	} else {
-		contextLabel_->SetLabel(record.type == "wall" ? "Wall part" : "Layout context");
+		contextLabel_->SetLabel(record.type == "wall" ? TR("Wall part") : TR("Layout context"));
 		for (const NodeEntry& node : record.nodes) {
 			contextCtrl_->Append(node.key);
 		}
@@ -933,7 +933,7 @@ void MaterialsWorkbenchWindow::PopulateItems() {
 		for (int i = 0; i < static_cast<int>(items->size()); ++i) {
 			const ItemEntry& item = (*items)[i];
 			double percent = total > 0 ? item.chance * 100.0 / total : 0.0;
-			itemList_->Append(wxString::Format("%d. item %d | chance %d | %.1f%%", i + 1, item.id, item.chance, percent));
+			itemList_->Append(wxString::Format(TR("%d. item %d | chance %d | %.1f%%"), i + 1, item.id, item.chance, percent));
 		}
 	}
 	currentItem_ = -1;
@@ -1007,7 +1007,7 @@ void MaterialsWorkbenchWindow::AddContext() {
 		record.alternatives.emplace_back();
 		currentContext_ = static_cast<int>(record.alternatives.size()) - 1;
 	} else {
-		wxTextEntryDialog dialog(this, record.type == "wall" ? "Wall part type" : "Alignment key", "Add context");
+		wxTextEntryDialog dialog(this, record.type == "wall" ? TR("Wall part type") : TR("Alignment key"), TR("Add context"));
 		if (dialog.ShowModal() != wxID_OK || dialog.GetValue().IsEmpty()) {
 			return;
 		}
@@ -1040,7 +1040,7 @@ void MaterialsWorkbenchWindow::PopulateDoors() {
 	std::vector<DoorEntry>* doors = CurrentDoors();
 	if (doors) {
 		for (const DoorEntry& door : *doors) {
-			doorList_->Append(wxString::Format("item %d | %s | %s%s", door.id, door.type, door.open ? "open" : "closed", door.locked ? " | locked" : ""));
+			doorList_->Append(wxString::Format(TR("item %d | %s | %s%s"), door.id, door.type, door.open ? TR("open") : TR("closed"), door.locked ? TR(" | locked") : wxString()));
 		}
 	}
 	currentDoor_ = -1;
@@ -1112,7 +1112,7 @@ void MaterialsWorkbenchWindow::PopulateComposites() {
 	if (alternative) {
 		for (int i = 0; i < static_cast<int>(alternative->composites.size()); ++i) {
 			const CompositeEntry& composite = alternative->composites[i];
-			compositeList_->Append(wxString::Format("%d. chance %d | %zu tiles", i + 1, composite.chance, composite.tiles.size()));
+			compositeList_->Append(wxString::Format(TR("%d. chance %d | %zu tiles"), i + 1, composite.chance, composite.tiles.size()));
 		}
 	}
 	if (!alternative || currentComposite_ >= static_cast<int>(alternative->composites.size())) {
@@ -1156,7 +1156,7 @@ void MaterialsWorkbenchWindow::PopulateTiles() {
 	if (composite) {
 		compositeChanceCtrl_->SetValue(composite->chance);
 		for (const TileEntry& tile : composite->tiles) {
-			tileList_->Append(wxString::Format("item %d @ (%d, %d, %d)", tile.id, tile.x, tile.y, tile.z));
+			tileList_->Append(wxString::Format(TR("item %d @ (%d, %d, %d)"), tile.id, tile.x, tile.y, tile.z));
 		}
 	}
 	if (!composite || currentTile_ >= static_cast<int>(composite->tiles.size())) {
@@ -1268,7 +1268,7 @@ void MaterialsWorkbenchWindow::RefreshPreview() {
 			}
 		}
 	}
-	previewPanel_->SetEntries(entries, TypeLabel(record.type) + " preview — " + record.name);
+	previewPanel_->SetEntries(entries, TypeLabel(record.type) + TR(" preview — ") + record.name);
 }
 
 void MaterialsWorkbenchWindow::RefreshHeader() {
@@ -1276,8 +1276,8 @@ void MaterialsWorkbenchWindow::RefreshHeader() {
 		return;
 	}
 	const BrushRecord& record = records_[currentBrush_];
-	titleLabel_->SetLabel("Brush Workspace" + wxString(dirty_ ? " *" : ""));
-	subtitleLabel_->SetLabel(wxString::Format("Editing %s brush: %s | XML: %s", TypeLabel(record.type), record.name, record.sourceName));
+	titleLabel_->SetLabel(TR("Brush Workspace") + wxString(dirty_ ? " *" : ""));
+	subtitleLabel_->SetLabel(wxString::Format(TR("Editing %s brush: %s | XML: %s"), TypeLabel(record.type), record.name, record.sourceName));
 }
 
 void MaterialsWorkbenchWindow::RefreshActionState() {
@@ -1303,7 +1303,7 @@ void MaterialsWorkbenchWindow::CreateBrush() {
 	if (rootMaterialsPath_.IsEmpty() || !ResolvePendingChanges("create a brush")) {
 		return;
 	}
-	wxTextEntryDialog nameDialog(this, "Brush name", "New Brush");
+	wxTextEntryDialog nameDialog(this, TR("Brush name"), TR("New Brush"));
 	if (nameDialog.ShowModal() != wxID_OK || nameDialog.GetValue().IsEmpty()) {
 		return;
 	}
@@ -1311,7 +1311,7 @@ void MaterialsWorkbenchWindow::CreateBrush() {
 	for (const wxString& type : kTypes) {
 		choices.Add(TypeLabel(type));
 	}
-	wxSingleChoiceDialog typeDialog(this, "Brush type", "New Brush", choices);
+	wxSingleChoiceDialog typeDialog(this, TR("Brush type"), TR("New Brush"), choices);
 	if (typeDialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -1321,14 +1321,14 @@ void MaterialsWorkbenchWindow::CreateBrush() {
 	}
 	pugi::xml_node root = MaterialsRoot(document);
 	if (!root) {
-		wxMessageBox("The XML file does not contain <materials> or <materialsextension>. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("The XML file does not contain <materials> or <materialsextension>. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	pugi::xml_node brush = root.append_child("brush");
 	SetAttribute(brush, "name", nameDialog.GetValue());
 	SetAttribute(brush, "type", kTypes[typeDialog.GetSelection()]);
 	if (!wxCopyFile(rootMaterialsPath_, rootMaterialsPath_ + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The brush was not created.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (document.save_file(rootMaterialsPath_.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
@@ -1341,7 +1341,7 @@ void MaterialsWorkbenchWindow::DeleteBrush() {
 		return;
 	}
 	const BrushRecord record = records_[currentBrush_];
-	if (wxMessageBox(wxString::Format("Delete brush '%s' from %s?", record.name, record.sourceName), "Delete Brush", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format(TR("Delete brush '%s' from %s?"), record.name, record.sourceName), "Delete Brush", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	pugi::xml_document document;
@@ -1354,7 +1354,7 @@ void MaterialsWorkbenchWindow::DeleteBrush() {
 		return;
 	}
 	if (!wxCopyFile(record.sourcePath, record.sourcePath + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The brush was not deleted.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The brush was not deleted.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	root.remove_child(brush);
@@ -1379,7 +1379,7 @@ void MaterialsWorkbenchWindow::ShowUsedBy() {
 	if (usages.empty()) {
 		usages.Add("No friend/enemy references found in this catalog.");
 	}
-	wxSingleChoiceDialog dialog(this, wxString::Format("References to '%s'", name), "Used By", usages);
+	wxSingleChoiceDialog dialog(this, wxString::Format(TR("References to '%s'"), name), TR("Used By"), usages);
 	dialog.ShowModal();
 }
 
@@ -1394,7 +1394,7 @@ bool MaterialsWorkbenchWindow::SaveCurrentBrush() {
 	}
 	for (int i = 0; i < static_cast<int>(records_.size()); ++i) {
 		if (i != currentBrush_ && records_[i].name == newName) {
-			wxMessageBox("Another brush already uses this name.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+			TRMessageBox("Another brush already uses this name.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 			return false;
 		}
 	}
@@ -1511,11 +1511,11 @@ bool MaterialsWorkbenchWindow::SaveCurrentBrush() {
 		}
 	}
 	if (!wxCopyFile(record.sourcePath, record.sourcePath + ".bak", true)) {
-		wxMessageBox("Could not create the XML backup. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not create the XML backup. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	if (!document.save_file(record.sourcePath.mb_str(), "\t", pugi::format_default, pugi::encoding_utf8)) {
-		wxMessageBox("Could not save the XML file. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Could not save the XML file. The brush was not saved.", "Materials Workbench", wxOK | wxICON_ERROR, this);
 		return false;
 	}
 	record.name = newName;
@@ -1532,7 +1532,7 @@ bool MaterialsWorkbenchWindow::SaveCurrentBrush() {
 	RefreshHeader();
 	RefreshActionState();
 	PopulateCatalog();
-	SetStatusText("Brush saved to XML. Use File > Reload Data Files to apply it to the current runtime.");
+	SetStatusText(TR("Brush saved to XML. Use File > Reload Data Files to apply it to the current runtime."));
 	return true;
 }
 
@@ -1541,7 +1541,7 @@ void MaterialsWorkbenchWindow::RevertCurrentBrush() {
 		return;
 	}
 	const wxString name = records_[currentBrush_].name;
-	if (dirty_ && wxMessageBox("Discard unsaved brush changes?", "Materials Workbench", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
+	if (dirty_ && TRMessageBox("Discard unsaved brush changes?", "Materials Workbench", wxYES_NO | wxICON_QUESTION, this) != wxYES) {
 		return;
 	}
 	LoadCatalog(rootMaterialsPath_);
@@ -1564,19 +1564,19 @@ void MaterialsWorkbenchWindow::OnClose(wxCloseEvent& event) {
 
 wxString MaterialsWorkbenchWindow::TypeLabel(const wxString& type) {
 	if (type == "ground") {
-		return "Ground";
+		return TR("Ground");
 	}
 	if (type == "wall") {
-		return "Wall";
+		return TR("Wall");
 	}
 	if (type == "doodad") {
-		return "Doodad";
+		return TR("Doodad");
 	}
 	if (type == "carpet") {
-		return "Carpet";
+		return TR("Carpet");
 	}
 	if (type == "table") {
-		return "Table";
+		return TR("Table");
 	}
 	return type;
 }

@@ -36,14 +36,14 @@ bool PromptAndSaveTerrainFromSelection(wxWindow* parent) {
 		return false;
 	}
 
-	wxTextEntryDialog dialog(parent, "Name for this terrain stamp:", "Save Terrain", "terrain");
+	wxTextEntryDialog dialog(parent, TR("Name for this terrain stamp:"), TR("Save Terrain"), "terrain");
 	if (dialog.ShowModal() != wxID_OK) {
 		return false;
 	}
 
 	const std::string name = nstr(dialog.GetValue().Trim(true).Trim(false));
 	if (!TerrainStampLibrary::IsValidName(name)) {
-		wxMessageBox("Invalid name. Use letters, numbers, spaces, - or _ (max 64).", "Save Terrain", wxOK | wxICON_ERROR, parent);
+		TRMessageBox("Invalid name. Use letters, numbers, spaces, - or _ (max 64).", "Save Terrain", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 
@@ -51,7 +51,7 @@ bool PromptAndSaveTerrainFromSelection(wxWindow* parent) {
 	std::string error;
 	const std::filesystem::path path = TerrainStampLibrary::GetDirectory() / (TerrainStampLibrary::SanitizeFileStem(name) + ".json");
 	if (std::filesystem::exists(path)) {
-		const int answer = wxMessageBox(
+		const int answer = TRMessageBox(
 			"A stamp with that name already exists. Overwrite?",
 			"Save Terrain",
 			wxYES_NO | wxNO_DEFAULT | wxICON_WARNING,
@@ -63,12 +63,12 @@ bool PromptAndSaveTerrainFromSelection(wxWindow* parent) {
 	}
 
 	if (!TerrainStampLibrary::Save(stamp, error, true)) {
-		wxMessageBox(wxstr(error), "Save Terrain", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxstr(error), "Save Terrain", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 
 	RefreshSavedTerrainPalettes();
-	g_gui.SetStatusText(wxString::Format("Saved terrain stamp \"%s\" (%zu tiles).", wxstr(name), stamp.tileCount()));
+	g_gui.SetStatusText(wxString::Format(TR("Saved terrain stamp \"%s\" (%zu tiles)."), wxstr(name), stamp.tileCount()));
 	g_gui.SelectPalettePage(TILESET_SAVED_TERRAIN);
 	return true;
 }
@@ -218,14 +218,14 @@ bool PlaceSavedTerrain(wxWindow* parent, const wxString& name) {
 	TerrainStamp stamp;
 	std::string error;
 	if (!TerrainStampLibrary::Load(nstr(name), stamp, error)) {
-		wxMessageBox(wxstr(error), "Place Terrain", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxstr(error), "Place Terrain", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 
 	if (stamp.clientVersion != -1 && stamp.clientVersion != g_gui.GetCurrentVersionID()) {
-		const int answer = wxMessageBox(
+		const int answer = TRMessageBox(
 			wxString::Format(
-				"This stamp was saved for client version %d, current is %d.\nPlace anyway?",
+				TR("This stamp was saved for client version %d, current is %d.\nPlace anyway?"),
 				stamp.clientVersion,
 				g_gui.GetCurrentVersionID()
 			),
@@ -239,12 +239,12 @@ bool PlaceSavedTerrain(wxWindow* parent, const wxString& name) {
 	}
 
 	if (!stamp.LoadIntoCopyBuffer(g_gui.copybuffer)) {
-		wxMessageBox("Failed to load stamp into the paste buffer.", "Place Terrain", wxOK | wxICON_ERROR, parent);
+		TRMessageBox("Failed to load stamp into the paste buffer.", "Place Terrain", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 
 	g_gui.PreparePaste();
-	g_gui.SetStatusText(wxString::Format("Placing \"%s\" — click the map to paste.", name));
+	g_gui.SetStatusText(wxString::Format(TR("Placing \"%s\" — click the map to paste."), name));
 	return true;
 }
 
@@ -258,14 +258,14 @@ void SavedTerrainPalettePanel::OnClickRename(wxCommandEvent&) {
 		return;
 	}
 
-	wxTextEntryDialog dialog(this, "New name:", "Rename Terrain", oldName);
+	wxTextEntryDialog dialog(this, TR("New name:"), TR("Rename Terrain"), oldName);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
 	const std::string newName = nstr(dialog.GetValue().Trim(true).Trim(false));
 	std::string error;
 	if (!TerrainStampLibrary::Rename(nstr(oldName), newName, error)) {
-		wxMessageBox(wxstr(error), "Rename Terrain", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxstr(error), "Rename Terrain", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	ReloadList();
@@ -277,8 +277,8 @@ void SavedTerrainPalettePanel::OnClickDelete(wxCommandEvent&) {
 	if (name.empty()) {
 		return;
 	}
-	const int answer = wxMessageBox(
-		wxString::Format("Delete terrain stamp \"%s\"?", name),
+	const int answer = TRMessageBox(
+		wxString::Format(TR("Delete terrain stamp \"%s\"?"), name),
 		"Delete Terrain",
 		wxYES_NO | wxNO_DEFAULT | wxICON_WARNING,
 		this
@@ -288,7 +288,7 @@ void SavedTerrainPalettePanel::OnClickDelete(wxCommandEvent&) {
 	}
 	std::string error;
 	if (!TerrainStampLibrary::Delete(nstr(name), error)) {
-		wxMessageBox(wxstr(error), "Delete Terrain", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxstr(error), "Delete Terrain", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	ReloadList();
@@ -296,18 +296,18 @@ void SavedTerrainPalettePanel::OnClickDelete(wxCommandEvent&) {
 }
 
 void SavedTerrainPalettePanel::OnClickImport(wxCommandEvent&) {
-	wxFileDialog dialog(this, "Import Terrain Stamp", "", "", "JSON files (*.json)|*.json", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Import Terrain Stamp"), "", "", TR("JSON files (*.json)|*.json"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
 	TerrainStamp stamp;
 	std::string error;
 	if (!TerrainStampLibrary::ImportFrom(std::filesystem::path(dialog.GetPath().ToStdWstring()), stamp, error)) {
-		wxMessageBox(wxstr(error), "Import Terrain", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxstr(error), "Import Terrain", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	ReloadList();
-	g_gui.SetStatusText(wxString::Format("Imported terrain stamp \"%s\".", wxstr(stamp.name)));
+	g_gui.SetStatusText(wxString::Format(TR("Imported terrain stamp \"%s\"."), wxstr(stamp.name)));
 }
 
 void SavedTerrainPalettePanel::OnClickExport(wxCommandEvent&) {
@@ -317,10 +317,10 @@ void SavedTerrainPalettePanel::OnClickExport(wxCommandEvent&) {
 	}
 	wxFileDialog dialog(
 		this,
-		"Export Terrain Stamp",
+		TR("Export Terrain Stamp"),
 		"",
 		name + ".json",
-		"JSON files (*.json)|*.json",
+		TR("JSON files (*.json)|*.json"),
 		wxFD_SAVE | wxFD_OVERWRITE_PROMPT
 	);
 	if (dialog.ShowModal() != wxID_OK) {
@@ -328,7 +328,7 @@ void SavedTerrainPalettePanel::OnClickExport(wxCommandEvent&) {
 	}
 	std::string error;
 	if (!TerrainStampLibrary::ExportTo(nstr(name), std::filesystem::path(dialog.GetPath().ToStdWstring()), error)) {
-		wxMessageBox(wxstr(error), "Export Terrain", wxOK | wxICON_ERROR, this);
+		TRMessageBox(wxstr(error), "Export Terrain", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	g_gui.SetStatusText("Terrain stamp exported.");

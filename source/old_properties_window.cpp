@@ -303,11 +303,11 @@ OldPropertiesWindow::OldPropertiesWindow(wxWindow* win_parent, const Map* map, c
 			}
 			if (!found) {
 				if (depot->getDepotID() != 0) {
-					depot_id_field->Append("Undefined Town (id:" + i2ws(depot->getDepotID()) + ")", newd int(depot->getDepotID()));
+					depot_id_field->Append(TR("Undefined Town (id:") + i2ws(depot->getDepotID()) + ")", newd int(depot->getDepotID()));
 				}
 			}
 		}
-		depot_id_field->Append("No Town", newd int(0));
+		depot_id_field->Append(TR("No Town"), newd int(0));
 		if (depot->getDepotID() == 0) {
 			to_select_index = static_cast<int>(depot_id_field->GetCount() - 1);
 		}
@@ -426,19 +426,19 @@ OldPropertiesWindow::OldPropertiesWindow(wxWindow* win_parent, const Map* map, c
 			// checkboxes
 			show_outfit = newd wxCheckBox(box, wxID_ANY, "Show outfit");
 			show_outfit->SetValue(podium->hasShowOutfit());
-			show_outfit->SetToolTip("Display outfit on the podium.");
+			show_outfit->SetToolTip(TR("Display outfit on the podium."));
 			subsizer->Add(show_outfit, 0, wxLEFT | wxTOP, 5);
 			subsizer->Add(newd wxStaticText(box, wxID_ANY, "")); // filler for checkboxes
 
 			show_mount = newd wxCheckBox(box, wxID_ANY, "Show mount");
 			show_mount->SetValue(podium->hasShowMount());
-			show_mount->SetToolTip("Display mount on the podium.");
+			show_mount->SetToolTip(TR("Display mount on the podium."));
 			subsizer->Add(show_mount, 0, wxLEFT | wxTOP, 5);
 			subsizer->Add(newd wxStaticText(box, wxID_ANY, ""));
 
 			show_platform = newd wxCheckBox(box, wxID_ANY, "Show platform");
 			show_platform->SetValue(podium->hasShowPlatform());
-			show_platform->SetToolTip("Display the podium platform.");
+			show_platform->SetToolTip(TR("Display the podium platform."));
 			subsizer->Add(show_platform, 0, wxLEFT | wxTOP, 5);
 			subsizer->Add(newd wxStaticText(box, wxID_ANY, ""));
 

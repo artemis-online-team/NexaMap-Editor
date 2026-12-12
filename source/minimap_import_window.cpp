@@ -283,7 +283,7 @@ namespace {
 			options->Add(newd wxStaticText(options->GetStaticBox(), wxID_ANY, "Overlay opacity:"), 0, wxLEFT | wxRIGHT | wxTOP, FromDIP(7));
 			opacitySlider_ = newd wxSlider(options->GetStaticBox(), wxID_ANY, 50, 10, 100, wxDefaultPosition, wxDefaultSize, wxSL_HORIZONTAL | wxSL_LABELS);
 			options->Add(opacitySlider_, 0, wxEXPAND | wxALL, FromDIP(7));
-			const wxString modes[] = { "Reference Overlay", "Generate Editable Skeleton Map", "Merge Empty Tiles", "Replace Ground" };
+			const wxString modes[] = { TR("Reference Overlay"), TR("Generate Editable Skeleton Map"), TR("Merge Empty Tiles"), TR("Replace Ground") };
 			modeChoice_ = newd wxRadioBox(options->GetStaticBox(), wxID_ANY, "Apply mode", wxDefaultPosition, wxDefaultSize, WXSIZEOF(modes), modes, 1, wxRA_SPECIFY_COLS);
 			options->Add(modeChoice_, 0, wxEXPAND | wxALL, FromDIP(7));
 			if (!g_gui.GetCurrentEditor()) {
@@ -362,7 +362,7 @@ namespace {
 			}
 			const auto& bounds = document_->getBounds();
 			summaryLabel_->SetLabel(wxString::Format(
-				"OTMM v%u  |  Floors: %s  |  Bounds: X %d-%d, Y %d-%d  |  Seen tiles: %llu  |  Blocks: %zu",
+				TR("OTMM v%u  |  Floors: %s  |  Bounds: X %d-%d, Y %d-%d  |  Seen tiles: %llu  |  Blocks: %zu"),
 				document_->getVersion(), floorText, bounds.minX, bounds.maxX, bounds.minY, bounds.maxY,
 				static_cast<unsigned long long>(document_->getTileCount()), document_->getBlockCount()
 			));
@@ -378,14 +378,14 @@ namespace {
 		}
 
 		void BrowseFile() {
-			wxFileDialog dialog(this, "Import minimap", wxEmptyString, wxEmptyString, "OTMM minimap (*.otmm;*.otbmm)|*.otmm;*.otbmm|All files (*.*)|*.*", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+			wxFileDialog dialog(this, TR("Import minimap"), wxEmptyString, wxEmptyString, TR("OTMM minimap (*.otmm;*.otbmm)|*.otmm;*.otbmm|All files (*.*)|*.*"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
 			auto replacement = std::make_shared<MinimapImportDocument>();
 			std::string error;
 			if (!replacement->loadFromFile(nstr(dialog.GetPath()), error)) {
-				wxMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			document_ = std::move(replacement);
@@ -458,7 +458,7 @@ namespace {
 				}
 			}
 			colorList_->Thaw();
-			analysisLabel_->SetLabel(wxString::Format("Mapped tiles: %llu / %llu; unmatched colors: %d", static_cast<unsigned long long>(mappedTiles), static_cast<unsigned long long>(document_->getTileCount()), unmatchedColors));
+			analysisLabel_->SetLabel(wxString::Format(TR("Mapped tiles: %llu / %llu; unmatched colors: %d"), static_cast<unsigned long long>(mappedTiles), static_cast<unsigned long long>(document_->getTileCount()), unmatchedColors));
 			if (colorList_->GetItemCount() != 0) {
 				long selectedRow = 0;
 				for (long row = 0; row < colorList_->GetItemCount(); ++row) {
@@ -479,7 +479,7 @@ namespace {
 				return "Unmapped (will be skipped)";
 			}
 			const ItemType& type = g_items[id];
-			return wxString::Format("%u - %s (Client %u)", id, wxstr(type.name.empty() ? std::string("Unnamed ground") : type.name), type.clientID);
+			return wxString::Format(TR("%u - %s (Client %u)"), id, wxstr(type.name.empty() ? std::string("Unnamed ground") : type.name), type.clientID);
 		}
 
 		void RefreshInspector() {
@@ -490,7 +490,7 @@ namespace {
 			}
 			const uint8_t color = static_cast<uint8_t>(selectedColor_);
 			for (const auto& candidate : candidates_[color]) {
-				candidateChoice_->Append(wxString::Format("%u - %s (speed %u)", candidate.serverId, wxstr(candidate.name.empty() ? std::string("Unnamed ground") : candidate.name), candidate.minimapSpeed));
+				candidateChoice_->Append(wxString::Format(TR("%u - %s (speed %u)"), candidate.serverId, candidate.name.empty() ? TR("Unnamed ground") : wxstr(candidate.name), candidate.minimapSpeed));
 				currentCandidateIds_.push_back(candidate.serverId);
 			}
 			const uint16_t mapped = mappings_[color];
@@ -501,7 +501,7 @@ namespace {
 				candidateChoice_->SetSelection(0);
 			}
 			manualId_->SetValue(mapped);
-			mappingLabel_->SetLabel(wxString::Format("Minimap color %u\n%llu tiles, speed %u", color, static_cast<unsigned long long>(document_->getColorStats()[color].count), document_->getColorStats()[color].dominantSpeed()));
+			mappingLabel_->SetLabel(wxString::Format(TR("Minimap color %u\n%llu tiles, speed %u"), color, static_cast<unsigned long long>(document_->getColorStats()[color].count), document_->getColorStats()[color].dominantSpeed()));
 			RefreshCandidatePreview();
 		}
 
@@ -538,7 +538,7 @@ namespace {
 				return;
 			}
 			if (!g_items.typeExists(id) || !g_items[id].isGroundTile()) {
-				wxMessageBox("The selected Server ID is not a valid ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("The selected Server ID is not a valid ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			mappings_[selectedColor_] = static_cast<uint16_t>(id);
@@ -564,15 +564,15 @@ namespace {
 			}
 			const uint64_t mapped = CountMappedTiles();
 			if (mapped == 0) {
-				wxMessageBox("No minimap color is mapped to a ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("No minimap color is mapped to a ground item.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			if (mode != newMapMode && !g_gui.GetCurrentEditor()) {
-				wxMessageBox("Open a map before using this import mode.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("Open a map before using this import mode.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			const wxString operation = mode == newMapMode ? "create a new editable skeleton map" : (mode == mergeEmptyMode ? "add grounds only where the current map has no ground" : "replace grounds while preserving other items");
-			if (wxMessageBox(wxString::Format("This will %s using up to %llu mapped minimap tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mapped)), "Confirm Minimap Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+			if (TRMessageBox(wxString::Format(TR("This will %s using up to %llu mapped minimap tiles.\n\nContinue?"), operation, static_cast<unsigned long long>(mapped)), "Confirm Minimap Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
 				return;
 			}
 			if (mode == newMapMode) {
@@ -585,7 +585,7 @@ namespace {
 		void ApplyOverlay() {
 			MapTab* tab = g_gui.GetCurrentMapTab();
 			if (!tab || !tab->GetCanvas()) {
-				wxMessageBox("Open a map before attaching a reference overlay.", "Import Minimap", wxOK | wxICON_WARNING, this);
+				TRMessageBox("Open a map before attaching a reference overlay.", "Import Minimap", wxOK | wxICON_WARNING, this);
 				return;
 			}
 			tab->GetCanvas()->SetMinimapImportOverlay(document_, static_cast<uint8_t>(std::round(opacitySlider_->GetValue() * 255.0 / 100.0)));
@@ -602,7 +602,7 @@ namespace {
 			if (!editor) {
 				return;
 			}
-			wxProgressDialog progress("Import Minimap", "Generating editable skeleton map...", 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE);
+			wxProgressDialog progress(TR("Import Minimap"), TR("Generating editable skeleton map..."), 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE);
 			uint64_t processed = 0;
 			uint64_t changed = 0;
 			try {
@@ -622,12 +622,12 @@ namespace {
 			} catch (const std::exception& exception) {
 				editor->map.clear(true);
 				editor->map.clearChanges();
-				wxMessageBox(wxString::Format("Import failed: %s\nThe incomplete skeleton map was cleared.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxString::Format(TR("Import failed: %s\nThe incomplete skeleton map was cleared."), wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			} catch (...) {
 				editor->map.clear(true);
 				editor->map.clearChanges();
-				wxMessageBox("Import failed unexpectedly. The incomplete skeleton map was cleared.", "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox("Import failed unexpectedly. The incomplete skeleton map was cleared.", "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			progress.Update(100);
@@ -638,7 +638,7 @@ namespace {
 			editor->map.setMapDescription("Editable skeleton generated from " + document_->getSourcePath());
 			editor->map.doChange();
 			FinishApplyView();
-			wxMessageBox(wxString::Format("Created %llu editable ground tiles.\nUse File > Save As to save the map as .otbm.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format(TR("Created %llu editable ground tiles.\nUse File > Save As to save the map as .otbm."), static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -649,7 +649,7 @@ namespace {
 			}
 			std::unique_ptr<BatchAction> batch(editor->actionQueue->createBatch(ACTION_IMPORT_MINIMAP));
 			std::unique_ptr<Action> action(editor->actionQueue->createAction(batch.get()));
-			wxProgressDialog progress("Import Minimap", "Applying minimap grounds...", 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE);
+			wxProgressDialog progress(TR("Import Minimap"), TR("Applying minimap grounds..."), 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE);
 			uint64_t processed = 0;
 			uint64_t changed = 0;
 			try {
@@ -680,7 +680,7 @@ namespace {
 				});
 				batch->addAndCommitAction(action.release());
 				if (batch->size() == 0) {
-					wxMessageBox("No eligible current-map tile changed.", "Import Minimap", wxOK | wxICON_INFORMATION, this);
+					TRMessageBox("No eligible current-map tile changed.", "Import Minimap", wxOK | wxICON_INFORMATION, this);
 					return;
 				}
 				editor->actionQueue->addBatch(batch.release());
@@ -688,7 +688,7 @@ namespace {
 				if (batch) {
 					batch->rollback();
 				}
-				wxMessageBox(wxString::Format("Import failed: %s\nAll committed chunks were rolled back.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxString::Format(TR("Import failed: %s\nAll committed chunks were rolled back."), wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			progress.Update(100);
@@ -697,7 +697,7 @@ namespace {
 			editor->map.setHeight(std::min(MAP_MAX_HEIGHT, std::max(editor->map.getHeight(), bounds.maxY + 1)));
 			editor->map.doChange();
 			FinishApplyView();
-			wxMessageBox(wxString::Format("Applied %llu ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format(TR("Applied %llu ground tiles. The operation can be undone."), static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -756,7 +756,7 @@ namespace {
 } // namespace
 
 bool RunMinimapImport(wxWindow* parent) {
-	wxFileDialog fileDialog(parent, "Import minimap", wxEmptyString, wxEmptyString, "OTMM minimap (*.otmm;*.otbmm)|*.otmm;*.otbmm|All files (*.*)|*.*", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog fileDialog(parent, TR("Import minimap"), wxEmptyString, wxEmptyString, TR("OTMM minimap (*.otmm;*.otbmm)|*.otmm;*.otbmm|All files (*.*)|*.*"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (fileDialog.ShowModal() != wxID_OK) {
 		return false;
 	}
@@ -765,7 +765,7 @@ bool RunMinimapImport(wxWindow* parent) {
 	std::string error;
 	if (!document->loadFromFile(nstr(fileDialog.GetPath()), error)) {
 		wxLogWarning("Minimap import failed: " + wxstr(error));
-		wxMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, parent);
+		TRMessageBox(wxstr(error), "Import Minimap", wxOK | wxICON_ERROR, parent);
 		return false;
 	}
 	wxLogMessage(wxString::Format("Minimap import: parsed %llu seen tiles in %zu blocks; opening preview.", static_cast<unsigned long long>(document->getTileCount()), document->getBlockCount()));

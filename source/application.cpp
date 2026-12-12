@@ -442,6 +442,9 @@ bool Application::OnInit() {
 	// Discover data directory
 	g_gui.discoverDataDirectory("clients.xml");
 
+	// Interface language (English unless Portuguese was chosen in the Language menu)
+	i18n::Initialize();
+
 	// Tell that we are the real thing
 	wxAppConsole::SetInstance(this);
 	// NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks) - wxArtProvider::Push takes ownership.
@@ -676,6 +679,7 @@ void Application::Unload() {
 
 int Application::OnExit() {
 	ShutdownServices();
+	i18n::Shutdown();
 	if (m_restart_requested) {
 		std::vector<wxString> arguments;
 		arguments.push_back(wxStandardPaths::Get().GetExecutablePath());
@@ -823,7 +827,7 @@ MainFrame::MainFrame(const wxString& title, const wxPoint& pos, const wxSize& si
 
 	wxStatusBar* statusbar = CreateStatusBar();
 	statusbar->SetFieldsCount(4);
-	SetStatusText(wxString("Welcome to ") << __W_RME_APPLICATION_NAME__ << " " << __W_RME_VERSION__);
+	SetStatusText(TR("Welcome to ") << __W_RME_APPLICATION_NAME__ << " " << __W_RME_VERSION__);
 
 	// Le sizer
 	g_gui.aui_manager = newd wxAuiManager(this);
@@ -916,7 +920,7 @@ bool MainFrame::DoQuerySave(bool doclose) {
 					return false;
 				}
 			} else {
-				wxFileDialog file(this, "Save...", "", "", "*.otbm", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+				wxFileDialog file(this, TR("Save..."), "", "", "*.otbm", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 				int32_t result = file.ShowModal();
 				if (result == wxID_OK) {
 					if (!g_gui.SaveCurrentMap(file.GetPath(), true)) {
@@ -975,7 +979,7 @@ bool MainFrame::DoQueryImportCreatures() {
 				if (g_creatures.importMonstersFromLuaDir(wxstr(monstersLuaDir), error, warnings)) {
 					g_gui.ListDialog("Monster Lua loader warnings", warnings);
 				} else {
-					wxMessageBox(error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
+					TRMessageBox(error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
 				}
 			}
 
@@ -985,7 +989,7 @@ bool MainFrame::DoQueryImportCreatures() {
 				if (g_creatures.importNpcsFromLuaDir(wxstr(npcsLuaDir), error, warnings)) {
 					g_gui.ListDialog("NPC Lua loader warnings", warnings);
 				} else {
-					wxMessageBox(error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
+					TRMessageBox(error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
 				}
 			}
 		}

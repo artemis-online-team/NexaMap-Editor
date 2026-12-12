@@ -118,7 +118,7 @@ std::string MapBackupService::createBackup(Editor& editor, wxWindow* parent) {
 
 	// Check if map has a file
 	if (!map.hasFile()) {
-		int result = wxMessageBox(
+		int result = TRMessageBox(
 			"The map has never been saved. Please save it first to create a backup.\n\n"
 			"Would you like to save now?",
 			"Backup — Map Not Saved",
@@ -133,10 +133,10 @@ std::string MapBackupService::createBackup(Editor& editor, wxWindow* parent) {
 		// Prompt save
 		wxFileDialog saveDialog(
 			parent,
-			"Save Map Before Backup",
+			TR("Save Map Before Backup"),
 			wxEmptyString,
 			wxEmptyString,
-			"OTBM files (*.otbm)|*.otbm",
+			TR("OTBM files (*.otbm)|*.otbm"),
 			wxFD_SAVE | wxFD_OVERWRITE_PROMPT
 		);
 
@@ -146,7 +146,7 @@ std::string MapBackupService::createBackup(Editor& editor, wxWindow* parent) {
 
 		FileName savePath(saveDialog.GetPath());
 		if (!editor.saveMap(savePath, true)) {
-			wxMessageBox(
+			TRMessageBox(
 				"Failed to save the map.",
 				"Backup Error",
 				wxOK | wxICON_ERROR,

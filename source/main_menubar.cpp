@@ -290,6 +290,8 @@ MainMenuBar::MainMenuBar(MainFrame* frame) :
 	for (size_t i = 0; i < 10; ++i) {
 		frame->Connect(static_cast<int>(recentFiles.GetBaseId() + i), wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler(MainMenuBar::OnOpenRecent), nullptr, this);
 	}
+	frame->Connect(LANGUAGE_MENU_ENGLISH, wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler(MainMenuBar::OnLanguageEnglish), nullptr, this);
+	frame->Connect(LANGUAGE_MENU_PORTUGUESE, wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler(MainMenuBar::OnLanguagePortuguese), nullptr, this);
 }
 
 MainMenuBar::~MainMenuBar() {
@@ -722,6 +724,8 @@ bool MainMenuBar::Load(const FileName& path, wxArrayString& warnings, wxString& 
 		}
 	}
 
+	AppendLanguageMenu();
+
 	/*
 	// Create accelerator table
 	accelerator_table = newd wxAcceleratorTable(accelerators.size(), &accelerators[0]);
@@ -734,6 +738,37 @@ bool MainMenuBar::Load(const FileName& path, wxArrayString& warnings, wxString& 
 	Update();
 	LoadValues();
 	return true;
+}
+
+void MainMenuBar::AppendLanguageMenu() {
+	// Same text in both languages so it can always be found.
+	auto* menu = newd wxMenu;
+	wxMenuItem* english = menu->AppendRadioItem(LANGUAGE_MENU_ENGLISH, "English", "Use NexaMap Editor in English.");
+	wxMenuItem* portuguese = menu->AppendRadioItem(LANGUAGE_MENU_PORTUGUESE, wxString::FromUTF8("Português (Brasil)"), wxString::FromUTF8("Usar o NexaMap Editor em português do Brasil."));
+	if (i18n::GetPreferredLanguage() == i18n::Language::Portuguese) {
+		portuguese->Check(true);
+	} else {
+		english->Check(true);
+	}
+	menubar->Append(menu, "Idioma / Language");
+}
+
+void MainMenuBar::OnLanguageEnglish(wxCommandEvent& WXUNUSED(event)) {
+	if (i18n::GetPreferredLanguage() != i18n::Language::English) {
+		i18n::SwitchLanguage(i18n::Language::English, frame);
+	}
+}
+
+void MainMenuBar::OnLanguagePortuguese(wxCommandEvent& WXUNUSED(event)) {
+	if (i18n::GetPreferredLanguage() != i18n::Language::Portuguese) {
+		i18n::SwitchLanguage(i18n::Language::Portuguese, frame);
+	}
+	// The radio item must follow the preference (the switch may fail when the table is missing).
+	if (i18n::GetPreferredLanguage() == i18n::Language::English) {
+		if (wxMenuItem* item = menubar->FindItem(LANGUAGE_MENU_ENGLISH)) {
+			item->Check(true);
+		}
+	}
 }
 
 wxObject* MainMenuBar::LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayString& warnings, wxString& error) {
@@ -762,9 +797,9 @@ wxObject* MainMenuBar::LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayStri
 		// If not, we just return the item and the parent function
 		// is responsible for adding us to wherever
 		if (parent) {
-			parent->AppendSubMenu(menu, wxstr(name));
+			parent->AppendSubMenu(menu, TR(wxstr(name)));
 		} else {
-			menu->SetTitle((name));
+			menu->SetTitle(TR(wxstr(name)));
 		}
 		return menu;
 	} else if (nodeName == "item") {
@@ -800,8 +835,8 @@ wxObject* MainMenuBar::LoadItem(pugi::xml_node node, wxMenu* parent, wxArrayStri
 
 		wxMenuItem* tmp = parent->Append(
 			MAIN_FRAME_MENU + act.id, // ID
-			wxstr(name), // Title of button
-			wxstr(help), // Help text
+			TR(wxstr(name)), // Title of button (translated when Portuguese is active)
+			TR(wxstr(help)), // Help text
 			act.kind // Kind of item
 		);
 		items[MenuBar::ActionID(act.id)].push_back(tmp);
@@ -948,7 +983,7 @@ void MainMenuBar::OnWholeMapMigration(wxCommandEvent& WXUNUSED(event)) {
 void MainMenuBar::OnProceduralMapGenerator(wxCommandEvent& WXUNUSED(event)) {
 	Editor* editor = g_gui.GetCurrentEditor();
 	if (!editor) {
-		wxMessageBox("Open a map before using the Procedural Map Generator.", "Procedural Map Generator", wxOK | wxICON_INFORMATION, frame);
+		TRMessageBox("Open a map before using the Procedural Map Generator.", "Procedural Map Generator", wxOK | wxICON_INFORMATION, frame);
 		return;
 	}
 	static_cast<void>(RunProceduralMapGenerator(frame, *editor, g_gui.GetCurrentFloor()));
@@ -964,7 +999,7 @@ namespace {
 			if (!promptForMissing) {
 				return false;
 			}
-			wxDirDialog dlg(parent, title, directory, wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
+			wxDirDialog dlg(parent, TR(title), directory, wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
 			if (dlg.ShowModal() != wxID_OK) {
 				return false;
 			}
@@ -981,7 +1016,7 @@ namespace {
 		if (ok) {
 			g_gui.ListDialog(npcs ? "NPC Lua loader warnings" : "Monster Lua loader warnings", warnings);
 		} else {
-			wxMessageBox(error, "Error", wxOK | wxICON_INFORMATION, parent);
+			TRMessageBox(error, "Error", wxOK | wxICON_INFORMATION, parent);
 		}
 		return ok;
 	}
@@ -989,20 +1024,20 @@ namespace {
 
 void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 	wxArrayString choices;
-	choices.Add("OT XML files");
-	choices.Add("Lua files");
-	choices.Add("Monsters Lua directory");
-	choices.Add("NPCs Lua directory");
-	choices.Add("Configured Lua directories");
+	choices.Add(TR("OT XML files"));
+	choices.Add(TR("Lua files"));
+	choices.Add(TR("Monsters Lua directory"));
+	choices.Add(TR("NPCs Lua directory"));
+	choices.Add(TR("Configured Lua directories"));
 
-	wxSingleChoiceDialog sourceDialog(g_gui.root, "Select the monster/NPC import source.", "Import Monsters/NPC", choices);
+	wxSingleChoiceDialog sourceDialog(g_gui.root, TR("Select the monster/NPC import source."), TR("Import Monsters/NPC"), choices);
 	if (sourceDialog.ShowModal() != wxID_OK) {
 		return;
 	}
 
 	const int selection = sourceDialog.GetSelection();
 	if (selection == 0) {
-		wxFileDialog dlg(g_gui.root, "Import monster/npc file", "", "", "*.xml", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
+		wxFileDialog dlg(g_gui.root, TR("Import monster/npc file"), "", "", "*.xml", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
 		if (dlg.ShowModal() != wxID_OK) {
 			return;
 		}
@@ -1016,11 +1051,11 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 			if (ok) {
 				g_gui.ListDialog("Monster loader errors", warnings);
 			} else {
-				wxMessageBox("Error OT data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
+				TRMessageBox("Error OT data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
 			}
 		}
 	} else if (selection == 1) {
-		wxFileDialog dlg(g_gui.root, "Import Lua monster/npc files", "", "", "*.lua", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
+		wxFileDialog dlg(g_gui.root, TR("Import Lua monster/npc files"), "", "", "*.lua", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
 		if (dlg.ShowModal() != wxID_OK) {
 			return;
 		}
@@ -1034,7 +1069,7 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 			if (ok) {
 				g_gui.ListDialog("Lua creature loader warnings", warnings);
 			} else {
-				wxMessageBox("Error Lua data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
+				TRMessageBox("Error Lua data file \"" + paths[i] + "\".\n" + error, "Error", wxOK | wxICON_INFORMATION, g_gui.root);
 			}
 		}
 	} else if (selection == 2) {
@@ -1045,7 +1080,7 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 		const bool loadedMonsters = ImportCreatureLuaDirectory(g_gui.root, "Select monsters Lua directory", false, wxstr(g_settings.getString(Config::MONSTERS_LUA_DIRECTORY)), false);
 		const bool loadedNpcs = ImportCreatureLuaDirectory(g_gui.root, "Select NPCs Lua directory", true, wxstr(g_settings.getString(Config::NPCS_LUA_DIRECTORY)), false);
 		if (!loadedMonsters && !loadedNpcs) {
-			wxMessageBox("No configured Lua directories were found. Set them in Preferences or select a Lua directory from the import menu.", "Import Monsters/NPC", wxOK | wxICON_INFORMATION, g_gui.root);
+			TRMessageBox("No configured Lua directories were found. Set them in Preferences or select a Lua directory from the import menu.", "Import Monsters/NPC", wxOK | wxICON_INFORMATION, g_gui.root);
 			return;
 		}
 	}
@@ -1088,7 +1123,7 @@ void MainMenuBar::OnExportSpawns(wxCommandEvent& WXUNUSED(event)) {
 		? SpawnFormatIO::SaveCanaryCrystal(document, options.directory / options.primaryFilename, options.directory / options.npcFilename)
 		: SpawnFormatIO::SaveTfs(document, options.directory / options.primaryFilename);
 	if (!result.success) {
-		wxMessageBox(wxstr(result.error), "Spawn export failed", wxOK | wxICON_ERROR, frame);
+		TRMessageBox(wxstr(result.error), "Spawn export failed", wxOK | wxICON_ERROR, frame);
 		return;
 	}
 
@@ -1099,7 +1134,7 @@ void MainMenuBar::OnExportSpawns(wxCommandEvent& WXUNUSED(event)) {
 	for (const std::string& warning : result.warnings) {
 		message << "\n\nWarning: " << wxstr(warning);
 	}
-	wxMessageBox(message, "Spawn export complete", wxOK | wxICON_INFORMATION, frame);
+	TRMessageBox(message, "Spawn export complete", wxOK | wxICON_INFORMATION, frame);
 }
 
 void MainMenuBar::OnDebugViewDat(wxCommandEvent& WXUNUSED(event)) {
@@ -1461,13 +1496,13 @@ namespace CorpseSearch {
 
 	private:
 		void OnSave(wxCommandEvent&) {
-			wxFileDialog dialog(this, "Save corpse report", wxEmptyString, "corpse_report.txt", "Text files (*.txt)|*.txt", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+			wxFileDialog dialog(this, TR("Save corpse report"), wxEmptyString, "corpse_report.txt", TR("Text files (*.txt)|*.txt"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
 			wxFile file(dialog.GetPath(), wxFile::write);
 			if (!file.IsOpened() || !file.Write(reportText->GetValue())) {
-				wxMessageBox("The corpse report could not be saved.", "Save failed", wxOK | wxICON_ERROR, this);
+				TRMessageBox("The corpse report could not be saved.", "Save failed", wxOK | wxICON_ERROR, this);
 			}
 		}
 
@@ -1531,8 +1566,8 @@ void MainMenuBar::OnSearchForCorpsesOnMap(wxCommandEvent& WXUNUSED(event)) {
 	wxString report;
 	report << "Corpse Decay Report\n"
 		   << "===================\n\n"
-		   << wxString::Format("Total occurrences: %zu\n", occurrences.size())
-		   << wxString::Format("Unique item IDs:   %zu\n\n", summaries.size())
+		   << wxString::Format(TR("Total occurrences: %zu\n"), occurrences.size())
+		   << wxString::Format(TR("Unique item IDs:   %zu\n\n"), summaries.size())
 		   << "ID       Count    Decays?    Name\n"
 		   << "------------------------------------------------------------\n";
 	for (const auto& [id, summary] : summaries) {
@@ -1753,7 +1788,7 @@ void MainMenuBar::OnRemoveMonstersOnSelection(wxCommandEvent& WXUNUSED(event)) {
 	const auto monstersRemoved = RemoveMonstersOnMap(g_gui.GetCurrentMap(), true);
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Remove Monsters", wxString::Format("%lld monsters removed.", monstersRemoved), wxOK);
+	g_gui.PopupDialog("Remove Monsters", wxString::Format(TR("%lld monsters removed."), monstersRemoved), wxOK);
 	g_gui.GetCurrentMap().doChange();
 	g_gui.RefreshView();
 }
@@ -1765,8 +1800,8 @@ void MainMenuBar::OnEditMonsterSpawnTime(wxCommandEvent& WXUNUSED(event)) {
 
 	wxTextEntryDialog dialog(
 		frame,
-		"Enter the new spawn time (must be 1 or greater):",
-		"Spawn Time:"
+		TR("Enter the new spawn time (must be 1 or greater):"),
+		TR("Spawn Time:")
 	);
 	dialog.SetValue(wxString::Format("%d", g_gui.GetSpawnTime()));
 	if (dialog.ShowModal() == wxID_OK) {
@@ -1785,7 +1820,7 @@ void MainMenuBar::OnEditMonsterSpawnTime(wxCommandEvent& WXUNUSED(event)) {
 		if (monstersUpdated == 0) {
 			g_gui.PopupDialog("Edit Monster Spawn Time", "No monsters found in the selected area.", wxOK);
 		} else {
-			g_gui.PopupDialog("Edit Monster Spawn Time", wxString::Format("%lld monsters updated.", monstersUpdated), wxOK);
+			g_gui.PopupDialog("Edit Monster Spawn Time", wxString::Format(TR("%lld monsters updated."), monstersUpdated), wxOK);
 		}
 
 		g_gui.GetCurrentMap().doChange();
@@ -1805,7 +1840,7 @@ void MainMenuBar::OnCountMonstersOnSelection(wxCommandEvent& WXUNUSED(event)) {
 	int64_t totalMonsters = result.first;
 	const std::unordered_map<std::string, int64_t>& monsterCounts = result.second;
 
-	wxString message = wxString::Format("There are %lld monsters in total.\n\n", totalMonsters);
+	wxString message = wxString::Format(TR("There are %lld monsters in total.\n\n"), totalMonsters);
 	for (const auto& pair : monsterCounts) {
 		message += wxString::Format("%s: %lld\n", pair.first, pair.second);
 	}
@@ -2037,7 +2072,7 @@ void MainMenuBar::OnMapRemoveEmptySpawns(wxCommandEvent& WXUNUSED(event)) {
 
 		wxString msg;
 		if (removed > 0) {
-			msg = wxString::Format("%zu empty spawn(s) removed.", removed);
+			msg = wxString::Format(TR("%zu empty spawn(s) removed."), removed);
 		} else {
 			msg = "No empty spawns found.";
 		}
@@ -2387,7 +2422,7 @@ void MainMenuBar::OnMapStatistics(wxCommandEvent& WXUNUSED(event)) {
 	std::ostringstream os;
 	os.setf(std::ios::fixed, std::ios::floatfield);
 	os.precision(2);
-	os << "Map statistics for the map \"" << map->getMapDescription() << "\"\n";
+	os << "Map statistics for the map \"" << "\x01" << "\"\n"; // the description (map data) goes in after TR
 	os << "\tTile data:\n";
 	os << "\t\tTotal number of tiles: " << tile_count << "\n";
 	os << "\t\tNumber of pathable tiles: " << walkable_tile_count << "\n";
@@ -2441,7 +2476,9 @@ void MainMenuBar::OnMapStatistics(wxCommandEvent& WXUNUSED(event)) {
 
 	wxDialog dg(frame, wxID_ANY, "Map Statistics", wxDefaultPosition, wxDefaultSize, wxRESIZE_BORDER | wxCAPTION | wxCLOSE_BOX);
 	wxSizer* topsizer = newd wxBoxSizer(wxVERTICAL);
-	auto* text_field = newd wxTextCtrl(&dg, wxID_ANY, wxstr(os.str()), wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+	wxString statsText = TR(wxstr(os.str()));
+	statsText.Replace("\x01", wxstr(map->getMapDescription()), false);
+	auto* text_field = newd wxTextCtrl(&dg, wxID_ANY, statsText, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
 	text_field->SetMinSize(wxSize(400, 300));
 	topsizer->Add(text_field, wxSizerFlags(5).Expand());
 
@@ -2480,7 +2517,7 @@ void MainMenuBar::OnMapCleanup(wxCommandEvent& WXUNUSED(event)) {
 
 		wxString msg;
 		if (removed > 0) {
-			msg = wxString::Format("Cleanup completed: invalid items cleaned and %zu empty spawn(s) removed.", removed);
+			msg = wxString::Format(TR("Cleanup completed: invalid items cleaned and %zu empty spawn(s) removed."), removed);
 		} else {
 			msg = "Cleanup completed: invalid items cleaned. No empty spawns found.";
 		}
@@ -2792,7 +2829,7 @@ void MainMenuBar::SearchDuplicatedItems(bool onSelection /* = false */) {
 
 	Map& map = g_gui.GetCurrentMap();
 	const auto searchType = onSelection ? "selected area" : "map";
-	g_gui.CreateLoadBar(wxString::Format("Searching on %s...", searchType));
+	g_gui.CreateLoadBar(wxString::Format(TR("Searching on %s..."), searchType));
 
 	struct DuplicateSearchResult {
 		Position position;
@@ -2821,7 +2858,7 @@ void MainMenuBar::SearchDuplicatedItems(bool onSelection /* = false */) {
 
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Search completed", wxString::Format("%zu duplicated item groups found.", foundItems.size()), wxOK);
+	g_gui.PopupDialog("Search completed", wxString::Format(TR("%zu duplicated item groups found."), foundItems.size()), wxOK);
 
 	SearchResultWindow* result = g_gui.ShowSearchWindow("Duplicate Items", true);
 	result->Clear();
@@ -2850,7 +2887,7 @@ void MainMenuBar::RemoveDuplicatedItems(bool onSelection /* = false */) {
 	const auto removalType = onSelection ? "selected area" : "map";
 	const auto dialogResult = g_gui.PopupDialog(
 		"Remove Duplicated Items",
-		wxString::Format("Do you want to remove all duplicated items from the %s?", removalType),
+		wxString::Format(TR("Do you want to remove all duplicated items from the %s?"), removalType),
 		wxYES | wxNO
 	);
 	if (dialogResult != wxID_YES) {
@@ -2863,11 +2900,11 @@ void MainMenuBar::RemoveDuplicatedItems(bool onSelection /* = false */) {
 	g_gui.GetCurrentEditor()->actionQueue->clear();
 
 	RemoveDuplicatedItems::condition condition;
-	g_gui.CreateLoadBar(wxString::Format("Searching on %s for items to remove...", removalType));
+	g_gui.CreateLoadBar(wxString::Format(TR("Searching on %s for items to remove..."), removalType));
 	const int64_t removedAmount = RemoveItemDuplicateOnMap(g_gui.GetCurrentMap(), condition, onSelection);
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Search completed", wxString::Format("%lld duplicated items removed.", removedAmount), wxOK);
+	g_gui.PopupDialog("Search completed", wxString::Format(TR("%lld duplicated items removed."), removedAmount), wxOK);
 	g_gui.GetCurrentMap().doChange();
 	g_gui.RefreshView();
 }
@@ -2916,7 +2953,7 @@ void MainMenuBar::SearchWallsUponWalls(bool onSelection /* = false */) {
 
 	Map& map = g_gui.GetCurrentMap();
 	const auto searchType = onSelection ? "selected area" : "map";
-	g_gui.CreateLoadBar(wxString::Format("Searching on %s...", searchType));
+	g_gui.CreateLoadBar(wxString::Format(TR("Searching on %s..."), searchType));
 
 	std::vector<const Tile*> foundTiles;
 	foundTiles.reserve(128);
@@ -2939,7 +2976,7 @@ void MainMenuBar::SearchWallsUponWalls(bool onSelection /* = false */) {
 
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Search completed", wxString::Format("%zu tiles with walls upon walls found.", foundTiles.size()), wxOK);
+	g_gui.PopupDialog("Search completed", wxString::Format(TR("%zu tiles with walls upon walls found."), foundTiles.size()), wxOK);
 
 	SearchResultWindow* result = g_gui.ShowSearchWindow();
 	result->Clear();

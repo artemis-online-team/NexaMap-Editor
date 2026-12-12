@@ -35,20 +35,20 @@ SpawnExportWindow::SpawnExportWindow(wxWindow* parent, Map& map, const wxString&
 	const wxString sourceDescription = wxString::Format(
 		"%s (%s)",
 		wxString::FromUTF8(MapFormatDetector::GetFormatName(map.getStorageFormat())),
-		map.getItemIdSpace() == ItemIdSpace::Client ? "ClientIDs in memory" : "Server IDs in memory"
+		map.getItemIdSpace() == ItemIdSpace::Client ? TR("ClientIDs in memory") : TR("Server IDs in memory")
 	);
 	sourceLabel = newd wxStaticText(this, wxID_ANY, sourceDescription);
 	form->Add(sourceLabel, 1, wxEXPAND | wxALIGN_CENTER_VERTICAL);
 
 	form->Add(newd wxStaticText(this, wxID_ANY, "Target format:"), 0, wxALIGN_CENTER_VERTICAL);
 	formatChoice = newd wxChoice(this, wxID_ANY);
-	formatChoice->Append("TFS 1.8 / protocol 8.60 (one *-spawn.xml)");
-	formatChoice->Append("Canary / Crystal 11.x (separate *-monster.xml and *-npc.xml)");
+	formatChoice->Append(TR("TFS 1.8 / protocol 8.60 (one *-spawn.xml)"));
+	formatChoice->Append(TR("Canary / Crystal 11.x (separate *-monster.xml and *-npc.xml)"));
 	formatChoice->SetSelection(map.getStorageFormat() == MapStorageFormat::CanaryCrystal ? 1 : 0);
 	form->Add(formatChoice, 1, wxEXPAND);
 
 	form->Add(newd wxStaticText(this, wxID_ANY, "Destination:"), 0, wxALIGN_CENTER_VERTICAL);
-	directoryPicker = newd wxDirPickerCtrl(this, wxID_ANY, directory, "Select the spawn XML destination", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL);
+	directoryPicker = newd wxDirPickerCtrl(this, wxID_ANY, directory, TR("Select the spawn XML destination"), wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL);
 	directoryPicker->Enable(!saveAsMode);
 	form->Add(directoryPicker, 1, wxEXPAND);
 
@@ -74,7 +74,7 @@ SpawnExportWindow::SpawnExportWindow(wxWindow* parent, Map& map, const wxString&
 	wxSizer* buttons = CreateSeparatedButtonSizer(wxOK | wxCANCEL);
 	if (buttons) {
 		if (wxWindow* ok = FindWindow(wxID_OK)) {
-			ok->SetLabel(saveAsMode ? "Continue" : "Export");
+			ok->SetLabel(saveAsMode ? TR("Continue") : TR("Export"));
 		}
 		topSizer->Add(buttons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 	}
@@ -116,31 +116,30 @@ void SpawnExportWindow::UpdatePreview() {
 		}
 	}
 	wxString preview;
-	preview << "Target: " << (modern ? "Canary/Crystal OTBM 5 + ClientIDs" : "TFS OTBM + Server IDs") << ".";
-	preview << "\nSummary: " << document.areas.size() << " spawn areas, " << document.monsterCount() << " monsters and " << document.npcCount() << " NPCs.";
+	preview << TR("Target: ") << (modern ? "Canary/Crystal OTBM 5 + ClientIDs" : "TFS OTBM + Server IDs") << ".";
+	preview << "\n" << wxString::Format(TR("Summary: %llu spawn areas, %llu monsters and %llu NPCs."), static_cast<unsigned long long>(document.areas.size()), static_cast<unsigned long long>(document.monsterCount()), static_cast<unsigned long long>(document.npcCount()));
 	const ItemIdSpace targetSpace = modern ? ItemIdSpace::Client : ItemIdSpace::Server;
 	if (targetSpace != map.getItemIdSpace()) {
 		const ItemIdConversionPreview& conversion = modern ? serverToClientPreview : clientToServerPreview;
-		preview << "\nItem ID conversion: " << conversion.totalItems << " item occurrences scanned, "
-				<< conversion.changedItems << " IDs changed, "
-				<< conversion.missingItems << " without a mapping and "
-				<< conversion.ambiguousItems << " ambiguous.";
+		preview << "\n" << wxString::Format(TR("Item ID conversion: %llu item occurrences scanned, %llu IDs changed, %llu without a mapping and %llu ambiguous."),
+										  static_cast<unsigned long long>(conversion.totalItems), static_cast<unsigned long long>(conversion.changedItems),
+										  static_cast<unsigned long long>(conversion.missingItems), static_cast<unsigned long long>(conversion.ambiguousItems));
 		if (conversion.missingItems > 0) {
-			preview << "\nWarning: IDs without a mapping remain unchanged.";
+			preview << "\n" << TR("Warning: IDs without a mapping remain unchanged.");
 		}
 		if (conversion.ambiguousItems > 0) {
-			preview << "\nWarning: ambiguous ClientID mappings use the preferred server candidate.";
+			preview << "\n" << TR("Warning: ambiguous ClientID mappings use the preferred server candidate.");
 		}
 	} else {
-		preview << "\nItem IDs already use the target ID space; no conversion is needed.";
+		preview << "\n" << TR("Item IDs already use the target ID space; no conversion is needed.");
 	}
 	if (!modern && shortRespawns > 0) {
-		preview << "\nWarning: " << shortRespawns << " respawn value(s) below 10 seconds will be adjusted to the TFS minimum.";
+		preview << "\n" << wxString::Format(TR("Warning: %llu respawn value(s) below 10 seconds will be adjusted to the TFS minimum."), static_cast<unsigned long long>(shortRespawns));
 	}
 	if (weightedSets > 0) {
-		preview << (modern ? "\nWeighted alternatives will be written as Crystal weights." : "\nWeighted alternatives will be converted to TFS chance sets.");
+		preview << "\n" << (modern ? TR("Weighted alternatives will be written as Crystal weights.") : TR("Weighted alternatives will be converted to TFS chance sets."));
 	}
-	preview << "\nThe generated XML is reopened and compared before the operation is accepted.";
+	preview << "\n" << TR("The generated XML is reopened and compared before the operation is accepted.");
 	previewLabel->SetLabel(preview);
 	previewLabel->Wrap(580);
 	Layout();
@@ -154,7 +153,7 @@ void SpawnExportWindow::OnFormatChanged(wxCommandEvent& WXUNUSED(event)) {
 bool SpawnExportWindow::ValidateFilename(const wxString& filename, const wxString& label) const {
 	const wxString trimmed = filename.Strip(wxString::both);
 	if (trimmed.empty() || wxFileName(trimmed).GetFullName() != trimmed || trimmed == "." || trimmed == "..") {
-		wxMessageBox(label + " must be a filename without folders.", "Invalid spawn filename", wxOK | wxICON_ERROR, const_cast<SpawnExportWindow*>(this));
+		TRMessageBox(label + " must be a filename without folders.", "Invalid spawn filename", wxOK | wxICON_ERROR, const_cast<SpawnExportWindow*>(this));
 		return false;
 	}
 	return true;
@@ -162,7 +161,7 @@ bool SpawnExportWindow::ValidateFilename(const wxString& filename, const wxStrin
 
 void SpawnExportWindow::OnConfirm(wxCommandEvent& WXUNUSED(event)) {
 	if (directoryPicker->GetPath().empty()) {
-		wxMessageBox("Select a destination folder.", "Missing destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select a destination folder.", "Missing destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	const bool modern = formatChoice->GetSelection() == 1;
@@ -175,7 +174,7 @@ void SpawnExportWindow::OnConfirm(wxCommandEvent& WXUNUSED(event)) {
 	const std::filesystem::path primary = options.directory / options.primaryFilename;
 	const std::filesystem::path npc = options.directory / options.npcFilename;
 	if (modern && FileSaveTransaction::PathsReferToSameFile(primary, npc)) {
-		wxMessageBox("Monster and NPC output files must be different.", "Invalid spawn filenames", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Monster and NPC output files must be different.", "Invalid spawn filenames", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (std::filesystem::exists(primary)) {
@@ -191,15 +190,15 @@ void SpawnExportWindow::OnConfirm(wxCommandEvent& WXUNUSED(event)) {
 		for (const auto& file : existing) {
 			names << "\n  " << wxstr(file.string());
 		}
-		if (wxMessageBox("The following spawn file(s) already exist:" + names + "\n\nOverwrite them?", "Confirm overwrite", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+		if (TRMessageBox("The following spawn file(s) already exist:" + names + "\n\nOverwrite them?", "Confirm overwrite", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 			return;
 		}
 	}
 	const ItemIdSpace targetSpace = modern ? ItemIdSpace::Client : ItemIdSpace::Server;
 	if (targetSpace != map.getItemIdSpace()) {
 		const ItemIdConversionPreview& conversion = modern ? serverToClientPreview : clientToServerPreview;
-		if ((conversion.missingItems > 0 || conversion.ambiguousItems > 0) && wxMessageBox(wxString::Format("Item ID conversion found %llu unmapped and %llu ambiguous occurrence(s).\n"
-																											"Unmapped IDs remain unchanged; ambiguous IDs use the preferred candidate.\n\nContinue?",
+		if ((conversion.missingItems > 0 || conversion.ambiguousItems > 0) && TRMessageBox(wxString::Format(TR("Item ID conversion found %llu unmapped and %llu ambiguous occurrence(s).\n"
+																											"Unmapped IDs remain unchanged; ambiguous IDs use the preferred candidate.\n\nContinue?"),
 																											static_cast<unsigned long long>(conversion.missingItems), static_cast<unsigned long long>(conversion.ambiguousItems)),
 																						   "Confirm item ID conversion", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this)
 				!= wxYES) {

@@ -159,7 +159,7 @@ private:
 		}
 		if (cells_.empty()) {
 			dc.SetTextForeground(Theme::Get(Theme::Role::TextSubtle));
-			dc.DrawText("No matching favorites.\nRight-click a brush or map item\nto add it here.", FromDIP(8), FromDIP(12));
+			dc.DrawText(TR("No matching favorites.\nRight-click a brush or map item\nto add it here."), FromDIP(8), FromDIP(12));
 			return;
 		}
 		for (const auto& header : headers_) {
@@ -167,7 +167,7 @@ private:
 			dc.SetPen(*wxTRANSPARENT_PEN);
 			dc.DrawRoundedRectangle(header.rect, FromDIP(4));
 			dc.SetTextForeground(Theme::Get(Theme::Role::Text));
-			const wxString label = (header.expanded ? "v  " : ">  ") + wxString::FromUTF8(FavoritesManager::categoryName(header.category)) + wxString::Format(" (%zu)", header.count);
+			const wxString label = (header.expanded ? "v  " : ">  ") + TR(FavoritesManager::categoryName(header.category)) + wxString::Format(" (%zu)", header.count);
 			dc.DrawText(wxControl::Ellipsize(label, dc, wxELLIPSIZE_END, std::max(1, header.rect.width - FromDIP(8))), header.rect.x + FromDIP(4), header.rect.y + FromDIP(5));
 		}
 		for (const auto& cell : cells_) {
@@ -199,7 +199,7 @@ FavoritesPalettePanel::FavoritesPalettePanel(wxWindow* parent) :
 	PalettePanel(parent), session_(GetActiveEditorResourceSession()), context_(FavoriteResources::ActiveContext()) {
 	auto* sizer = new wxBoxSizer(wxVERTICAL);
 	search_ = new wxTextCtrl(this, wxID_ANY);
-	search_->SetHint("Search favorites...");
+	search_->SetHint(TR("Search favorites..."));
 	search_->SetName("Search favorites");
 	sizer->Add(search_, 0, wxEXPAND | wxALL, FromDIP(6));
 	grid_ = new Grid(this);
@@ -216,12 +216,12 @@ FavoritesPalettePanel::FavoritesPalettePanel(wxWindow* parent) :
 		if (!HasCurrentResources()) {
 			return;
 		}
-		if (wxMessageBox("Remove all favorites for this resource workspace?\nFavorites for other clients and servers will be kept.", "Clear All Favorites", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES || !HasCurrentResources()) {
+		if (TRMessageBox("Remove all favorites for this resource workspace?\nFavorites for other clients and servers will be kept.", "Clear All Favorites", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES || !HasCurrentResources()) {
 			return;
 		}
 		std::string error;
 		if (!g_gui.GetFavorites().clearContext(context_, error)) {
-			wxMessageBox(wxString::FromUTF8(error), "Favorites", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::FromUTF8(error), "Favorites", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		g_gui.RefreshFavorites();

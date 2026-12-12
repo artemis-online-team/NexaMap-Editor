@@ -52,7 +52,7 @@ AdvancedReplaceWindow::AdvancedReplaceWindow(wxWindow* parent, Editor& editor, M
 	root->Add(splitter, 1, wxEXPAND | wxLEFT | wxRIGHT, 8);
 
 	auto* controls = new wxBoxSizer(wxHORIZONTAL);
-	wxString scopes[] = { "Selection", "Viewport", "All Map" };
+	wxString scopes[] = { TR("Selection"), TR("Viewport"), TR("All Map") };
 	scopeChoice = new wxRadioBox(this, wxID_ANY, "Scope", wxDefaultPosition, wxDefaultSize, 3, scopes, 1, wxRA_SPECIFY_ROWS);
 	controls->Add(scopeChoice, 0, wxRIGHT, 10);
 
@@ -74,7 +74,7 @@ AdvancedReplaceWindow::AdvancedReplaceWindow(wxWindow* parent, Editor& editor, M
 	executeButton = new wxButton(this, wxID_ANY, "Execute Replace");
 	dryRunCheck = new wxCheckBox(this, wxID_ANY, "Dry run");
 	dryRunCheck->SetValue(true);
-	dryRunCheck->SetToolTip("Count the exact result without modifying the map.");
+	dryRunCheck->SetToolTip(TR("Count the exact result without modifying the map."));
 	controls->Add(dryRunCheck, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 8);
 	executeButton->Enable(false);
 	controls->Add(executeButton, 0, wxALIGN_CENTER_VERTICAL);
@@ -117,18 +117,18 @@ const std::vector<ReplacementRule>& AdvancedReplaceWindow::GetRules() const {
 void AdvancedReplaceWindow::OnReplaceLibraryItemSelected(ServerItemId serverId) {
 	selectedLibraryItem = serverId;
 	addSelectedButton->Enable(serverId.isValid());
-	SetStatus(wxString::Format("Selected SID %u. Add it as a source or drag it to a source/target slot.", serverId.value));
+	SetStatus(wxString::Format(TR("Selected SID %u. Add it as a source or drag it to a source/target slot."), serverId.value));
 }
 
 void AdvancedReplaceWindow::OnReplaceRulesChanged(const std::vector<ReplacementRule>& rules) {
 	pendingExecutionSeed = 0;
-	SetStatus(wxString::Format("Draft contains %zu replacement rule(s).", rules.size()));
+	SetStatus(wxString::Format(TR("Draft contains %zu replacement rule(s)."), rules.size()));
 	UpdateExecuteState();
 }
 
 void AdvancedReplaceWindow::OnReplaceRulesSaveRequested(const std::vector<ReplacementRule>& rules) {
 	wxString initialName = wxString::FromUTF8(activeRuleSetName);
-	wxTextEntryDialog dialog(this, "Name for this rule set:", "Save replacement rules", initialName);
+	wxTextEntryDialog dialog(this, TR("Name for this rule set:"), TR("Save replacement rules"), initialName);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -141,13 +141,13 @@ void AdvancedReplaceWindow::OnReplaceRulesSaveRequested(const std::vector<Replac
 	}
 	activeRuleSetName = name;
 	RefreshSavedRuleSets(name);
-	SetStatus(wxString::Format("Saved rule set '%s'.", dialog.GetValue()));
+	SetStatus(wxString::Format(TR("Saved rule set '%s'."), dialog.GetValue()));
 }
 
 void AdvancedReplaceWindow::OnReplaceRulesCleared() {
 	pendingExecutionSeed = 0;
 	activeRuleSetName.clear();
-	SetStatus("Draft cleared.");
+	SetStatus(TR("Draft cleared."));
 	UpdateExecuteState();
 }
 
@@ -170,7 +170,7 @@ void AdvancedReplaceWindow::RefreshSavedRuleSets(const std::string& preferredNam
 
 void AdvancedReplaceWindow::LoadSelectedRuleSet() {
 	if (savedRuleChoice->GetSelection() == wxNOT_FOUND) {
-		SetStatus("Choose a saved rule set first.", true);
+		SetStatus(TR("Choose a saved rule set first."), true);
 		return;
 	}
 	const std::string name = savedRuleChoice->GetStringSelection().ToStdString();
@@ -183,16 +183,16 @@ void AdvancedReplaceWindow::LoadSelectedRuleSet() {
 	activeRuleSetName = name;
 	builderPanel->SetRules(std::move(ruleSet->rules));
 	UpdateExecuteState();
-	SetStatus(wxString::Format("Loaded rule set '%s'.", savedRuleChoice->GetStringSelection()));
+	SetStatus(wxString::Format(TR("Loaded rule set '%s'."), savedRuleChoice->GetStringSelection()));
 }
 
 void AdvancedReplaceWindow::RenameSelectedRuleSet() {
 	if (savedRuleChoice->GetSelection() == wxNOT_FOUND) {
-		SetStatus("Choose a saved rule set first.", true);
+		SetStatus(TR("Choose a saved rule set first."), true);
 		return;
 	}
 	const std::string oldName = savedRuleChoice->GetStringSelection().ToStdString();
-	wxTextEntryDialog dialog(this, "New rule set name:", "Rename replacement rules", savedRuleChoice->GetStringSelection());
+	wxTextEntryDialog dialog(this, TR("New rule set name:"), TR("Rename replacement rules"), savedRuleChoice->GetStringSelection());
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -204,16 +204,16 @@ void AdvancedReplaceWindow::RenameSelectedRuleSet() {
 	}
 	activeRuleSetName = newName;
 	RefreshSavedRuleSets(newName);
-	SetStatus(wxString::Format("Renamed rule set to '%s'.", dialog.GetValue()));
+	SetStatus(wxString::Format(TR("Renamed rule set to '%s'."), dialog.GetValue()));
 }
 
 void AdvancedReplaceWindow::DeleteSelectedRuleSet() {
 	if (savedRuleChoice->GetSelection() == wxNOT_FOUND) {
-		SetStatus("Choose a saved rule set first.", true);
+		SetStatus(TR("Choose a saved rule set first."), true);
 		return;
 	}
 	const wxString selected = savedRuleChoice->GetStringSelection();
-	if (wxMessageBox(wxString::Format("Delete saved rule set '%s'?", selected), "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format(TR("Delete saved rule set '%s'?"), selected), "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	std::string error;
@@ -225,7 +225,7 @@ void AdvancedReplaceWindow::DeleteSelectedRuleSet() {
 		activeRuleSetName.clear();
 	}
 	RefreshSavedRuleSets();
-	SetStatus(wxString::Format("Deleted rule set '%s'.", selected));
+	SetStatus(wxString::Format(TR("Deleted rule set '%s'."), selected));
 }
 
 void AdvancedReplaceWindow::AddSelectedSource() {
@@ -233,9 +233,9 @@ void AdvancedReplaceWindow::AddSelectedSource() {
 		return;
 	}
 	if (builderPanel->AddSourceRule(selectedLibraryItem)) {
-		SetStatus(wxString::Format("Added SID %u as a source rule.", selectedLibraryItem.value));
+		SetStatus(wxString::Format(TR("Added SID %u as a source rule."), selectedLibraryItem.value));
 	} else {
-		SetStatus(wxString::Format("SID %u is already a source rule.", selectedLibraryItem.value), true);
+		SetStatus(wxString::Format(TR("SID %u is already a source rule."), selectedLibraryItem.value), true);
 	}
 }
 
@@ -244,7 +244,7 @@ void AdvancedReplaceWindow::AddVisibleSources() {
 	const std::vector<Tile*> tiles = CollectReplaceScopeTiles(editor.map, editor.selection, ReplaceScope::Viewport, viewport);
 	const std::vector<ServerItemId> ids = CollectVisibleServerItemIds(tiles);
 	const size_t added = builderPanel->AddSourceRules(ids);
-	SetStatus(wxString::Format("Added %zu of %zu visible ServerIDs as source rules.", added, ids.size()));
+	SetStatus(wxString::Format(TR("Added %zu of %zu visible ServerIDs as source rules."), added, ids.size()));
 }
 
 void AdvancedReplaceWindow::ExecuteReplace() {
@@ -253,7 +253,7 @@ void AdvancedReplaceWindow::ExecuteReplace() {
 	wxBusyCursor busy;
 	const ReplaceExecutionResult result = ReplaceEngine::Run(editor, tiles, builderPanel->GetRules(), { dryRun, dryRun ? 0 : pendingExecutionSeed });
 	if (!result.validation.isValid()) {
-		SetStatus("The replacement rules are invalid.", true);
+		SetStatus(TR("The replacement rules are invalid."), true);
 		UpdateExecuteState();
 		return;
 	}
@@ -265,7 +265,7 @@ void AdvancedReplaceWindow::ExecuteReplace() {
 
 	const wxString mode = dryRun ? "Dry run" : "Replace complete";
 	const wxString summary = wxString::Format(
-		"%s\n\nTiles scanned: %zu\nItems scanned: %zu\nMatched: %zu\nReplaced: %zu\nDeleted: %zu\nUnchanged by probability: %zu\nChanged tiles: %zu\nRandom seed: %u%s",
+		TR("%s\n\nTiles scanned: %zu\nItems scanned: %zu\nMatched: %zu\nReplaced: %zu\nDeleted: %zu\nUnchanged by probability: %zu\nChanged tiles: %zu\nRandom seed: %u%s"),
 		mode,
 		result.tilesScanned,
 		result.itemsScanned,
@@ -277,17 +277,17 @@ void AdvancedReplaceWindow::ExecuteReplace() {
 		result.randomSeed,
 		result.committed ? "\n\nThe operation is available as one Undo action." : ""
 	);
-	SetStatus(wxString::Format(dryRun ? "%s: %zu item(s) would change." : "%s: %zu item(s) changed.", mode, result.ChangedItems()));
+	SetStatus(wxString::Format(dryRun ? TR("%s: %zu item(s) would change.") : TR("%s: %zu item(s) changed."), mode, result.ChangedItems()));
 	if (result.committed) {
 		g_gui.InvalidateAutoborderPreview();
 		canvas.RefreshViewport();
 	}
-	wxMessageBox(summary, "Advanced Replace", wxOK | wxICON_INFORMATION, this);
+	TRMessageBox(summary, "Advanced Replace", wxOK | wxICON_INFORMATION, this);
 }
 
 void AdvancedReplaceWindow::UpdateScopeStatus() {
 	const std::vector<Tile*> tiles = CollectReplaceScopeTiles(editor.map, editor.selection, GetScope(), GetViewportBounds());
-	scopeStatus->SetLabel(wxString::Format("Current scope: %zu tile(s)", tiles.size()));
+	scopeStatus->SetLabel(wxString::Format(TR("Current scope: %zu tile(s)"), tiles.size()));
 }
 
 void AdvancedReplaceWindow::UpdateExecuteState() {

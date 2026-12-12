@@ -53,6 +53,7 @@ ${CMAKE_CURRENT_LIST_DIR}/gui.h
 ${CMAKE_CURRENT_LIST_DIR}/gui_ids.h
 ${CMAKE_CURRENT_LIST_DIR}/hotkey_dialog.h
 ${CMAKE_CURRENT_LIST_DIR}/hotkey_manager.h
+${CMAKE_CURRENT_LIST_DIR}/i18n.h
 ${CMAKE_CURRENT_LIST_DIR}/quick_command_palette.h
 ${CMAKE_CURRENT_LIST_DIR}/house.h
 ${CMAKE_CURRENT_LIST_DIR}/house_brush.h
@@ -297,6 +298,7 @@ ${CMAKE_CURRENT_LIST_DIR}/ground_brush.cpp
 ${CMAKE_CURRENT_LIST_DIR}/gui.cpp
 ${CMAKE_CURRENT_LIST_DIR}/hotkey_dialog.cpp
 ${CMAKE_CURRENT_LIST_DIR}/hotkey_manager.cpp
+${CMAKE_CURRENT_LIST_DIR}/i18n.cpp
 ${CMAKE_CURRENT_LIST_DIR}/favorites_manager.cpp
 ${CMAKE_CURRENT_LIST_DIR}/favorites_resources.cpp
 ${CMAKE_CURRENT_LIST_DIR}/palette_favorites.cpp
@@ -493,6 +495,10 @@ ${CMAKE_CURRENT_LIST_DIR}/mcp/mcp_tools_search.cpp
 ${CMAKE_CURRENT_LIST_DIR}/mcp/mcp_tools_validate.cpp
 ${CMAKE_CURRENT_LIST_DIR}/mcp/mcp_window.cpp
 PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+
+# Interface language (English / Portuguese): own translation unit (uses windows.h for the
+# embedded table) and kept out of the unity batches so it does not reshuffle them.
+set_source_files_properties(${CMAKE_CURRENT_LIST_DIR}/i18n.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 
 # Keep local macros in the legacy RNG and standalone playtest modules isolated.
 set_source_files_properties(

@@ -22,7 +22,7 @@ bool MultiplayerWindow::configure(wxWindow* parent, bool hosting, MultiplayerSes
 	wxTextCtrl* address = nullptr;
 	if (!hosting) {
 		address = new wxTextCtrl(&dialog, wxID_ANY, wxstr(options.address));
-		address->SetHint("Host LAN/VPN IPv4 or hostname");
+		address->SetHint(TR("Host LAN/VPN IPv4 or hostname"));
 		field("Host / IP", address);
 	}
 	auto* port = new wxSpinCtrl(&dialog, wxID_ANY);
@@ -43,9 +43,9 @@ bool MultiplayerWindow::configure(wxWindow* parent, bool hosting, MultiplayerSes
 		maxPlayers->SetValue(options.maxPlayers);
 		field("Maximum players (including host)", maxPlayers);
 		role = new wxChoice(&dialog, wxID_ANY);
-		role->Append("Editor");
-		role->Append("Reviewer");
-		role->Append("Viewer");
+		role->Append(TR("Editor"));
+		role->Append(TR("Reviewer"));
+		role->Append(TR("Viewer"));
 		role->SetSelection(0);
 		field("New participant role", role);
 		approvals = new wxCheckBox(&dialog, wxID_ANY, "Require host approval for IDs and metadata");
@@ -68,7 +68,7 @@ bool MultiplayerWindow::configure(wxWindow* parent, bool hosting, MultiplayerSes
 			for (const auto& ip : addresses) {
 				endpoints->Append(wxstr(ip + ":" + std::to_string(port->GetValue())));
 			}
-			endpoints->Append(wxString::Format("127.0.0.1:%d (same PC only)", port->GetValue()));
+			endpoints->Append(wxString::Format("127.0.0.1:%d", port->GetValue()) + TR(" (same PC only)")); // only the address before the space is read back
 			endpoints->SetSelection(0);
 		};
 		updateAddresses();
@@ -129,7 +129,7 @@ MultiplayerWindow::MultiplayerWindow(wxWindow* parent, MultiplayerSession& live)
 		for (const auto& ip : Multiplayer::localIPv4Addresses()) {
 			endpoints->Append(wxstr(ip + ":" + std::to_string(live.settings().port)));
 		}
-		endpoints->Append(wxstr("127.0.0.1:" + std::to_string(live.settings().port) + " (same PC only)"));
+		endpoints->Append(wxstr("127.0.0.1:" + std::to_string(live.settings().port)) + TR(" (same PC only)"));
 		endpoints->SetSelection(0);
 		auto* copy = new wxButton(panel, wxID_ANY, "Copy connection address");
 		copy->Bind(wxEVT_BUTTON, [endpoints](wxCommandEvent&) {
@@ -140,7 +140,7 @@ MultiplayerWindow::MultiplayerWindow(wxWindow* parent, MultiplayerSession& live)
 			}
 		});
 		auto* connection = new wxBoxSizer(wxHORIZONTAL);
-		connection->Add(new wxStaticText(panel, wxID_ANY, wxString::Format("Listening port: %u", live.settings().port)), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
+		connection->Add(new wxStaticText(panel, wxID_ANY, wxString::Format(TR("Listening port: %u"), live.settings().port)), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
 		connection->Add(endpoints, 1, wxRIGHT, FromDIP(8));
 		connection->Add(copy, 0, wxRIGHT, FromDIP(8));
 		hostBackupButton = new wxButton(panel, wxID_ANY, "Backup now");
@@ -174,10 +174,10 @@ MultiplayerWindow::MultiplayerWindow(wxWindow* parent, MultiplayerSession& live)
 		}
 		const auto id = selectedPlayer();
 		wxArrayString roles;
-		roles.Add("Editor");
-		roles.Add("Reviewer");
-		roles.Add("Viewer");
-		wxSingleChoiceDialog dialog(this, "Choose participant permissions", "Change role", roles);
+		roles.Add(TR("Editor"));
+		roles.Add(TR("Reviewer"));
+		roles.Add(TR("Viewer"));
+		wxSingleChoiceDialog dialog(this, TR("Choose participant permissions"), TR("Change role"), roles);
 		if (dialog.ShowModal() == wxID_OK && session) {
 			session->changeRole(id, static_cast<Multiplayer::Role>(dialog.GetSelection() + 1));
 		}
@@ -228,7 +228,7 @@ MultiplayerWindow::MultiplayerWindow(wxWindow* parent, MultiplayerSession& live)
 	button(approvalPage, approvalButtons, "Reject", [this](wxCommandEvent&) { if (session){ session->approve(selectedApproval(), false);
 } });
 	button(approvalPage, approvalButtons, "Approve with new UID", [this](wxCommandEvent&) { if (!session){ return;
-} const auto request = selectedApproval(); auto id = wxGetNumberFromUser("Reserve a new Unique ID for the requested item", "Unique ID", "Approve with new ID", 1000, 1, 65535, this); if (id > 0 && session){ session->approve(request, true, static_cast<uint16_t>(id));
+} const auto request = selectedApproval(); auto id = wxGetNumberFromUser(TR("Reserve a new Unique ID for the requested item"), TR("Unique ID"), TR("Approve with new ID"), 1000, 1, 65535, this); if (id > 0 && session){ session->approve(request, true, static_cast<uint16_t>(id));
 } });
 	approvalLayout->Add(approvalButtons, 0, wxALL, 8);
 	approvalPage->SetSizer(approvalLayout);
@@ -272,8 +272,8 @@ void MultiplayerWindow::update() {
 		players->SetItemData(row, id);
 		players->SetItem(row, 1, Multiplayer::roleName(p.role));
 		players->SetItem(row, 2, std::to_string(id));
-		players->SetItem(row, 3, std::to_string(p.latency) + " ms");
-		players->SetItem(row, 4, p.afk ? "AFK" : "Active");
+		players->SetItem(row, 3, wxstr(std::to_string(p.latency)) + TR(" ms"));
+		players->SetItem(row, 4, p.afk ? TR("AFK") : TR("Active"));
 		players->SetItem(row, 5, wxString::Format("%d, %d, %d", p.cursor.x, p.cursor.y, p.cursor.z));
 		if (id == selected) {
 			players->SetItemState(row, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
@@ -290,7 +290,7 @@ void MultiplayerWindow::update() {
 			auto key = a.transaction.tiles.front().key;
 			approvals->SetItem(row, 3, wxString::Format("%u, %u, %u", Multiplayer::tileX(key), Multiplayer::tileY(key), Multiplayer::tileZ(key)));
 		}
-		approvals->SetItem(row, 4, "Pending");
+		approvals->SetItem(row, 4, TR("Pending"));
 		if (id == selectedRequest) {
 			approvals->SetItemState(row, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED);
 		}

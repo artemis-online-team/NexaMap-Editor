@@ -70,7 +70,7 @@ void MinimapWindow::BuildLayout() {
 	goPanel_ = newd wxPanel(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE);
 	auto* goSizer = newd wxBoxSizer(wxHORIZONTAL);
 	goToInput_ = newd wxTextCtrl(goPanel_, wxID_ANY, wxEmptyString, wxDefaultPosition, FROM_DIP(this, wxSize(-1, 30)), wxTE_PROCESS_ENTER);
-	goToInput_->SetHint("Go to x:y:z, center, or cursor...");
+	goToInput_->SetHint(TR("Go to x:y:z, center, or cursor..."));
 	goButton_ = newd MinimapToolButton(goPanel_, MinimapGlyph::Go, "Navigate to coordinates", wxSize(34, 30));
 	goSizer->Add(goToInput_, 1, wxEXPAND | wxRIGHT, FROM_DIP(this, 5));
 	goSizer->Add(goButton_, 0, wxEXPAND);
@@ -117,7 +117,7 @@ void MinimapWindow::ApplyTheme() {
 	}
 	goToInput_->SetBackgroundColour(colours.canvas);
 	goToInput_->SetForegroundColour(inputHasError_ ? wxColour(220, 74, 74) : colours.text);
-	goToInput_->SetHint(inputHasError_ ? "Use x:y:z, center, or cursor" : "Go to x:y:z, center, or cursor...");
+	goToInput_->SetHint(inputHasError_ ? TR("Use x:y:z, center, or cursor") : TR("Go to x:y:z, center, or cursor..."));
 	Refresh(false);
 	canvas_->Refresh(false);
 }
@@ -127,7 +127,7 @@ void MinimapWindow::UpdateState() {
 	int y = 0;
 	int z = 0;
 	const bool hasMap = canvas_->GetEditorCenter(x, y, z);
-	coordinateLabel_->SetLabel(hasMap ? wxString::Format("X %d  |  Y %d  |  Z %d  |  %d%%", x, y, z, canvas_->GetZoomPercent()) : wxString("NO ACTIVE MAP"));
+	coordinateLabel_->SetLabel(hasMap ? wxString::Format(TR("X %d  |  Y %d  |  Z %d  |  %d%%"), x, y, z, canvas_->GetZoomPercent()) : TR("NO ACTIVE MAP"));
 	floorUpButton_->Enable(hasMap && z > 0);
 	floorDownButton_->Enable(hasMap && z < MAP_MAX_LAYER);
 	zoomInButton_->Enable(hasMap && canvas_->GetZoomLevel() < 4);
@@ -222,7 +222,7 @@ bool MinimapWindow::ParsePosition(const wxString& value, Position& position) con
 void MinimapWindow::NavigateToInput() {
 	Position position;
 	if (!ParsePosition(goToInput_->GetValue(), position)) {
-		SetInputError("Enter coordinates inside the active map.");
+		SetInputError(TR("Enter coordinates inside the active map."));
 		return;
 	}
 	inputHasError_ = false;

@@ -224,6 +224,7 @@ namespace Config {
 		MCP_ENABLED,
 		MCP_PORT,
 		MCP_ALLOW_WRITE,
+		LANGUAGE,
 		LAST,
 	};
 }

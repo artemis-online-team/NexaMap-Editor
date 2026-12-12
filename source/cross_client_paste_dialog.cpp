@@ -219,13 +219,13 @@ namespace {
 			auto* sourcePreview = newd wxStaticBitmap(sourcePanel, wxID_ANY, PreviewBitmap(row.source, FROM_DIP(this, 48)));
 			sourceSizer->Add(sourcePreview, 0, wxALL | wxALIGN_CENTER_VERTICAL, FROM_DIP(this, 10));
 			auto* sourceTextSizer = newd wxBoxSizer(wxVERTICAL);
-			auto* sourceTitle = newd wxStaticText(sourcePanel, wxID_ANY, wxString::Format("Missing source item %u", row.source.sourceId));
+			auto* sourceTitle = newd wxStaticText(sourcePanel, wxID_ANY, wxString::Format(TR("Missing source item %u"), row.source.sourceId));
 			wxFont sourceFont = sourceTitle->GetFont();
 			sourceFont.SetWeight(wxFONTWEIGHT_BOLD);
 			sourceTitle->SetFont(sourceFont);
 			StyleText(sourceTitle, text, raised);
 			wxString sourceDescription = row.source.name.empty() ? wxString("No item name") : wxString::FromUTF8(row.source.name);
-			sourceDescription += wxString::Format("  |  Client ID %u  |  %u uses", row.source.sourceClientId, row.source.occurrences);
+			sourceDescription += wxString::Format(TR("  |  Client ID %u  |  %u uses"), row.source.sourceClientId, row.source.occurrences);
 			auto* sourceDetails = newd wxStaticText(sourcePanel, wxID_ANY, sourceDescription);
 			StyleText(sourceDetails, subtle, raised);
 			sourceTextSizer->Add(sourceTitle, 0, wxBOTTOM, FROM_DIP(this, 4));
@@ -336,7 +336,7 @@ namespace {
 					ReplaceLibraryItem suggested = found->item;
 					const wxString destinationName = wxString::FromUTF8(found->item.name);
 					suggested.name = HasSafeAutomaticMapping(row) && &recommendation == &row.recommendations.front()
-						? wxString::Format("Auto  %s", destinationName.c_str()).ToStdString()
+						? wxString::Format(TR("Auto  %s"), destinationName.c_str()).ToStdString()
 						: wxString::Format("%u%%  %s", recommendation.confidence, destinationName.c_str()).ToStdString();
 					visible.push_back(std::move(suggested));
 				}
@@ -355,7 +355,7 @@ namespace {
 		void SelectDestination(uint16_t destinationId, bool reportError = false) {
 			if (!CrossClientClipboard::isCompatibleDestination(row.source, destinationId)) {
 				if (reportError) {
-					wxMessageBox(
+					TRMessageBox(
 						"That ID does not exist in the destination or has an incompatible item type. Choose an item from the compatible list.",
 						"Destination item not compatible",
 						wxOK | wxICON_WARNING,
@@ -367,7 +367,7 @@ namespace {
 			const ItemType& item = g_items[destinationId];
 			selectedDestinationId = destinationId;
 			manualId->SetValue(destinationId);
-			wxString label = wxString::Format("Selected: Server ID %u  |  Client ID %u", destinationId, item.clientID);
+			wxString label = wxString::Format(TR("Selected: Server ID %u  |  Client ID %u"), destinationId, item.clientID);
 			if (!item.name.empty()) {
 				label += "  |  " + wxString::FromUTF8(item.name);
 			}
@@ -442,7 +442,7 @@ CrossClientPasteDialog::CrossClientPasteDialog(wxWindow* parent, const CrossClie
 	addSummary("Matched 0", wxColour(51, 201, 111), matchedValue);
 	addSummary("Remapped 0", wxColour(65, 205, 230), remappedValue);
 	addSummary("Missing 0", wxColour(238, 90, 105), missingValue);
-	auto* occurrences = newd wxStaticText(summaryPanel, wxID_ANY, wxString::Format("%u item instances", analysis.totalOccurrences));
+	auto* occurrences = newd wxStaticText(summaryPanel, wxID_ANY, wxString::Format(TR("%u item instances"), analysis.totalOccurrences));
 	StyleText(occurrences, subtle, raised);
 	summary->AddStretchSpacer();
 	summary->Add(occurrences, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FROM_DIP(this, 12));
@@ -464,7 +464,7 @@ CrossClientPasteDialog::CrossClientPasteDialog(wxWindow* parent, const CrossClie
 	auto* actionHint = newd wxStaticText(this, wxID_ANY, "Double-click any row to choose or change its destination ID.");
 	StyleText(actionHint, subtle, surface);
 	recommendedButton = newd wxButton(this, wxID_ANY, "Auto-Map Compatible");
-	recommendedButton->SetToolTip("Auto-map only visually supported, high-confidence suggestions without close competitors.");
+	recommendedButton->SetToolTip(TR("Auto-map only visually supported, high-confidence suggestions without close competitors."));
 	resolveButton = newd wxButton(this, wxID_ANY, "Choose Destination...");
 	actionRow->Add(actionHint, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, FROM_DIP(this, 12));
 	actionRow->Add(recommendedButton, 0, wxRIGHT, FROM_DIP(this, 8));
@@ -497,7 +497,7 @@ CrossClientPasteDialog::CrossClientPasteDialog(wxWindow* parent, const CrossClie
 	itemList->Bind(wxEVT_LIST_ITEM_SELECTED, [this](wxListEvent& event) {
 		const size_t rowIndex = static_cast<size_t>(itemList->GetItemData(event.GetIndex()));
 		const bool missing = rowIndex < this->analysis.rows.size() && this->analysis.rows[rowIndex].state == CrossClientMatchState::Missing;
-		resolveButton->SetLabel(missing ? wxString("Choose Destination...") : wxString("Change Mapping..."));
+		resolveButton->SetLabel(missing ? TR("Choose Destination...") : TR("Change Mapping..."));
 	});
 	itemList->Bind(wxEVT_MOTION, [this](wxMouseEvent& event) {
 		UpdateItemPreview(event.GetPosition());
@@ -561,12 +561,12 @@ void CrossClientPasteDialog::PopulateRows() {
 			if (!row.recommendations.empty()) {
 				const CrossClientItemRecommendation& best = row.recommendations.front();
 				recommendation = HasSafeAutomaticMapping(row)
-					? wxString::Format("Auto: %u (%u%%)", best.destinationId, best.confidence)
-					: wxString::Format("Suggested: %u (%u%%)", best.destinationId, best.confidence);
+					? wxString::Format(TR("Auto: %u (%u%%)"), best.destinationId, best.confidence)
+					: wxString::Format(TR("Suggested: %u (%u%%)"), best.destinationId, best.confidence);
 			}
 			itemList->SetItem(listIndex, 1, recommendation);
-			itemList->SetItem(listIndex, 2, "!  Missing");
-			itemList->SetItem(listIndex, 4, "Choose ID...");
+			itemList->SetItem(listIndex, 2, TR("!  Missing"));
+			itemList->SetItem(listIndex, 4, TR("Choose ID..."));
 			itemList->SetItemTextColour(listIndex, wxColour(238, 90, 105));
 		} else {
 			wxString destination = wxString::Format("%u", row.destinationId);
@@ -575,8 +575,8 @@ void CrossClientPasteDialog::PopulateRows() {
 			}
 			itemList->SetItem(listIndex, 1, destination);
 			const bool remapped = row.state == CrossClientMatchState::Remapped;
-			itemList->SetItem(listIndex, 2, remapped ? "->  Remapped" : "OK  Matched");
-			itemList->SetItem(listIndex, 4, "Change...");
+			itemList->SetItem(listIndex, 2, remapped ? TR("->  Remapped") : TR("OK  Matched"));
+			itemList->SetItem(listIndex, 4, TR("Change..."));
 			itemList->SetItemTextColour(listIndex, remapped ? wxColour(65, 205, 230) : Theme::GetDark(Theme::Role::Text));
 		}
 		itemList->SetItem(listIndex, 3, wxString::Format("%u", row.source.occurrences));
@@ -593,9 +593,9 @@ void CrossClientPasteDialog::PopulateRows() {
 }
 
 void CrossClientPasteDialog::RefreshState() {
-	matchedValue->SetLabel(wxString::Format("Matched %u", analysis.matched));
-	remappedValue->SetLabel(wxString::Format("Remapped %u", analysis.remapped));
-	missingValue->SetLabel(wxString::Format("Missing %u", analysis.missing));
+	matchedValue->SetLabel(wxString::Format(TR("Matched %u"), analysis.matched));
+	remappedValue->SetLabel(wxString::Format(TR("Remapped %u"), analysis.remapped));
+	missingValue->SetLabel(wxString::Format(TR("Missing %u"), analysis.missing));
 	const bool hasAutomaticMapping = std::any_of(analysis.rows.begin(), analysis.rows.end(), [](const CrossClientPasteRow& row) {
 		return HasSafeAutomaticMapping(row);
 	});
@@ -607,13 +607,13 @@ void CrossClientPasteDialog::RefreshState() {
 	applyButton->SetForegroundColour(canApply ? Theme::GetDark(Theme::Role::TextOnAccent) : Theme::GetDark(Theme::Role::TextSubtle));
 	applyButton->Enable(canApply);
 	if (canApply) {
-		footerStatus->SetLabel("All item IDs are resolved. Source resources remain unchanged.");
+		footerStatus->SetLabel(TR("All item IDs are resolved. Source resources remain unchanged."));
 		footerStatus->SetForegroundColour(wxColour(51, 201, 111));
 		applyButton->SetToolTip(wxEmptyString);
 	} else {
-		footerStatus->SetLabel("Resolve each Missing row by choosing a compatible destination ID.");
+		footerStatus->SetLabel(TR("Resolve each Missing row by choosing a compatible destination ID."));
 		footerStatus->SetForegroundColour(wxColour(238, 150, 70));
-		applyButton->SetToolTip("Resolve every missing destination resource before applying this paste.");
+		applyButton->SetToolTip(TR("Resolve every missing destination resource before applying this paste."));
 	}
 	PopulateRows();
 }
@@ -644,7 +644,7 @@ void CrossClientPasteDialog::ResolveRow(size_t rowIndex) {
 	}
 	wxString error;
 	if (!CrossClientClipboard::resolveMapping(analysis, rowIndex, dialog.GetDestinationId(), error)) {
-		wxMessageBox(error, "Could not map destination item", wxOK | wxICON_ERROR, this);
+		TRMessageBox(error, "Could not map destination item", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	RefreshState();
@@ -666,11 +666,11 @@ void CrossClientPasteDialog::ApplyRecommendedMappings() {
 		}
 	}
 	if (mappings.empty()) {
-		wxMessageBox("No unresolved item has a unique, high-confidence visual match. Review uncertain items manually.", "No compatible automatic matches", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("No unresolved item has a unique, high-confidence visual match. Review uncertain items manually.", "No compatible automatic matches", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
-	const int answer = wxMessageBox(
-		wxString::Format("Auto-map %zu item types using high-confidence visual matches without close alternatives?\n\nThis only updates the review. You can inspect or change every mapping before Apply & Paste.", mappings.size()),
+	const int answer = TRMessageBox(
+		wxString::Format(TR("Auto-map %zu item types using high-confidence visual matches without close alternatives?\n\nThis only updates the review. You can inspect or change every mapping before Apply & Paste."), mappings.size()),
 		"Review automatic mappings",
 		wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION,
 		this
@@ -743,20 +743,20 @@ void CrossClientPasteDialog::UpdateItemPreview(const wxPoint& position) {
 	details->Add(title, 0, wxBOTTOM, FROM_DIP(this, 7));
 
 	wxString metadata;
-	metadata << wxString::Format("Server ID  %u\nClient ID    %u\nUses         %u", row.source.sourceId, row.source.sourceClientId, row.source.occurrences);
+	metadata << wxString::Format(TR("Server ID  %u\nClient ID    %u\nUses         %u"), row.source.sourceId, row.source.sourceClientId, row.source.occurrences);
 	if (row.state == CrossClientMatchState::Missing) {
 		if (row.recommendations.empty()) {
 			metadata << "\n\nNo compatible destination found";
 		} else {
 			const CrossClientItemRecommendation& recommendation = row.recommendations.front();
-			metadata << wxString::Format("\n\nBest destination  %u", recommendation.destinationId);
+			metadata << wxString::Format(TR("\n\nBest destination  %u"), recommendation.destinationId);
 			if (!recommendation.destinationName.empty()) {
 				metadata << "  " << wxString::FromUTF8(recommendation.destinationName);
 			}
-			metadata << (recommendation.allVariantsVerified ? wxString("\nAll frames match; destination ID needs review") : wxString::Format("\nPreview similarity score  %u%% (review required)", recommendation.confidence));
+			metadata << (recommendation.allVariantsVerified ? wxString("\nAll frames match; destination ID needs review") : wxString::Format(TR("\nPreview similarity score  %u%% (review required)"), recommendation.confidence));
 		}
 	} else {
-		metadata << wxString::Format("\n\nDestination  %u", row.destinationId);
+		metadata << wxString::Format(TR("\n\nDestination  %u"), row.destinationId);
 		if (!row.destinationName.empty()) {
 			metadata << "  " << wxString::FromUTF8(row.destinationName);
 		}

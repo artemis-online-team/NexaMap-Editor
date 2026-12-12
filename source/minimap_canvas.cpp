@@ -29,7 +29,7 @@ MinimapCanvas::MinimapCanvas(wxWindow* parent) :
 	wxPanel(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE | wxWANTS_CHARS) {
 	SetMinSize(FROM_DIP(parent, wxSize(110, 100)));
 	SetBackgroundStyle(wxBG_STYLE_PAINT);
-	navigationTooltip_ = "Click or drag to navigate. Use the mouse wheel to zoom.";
+	navigationTooltip_ = TR("Click or drag to navigate. Use the mouse wheel to zoom.");
 	displayedTooltip_ = navigationTooltip_;
 	SetToolTip(navigationTooltip_);
 	for (size_t index = 0; index < pens_.size(); ++index) {
@@ -563,10 +563,10 @@ void MinimapCanvas::DrawCompass(wxDC& dc, const wxRect& mapRect) const {
 	};
 
 	const wxRect client = GetClientRect();
-	drawDirection("N", mapRect.x + mapRect.width / 2, std::max(FROM_DIP(this, 10), mapRect.y / 2), true);
-	drawDirection("W", std::max(FROM_DIP(this, 10), mapRect.x / 2), mapRect.y + mapRect.height / 2, false);
-	drawDirection("E", std::min(client.GetRight() - FROM_DIP(this, 10), mapRect.GetRight() + (client.GetRight() - mapRect.GetRight()) / 2), mapRect.y + mapRect.height / 2, false);
-	drawDirection("S", mapRect.x + mapRect.width / 2, std::min(client.GetBottom() - FROM_DIP(this, 10), mapRect.GetBottom() + (client.GetBottom() - mapRect.GetBottom()) / 2), false);
+	drawDirection(TR("N"), mapRect.x + mapRect.width / 2, std::max(FROM_DIP(this, 10), mapRect.y / 2), true);
+	drawDirection(TR("W"), std::max(FROM_DIP(this, 10), mapRect.x / 2), mapRect.y + mapRect.height / 2, false);
+	drawDirection(TR("E"), std::min(client.GetRight() - FROM_DIP(this, 10), mapRect.GetRight() + (client.GetRight() - mapRect.GetRight()) / 2), mapRect.y + mapRect.height / 2, false);
+	drawDirection(TR("S"), mapRect.x + mapRect.width / 2, std::min(client.GetBottom() - FROM_DIP(this, 10), mapRect.GetBottom() + (client.GetBottom() - mapRect.GetBottom()) / 2), false);
 }
 
 void MinimapCanvas::DrawEmptyState(wxDC& dc) const {
@@ -593,13 +593,13 @@ void MinimapCanvas::DrawEmptyState(wxDC& dc) const {
 
 	dc.SetFont(wxFontInfo(std::max(9, GetFont().GetPointSize())).Bold());
 	dc.SetTextForeground(colours.text);
-	const wxString title = "No map open";
+	const wxString title = TR("No map open");
 	const wxSize titleSize = dc.GetTextExtent(title);
 	dc.DrawText(title, centerX - titleSize.x / 2, centerY + iconSize + FROM_DIP(this, 10));
 	if (mapRect.height >= FROM_DIP(this, 125)) {
 		dc.SetFont(GetFont());
 		dc.SetTextForeground(colours.textSubtle);
-		const wxString message = "Open or create a map to navigate.";
+		const wxString message = TR("Open or create a map to navigate.");
 		const wxString fitted = wxControl::Ellipsize(message, dc, wxELLIPSIZE_END, std::max(1, mapRect.width - FROM_DIP(this, 20)));
 		const wxSize messageSize = dc.GetTextExtent(fitted);
 		dc.DrawText(fitted, centerX - messageSize.x / 2, centerY + iconSize + FROM_DIP(this, 30));
@@ -620,13 +620,13 @@ wxString MinimapCanvas::BuildSpecialMarkerTooltip(size_t markerIndex) const {
 		return navigationTooltip_;
 	}
 	const VisibleSpecialMarker& marker = visibleSpecialMarkers_[markerIndex];
-	wxString tooltip = wxString::Format("Position: %d, %d, %d", marker.x, marker.y, marker.floor);
+	wxString tooltip = wxString::Format(TR("Position: %d, %d, %d"), marker.x, marker.y, marker.floor);
 	for (size_t index = 0; index < marker.items.size(); ++index) {
 		const SpecialItemData& item = marker.items[index];
 		tooltip += index == 0 ? "\n" : "\n----------------\n";
-		tooltip += wxString::Format("Item ID: %u\n", static_cast<unsigned int>(item.itemId));
-		tooltip += item.actionId != 0 ? wxString::Format("ActionID: %u\n", static_cast<unsigned int>(item.actionId)) : wxString("ActionID: -\n");
-		tooltip += item.uniqueId != 0 ? wxString::Format("UniqueID: %u", static_cast<unsigned int>(item.uniqueId)) : wxString("UniqueID: -");
+		tooltip += wxString::Format(TR("Item ID: %u\n"), static_cast<unsigned int>(item.itemId));
+		tooltip += item.actionId != 0 ? wxString::Format(TR("ActionID: %u\n"), static_cast<unsigned int>(item.actionId)) : TR("ActionID: -\n");
+		tooltip += item.uniqueId != 0 ? wxString::Format(TR("UniqueID: %u"), static_cast<unsigned int>(item.uniqueId)) : TR("UniqueID: -");
 	}
 	return tooltip;
 }

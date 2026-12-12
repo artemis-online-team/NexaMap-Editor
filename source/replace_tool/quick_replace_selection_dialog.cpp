@@ -60,7 +60,7 @@ protected:
 		dc.SetTextForeground(IsSelected(index) ? Theme::Get(Theme::Role::TextOnAccent) : Theme::Get(Theme::Role::Text));
 		const int textX = rect.GetX() + FromDIP(43);
 		dc.DrawText(
-			wxString::Format("%s  |  ID %u  |  x%zu", QuickReplaceCategoryName(candidate.category), candidate.mapItemId, candidate.count),
+			wxString::Format(TR("%s  |  ID %u  |  x%zu"), QuickReplaceCategoryName(candidate.category), candidate.mapItemId, candidate.count),
 			textX,
 			rect.GetY() + FromDIP(2)
 		);
@@ -82,7 +82,7 @@ public:
 		wxDialog(
 			parent,
 			wxID_ANY,
-			categoryOnly ? wxString::Format("Choose %s Replacement", QuickReplaceCategoryName(sourceCategory)) : wxString("Choose Replacement Item"),
+			categoryOnly ? wxString::Format(TR("Choose %s Replacement"), QuickReplaceCategoryName(sourceCategory)) : wxString("Choose Replacement Item"),
 			wxDefaultPosition,
 			wxDefaultSize,
 			wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER
@@ -102,7 +102,7 @@ public:
 		search_->ShowCancelButton(true);
 		root->Add(search_, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
 		showTechnical_ = newd wxCheckBox(this, wxID_ANY, "Show unnamed and reserved items");
-		showTechnical_->SetToolTip("Show low-level asset entries that are hidden from the normal item picker.");
+		showTechnical_->SetToolTip(TR("Show low-level asset entries that are hidden from the normal item picker."));
 		root->Add(showTechnical_, 0, wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(10));
 
 		grid_ = newd ReplaceItemGridPanel(this, [this](const ReplaceLibraryItem& item) {
@@ -274,10 +274,10 @@ namespace {
 	}
 
 	wxString CandidateDetails(const QuickReplaceCandidate& candidate) {
-		wxString details = wxString::Format("ID %u\n", candidate.mapItemId);
+		wxString details = wxString::Format(TR("ID %u\n"), candidate.mapItemId);
 		details << wxString::FromUTF8(candidate.name) << "\n";
 		details << wxString::FromUTF8(QuickReplaceCategoryName(candidate.category)) << "\n";
-		details << wxString::Format("%zu occurrence%s", candidate.count, candidate.count == 1 ? "" : "s");
+		details << wxString::Format(TR("%zu occurrence%s"), candidate.count, candidate.count == 1 ? "" : "s");
 		return details;
 	}
 }
@@ -317,7 +317,7 @@ QuickReplaceSelectionDialog::QuickReplaceSelectionDialog(MapCanvas* parent, Edit
 	auto* targetButtons = newd wxBoxSizer(wxHORIZONTAL);
 	chooseButton_ = newd wxButton(replacementParent, wxID_ANY, "Choose Replacement...");
 	removeButton_ = newd wxButton(replacementParent, wxID_ANY, "Remove Selected Item");
-	removeButton_->SetToolTip("Remove every matching occurrence of the selected item and category from the captured area.");
+	removeButton_->SetToolTip(TR("Remove every matching occurrence of the selected item and category from the captured area."));
 	targetButtons->Add(chooseButton_, 1, wxRIGHT, FromDIP(4));
 	targetButtons->Add(removeButton_, 1);
 	replacementBox->Add(targetButtons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(5));
@@ -329,7 +329,7 @@ QuickReplaceSelectionDialog::QuickReplaceSelectionDialog(MapCanvas* parent, Edit
 	options->Add(sameCategoryCheck_, 0, wxBOTTOM, FromDIP(2));
 	autoBorderCheck_ = newd wxCheckBox(replacementParent, wxID_ANY, "Rebuild surrounding floor borders");
 	autoBorderCheck_->SetValue(false);
-	autoBorderCheck_->SetToolTip("May modify adjacent tiles outside the selected area. All changes remain part of the same Undo/Redo operation.");
+	autoBorderCheck_->SetToolTip(TR("May modify adjacent tiles outside the selected area. All changes remain part of the same Undo/Redo operation."));
 	options->Add(autoBorderCheck_, 0);
 	optionsRow->Add(options, 1, wxALIGN_CENTER_VERTICAL);
 	replaceButton_ = newd wxButton(replacementParent, wxID_ANY, "Replace");
@@ -392,14 +392,14 @@ const QuickReplaceCandidate* QuickReplaceSelectionDialog::CurrentCandidate() con
 void QuickReplaceSelectionDialog::RefreshCandidates(std::optional<QuickReplaceCandidateKey> preferredSource) {
 	candidates_ = CollectQuickReplaceCandidates(ResolveSelectedTiles());
 	sourceList_->ResetItems();
-	scopeLabel_->SetLabel(wxString::Format("Selected area: %zu tile%s   |   %zu unique visible item ID%s", selectedPositions_.size(), selectedPositions_.size() == 1 ? "" : "s", candidates_.size(), candidates_.size() == 1 ? "" : "s"));
+	scopeLabel_->SetLabel(wxString::Format(TR("Selected area: %zu tile%s   |   %zu unique visible item ID%s"), selectedPositions_.size(), selectedPositions_.size() == 1 ? "" : "s", candidates_.size(), candidates_.size() == 1 ? "" : "s"));
 
 	if (candidates_.empty()) {
 		sourceKey_ = {};
 		sourceList_->SetSelection(wxNOT_FOUND);
 		UpdateSourcePreview();
 		ClearTarget();
-		SetStatus("Selected area has no remaining replaceable items.");
+		SetStatus(TR("Selected area has no remaining replaceable items."));
 		return;
 	}
 
@@ -427,9 +427,9 @@ void QuickReplaceSelectionDialog::ClearTarget() {
 	targetDoodadBrush_ = nullptr;
 	removeTarget_ = false;
 	afterSprite_->SetSprite(0);
-	afterDetails_->SetLabel("No replacement selected");
+	afterDetails_->SetLabel(TR("No replacement selected"));
 	sameCategoryCheck_->Enable(true);
-	replaceButton_->SetLabel("Replace");
+	replaceButton_->SetLabel(TR("Replace"));
 	UpdateReplaceState();
 }
 
@@ -437,7 +437,7 @@ void QuickReplaceSelectionDialog::UpdateSourcePreview() {
 	const QuickReplaceCandidate* candidate = CurrentCandidate();
 	if (!candidate) {
 		beforeSprite_->SetSprite(0);
-		beforeDetails_->SetLabel("No source item selected");
+		beforeDetails_->SetLabel(TR("No source item selected"));
 		chooseButton_->Enable(false);
 		removeButton_->Enable(false);
 		autoBorderCheck_->Enable(false);
@@ -460,16 +460,16 @@ void QuickReplaceSelectionDialog::UpdateTargetPreview() {
 		afterSprite_->SetSprite(0);
 		afterDetails_->SetLabel(
 			source ? wxString::Format(
-				"Remove selected item\n%s\n%zu occurrence%s",
+				TR("Remove selected item\n%s\n%zu occurrence%s"),
 				QuickReplaceCategoryName(source->category),
 				source->count,
 				source->count == 1 ? "" : "s"
 			)
-				   : wxString("Remove selected item")
+				   : TR("Remove selected item")
 		);
 		afterDetails_->Wrap(FromDIP(136));
 		sameCategoryCheck_->Enable(false);
-		replaceButton_->SetLabel("Remove");
+		replaceButton_->SetLabel(TR("Remove"));
 		Layout();
 		UpdateReplaceState();
 		return;
@@ -480,11 +480,11 @@ void QuickReplaceSelectionDialog::UpdateTargetPreview() {
 	}
 	const ItemType& type = g_items.getItemType(targetId_);
 	afterSprite_->SetSprite(targetDoodadBrush_ ? static_cast<uint16_t>(targetDoodadBrush_->getLookID()) : type.clientID);
-	wxString details = wxString::Format("ID %u\n", targetId_);
+	wxString details = wxString::Format(TR("ID %u\n"), targetId_);
 	details << wxString::FromUTF8(targetDoodadBrush_ && !targetDoodadBrush_->getName().empty() ? targetDoodadBrush_->getName() : (type.name.empty() ? "Unnamed item" : type.name)) << "\n";
 	details << wxString::FromUTF8(QuickReplaceCategoryName(targetCategory_));
 	if (targetDoodadBrush_) {
-		details << "\nComplete palette brush";
+		details << TR("\nComplete palette brush");
 	}
 	afterDetails_->SetLabel(details);
 	afterDetails_->Wrap(FromDIP(136));
@@ -527,15 +527,15 @@ void QuickReplaceSelectionDialog::OnChooseReplacement(wxCommandEvent& WXUNUSED(e
 	const uint16_t selectedId = dialog.GetResultId();
 	const ItemType& selectedType = g_items.getItemType(selectedId);
 	if (selectedId == 0 || selectedType.id == 0) {
-		SetStatus("The selected replacement item is not available in the current item database.", true);
+		SetStatus(TR("The selected replacement item is not available in the current item database."), true);
 		return;
 	}
 	DoodadBrush* selectedDoodadBrush = dialog.GetResultDoodadBrush();
 	const QuickReplaceCategory selectedCategory = selectedDoodadBrush ? QuickReplaceCategory::Doodad : ClassifyItemType(selectedType);
 	if (sameCategoryCheck_->GetValue() && selectedCategory != source->category) {
-		wxMessageBox(
+		TRMessageBox(
 			wxString::Format(
-				"The selected item is %s, but the source is %s. Choose an item from the same category or turn off the category filter.",
+				TR("The selected item is %s, but the source is %s. Choose an item from the same category or turn off the category filter."),
 				QuickReplaceCategoryName(selectedCategory),
 				QuickReplaceCategoryName(source->category)
 			),
@@ -550,7 +550,7 @@ void QuickReplaceSelectionDialog::OnChooseReplacement(wxCommandEvent& WXUNUSED(e
 	targetDoodadBrush_ = selectedDoodadBrush;
 	removeTarget_ = false;
 	sameCategoryCheck_->Enable(true);
-	replaceButton_->SetLabel("Replace");
+	replaceButton_->SetLabel(TR("Replace"));
 	UpdateTargetPreview();
 	SetStatus(wxEmptyString);
 }
@@ -563,7 +563,7 @@ void QuickReplaceSelectionDialog::OnChooseRemoval(wxCommandEvent& WXUNUSED(event
 	targetDoodadBrush_ = nullptr;
 	removeTarget_ = true;
 	UpdateTargetPreview();
-	SetStatus("Removal selected. Click Remove to apply it to the captured area.");
+	SetStatus(TR("Removal selected. Click Remove to apply it to the captured area."));
 }
 
 void QuickReplaceSelectionDialog::OnSameCategoryChanged(wxCommandEvent& WXUNUSED(event)) {
@@ -579,13 +579,13 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 		return;
 	}
 	if (!removeTarget_ && sameCategoryCheck_->GetValue() && source->category != targetCategory_) {
-		SetStatus("Choose a replacement item from the same category.", true);
+		SetStatus(TR("Choose a replacement item from the same category."), true);
 		return;
 	}
 	if (!removeTarget_ && !sameCategoryCheck_->GetValue() && source->category != targetCategory_) {
-		const int answer = wxMessageBox(
+		const int answer = TRMessageBox(
 			wxString::Format(
-				"Replace %s ID %u with %s ID %u?\n\nThis changes the item category and may alter specialized item state.",
+				TR("Replace %s ID %u with %s ID %u?\n\nThis changes the item category and may alter specialized item state."),
 				QuickReplaceCategoryName(source->category),
 				sourceKey_.mapItemId,
 				QuickReplaceCategoryName(targetCategory_),
@@ -633,13 +633,13 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 	};
 	ReplaceExecutionResult result = ReplaceEngine::Run(editor_, ResolveSelectedTiles(), { rule }, options);
 	if (!result.validation.isValid()) {
-		SetStatus("The replacement rule is invalid.", true);
+		SetStatus(TR("The replacement rule is invalid."), true);
 		return;
 	}
 	if (result.doodadOutsideScopeTiles != 0) {
-		const int answer = wxMessageBox(
+		const int answer = TRMessageBox(
 			wxString::Format(
-				"This Doodad extends outside the selected area and will modify %zu neighboring tile%s.\n\nContinue?",
+				TR("This Doodad extends outside the selected area and will modify %zu neighboring tile%s.\n\nContinue?"),
 				result.doodadOutsideScopeTiles,
 				result.doodadOutsideScopeTiles == 1 ? "" : "s"
 			),
@@ -648,26 +648,26 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 			this
 		);
 		if (answer != wxYES) {
-			SetStatus("Doodad replacement canceled; the selected area was not changed.");
+			SetStatus(TR("Doodad replacement canceled; the selected area was not changed."));
 			return;
 		}
 		options.allowDoodadOutsideScope = true;
 		result = ReplaceEngine::Run(editor_, ResolveSelectedTiles(), { rule }, options);
 	}
 	if (!result.committed) {
-		SetStatus("No matching visible items were found in the captured selection.", true);
+		SetStatus(TR("No matching visible items were found in the captured selection."), true);
 		RefreshCandidates(sourceKey_);
 		return;
 	}
 
 	g_gui.InvalidateAutoborderPreview();
 	canvas_.RefreshViewport();
-	wxString summary = removeTarget_ ? wxString::Format("Removed %zu item%s from %zu tile%s.", result.deletions, result.deletions == 1 ? "" : "s", result.changedTiles, result.changedTiles == 1 ? "" : "s") : wxString::Format("Replaced %zu item%s on %zu tile%s.", result.replacements, result.replacements == 1 ? "" : "s", result.changedTiles, result.changedTiles == 1 ? "" : "s");
+	wxString summary = removeTarget_ ? wxString::Format(TR("Removed %zu item%s from %zu tile%s."), result.deletions, result.deletions == 1 ? "" : "s", result.changedTiles, result.changedTiles == 1 ? "" : "s") : wxString::Format(TR("Replaced %zu item%s on %zu tile%s."), result.replacements, result.replacements == 1 ? "" : "s", result.changedTiles, result.changedTiles == 1 ? "" : "s");
 	if (result.doodadPlacements != 0) {
-		summary << wxString::Format(" Applied %zu complete Doodad brush%s across %zu tile%s.", result.doodadPlacements, result.doodadPlacements == 1 ? "" : "es", result.doodadTilesChanged, result.doodadTilesChanged == 1 ? "" : "s");
+		summary << wxString::Format(TR(" Applied %zu complete Doodad brush%s across %zu tile%s."), result.doodadPlacements, result.doodadPlacements == 1 ? "" : "es", result.doodadTilesChanged, result.doodadTilesChanged == 1 ? "" : "s");
 	}
 	if (result.bordersRebuilt != 0) {
-		summary << wxString::Format(" Rebuilt borders on %zu nearby tile%s.", result.bordersRebuilt, result.bordersRebuilt == 1 ? "" : "s");
+		summary << wxString::Format(TR(" Rebuilt borders on %zu nearby tile%s."), result.bordersRebuilt, result.bordersRebuilt == 1 ? "" : "s");
 	}
 	RefreshCandidates(nextSource);
 	SetStatus(summary);

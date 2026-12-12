@@ -761,7 +761,7 @@ void WaypointPalettePanel::OnClickAddCategory(wxCommandEvent& WXUNUSED(event)) {
 		return;
 	}
 
-	const wxString name = wxGetTextFromUser("Category name", "New waypoint category", "", this);
+	const wxString name = wxGetTextFromUser(TR("Category name"), TR("New waypoint category"), "", this);
 	if (name.empty()) {
 		return;
 	}
@@ -790,7 +790,7 @@ void WaypointPalettePanel::OnClickAddWaypoint(wxCommandEvent& WXUNUSED(event)) {
 	if (!multiplayerEdit.allowed()) {
 		return;
 	}
-	const wxString name = wxGetTextFromUser("Waypoint name", "New waypoint", "", this);
+	const wxString name = wxGetTextFromUser(TR("Waypoint name"), TR("New waypoint"), "", this);
 	if (name.empty() || map->waypoints.getWaypoint(nstr(name))) {
 		return;
 	}

@@ -63,13 +63,13 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	fileGrid->AddGrowableCol(1, 1);
 	fileGrid->Add(newd wxStaticText(fileBox->GetStaticBox(), wxID_ANY, "Source OTBM:"), 0, wxALIGN_CENTER_VERTICAL);
 	sourcePicker = newd wxFilePickerCtrl(
-		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, "Select the source OTBM map", "OpenTibia Binary Map (*.otbm)|*.otbm",
+		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, TR("Select the source OTBM map"), TR("OpenTibia Binary Map (*.otbm)|*.otbm"),
 		wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_FILE_MUST_EXIST | wxFLP_USE_TEXTCTRL
 	);
 	fileGrid->Add(sourcePicker, 1, wxEXPAND);
 	fileGrid->Add(newd wxStaticText(fileBox->GetStaticBox(), wxID_ANY, "Destination:"), 0, wxALIGN_CENTER_VERTICAL);
 	destinationPicker = newd wxFilePickerCtrl(
-		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, "Select the output OTBM map", "OpenTibia Binary Map (*.otbm)|*.otbm",
+		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, TR("Select the output OTBM map"), TR("OpenTibia Binary Map (*.otbm)|*.otbm"),
 		wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_OVERWRITE_PROMPT | wxFLP_USE_TEXTCTRL
 	);
 	fileGrid->Add(destinationPicker, 1, wxEXPAND);
@@ -94,13 +94,13 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	versionBox->Add(targetVersionChoice, 1, wxALIGN_CENTER_VERTICAL);
 	topSizer->Add(versionBox, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
-	wxString directions[] = { "Server ID -> Client ID", "Client ID -> Server ID" };
+	wxString directions[] = { TR("Server ID -> Client ID"), TR("Client ID -> Server ID") };
 	directionChoice = newd wxRadioBox(this, wxID_ANY, "Direction", wxDefaultPosition, wxDefaultSize, 2, directions, 1, wxRA_SPECIFY_COLS);
 	directionChoice->SetSelection(0);
 	topSizer->Add(directionChoice, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
 	auto* performanceBox = newd wxStaticBoxSizer(wxVERTICAL, this, "Performance");
-	wxString processingModes[] = { "Automatic", "Custom" };
+	wxString processingModes[] = { TR("Automatic"), TR("Custom") };
 	processingModeChoice = newd wxRadioBox(performanceBox->GetStaticBox(), wxID_ANY, "Processing mode", wxDefaultPosition, wxDefaultSize, 2, processingModes, 1, wxRA_SPECIFY_COLS);
 	processingModeChoice->SetSelection(0);
 	performanceBox->Add(processingModeChoice, 0, wxEXPAND | wxALL, 8);
@@ -127,9 +127,9 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	automaticPerformanceHelp->Wrap(680);
 	performanceBox->Add(automaticPerformanceHelp, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8);
 	wxString customHelp;
-	customHelp << "Custom mode accepts whole values from 1 to " << maximumMemoryLimitGiB << " GB on this " << (sizeof(void*) >= 8 ? "64-bit" : "32-bit") << " build. Memory is a limit, not a preallocation.";
+	customHelp << wxString::Format(TR("Custom mode accepts whole values from 1 to %d GB on this %s build. Memory is a limit, not a preallocation."), maximumMemoryLimitGiB, sizeof(void*) >= 8 ? "64-bit" : "32-bit");
 	if (sizeof(void*) < 8) {
-		customHelp << " The smaller maximum is required by the 32-bit process address space.";
+		customHelp << TR(" The smaller maximum is required by the 32-bit process address space.");
 	}
 	customPerformanceHelp = newd wxStaticText(performanceBox->GetStaticBox(), wxID_ANY, customHelp);
 	customPerformanceHelp->Wrap(680);
@@ -138,9 +138,8 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 
 	const auto statistics = ItemIdMapping::statistics();
 	wxString mappingSummary;
-	mappingSummary << "Embedded mapping: " << statistics.mapping_count << " forward pairs, "
-				   << statistics.unique_client_count << " unique client IDs, "
-				   << statistics.collision_count << " ambiguous client IDs. No external runtime or scripts are used.";
+	mappingSummary << wxString::Format(TR("Embedded mapping: %llu forward pairs, %llu unique client IDs, %llu ambiguous client IDs. No external runtime or scripts are used."),
+									   static_cast<unsigned long long>(statistics.mapping_count), static_cast<unsigned long long>(statistics.unique_client_count), static_cast<unsigned long long>(statistics.collision_count));
 	auto* mappingLabel = newd wxStaticText(this, wxID_ANY, mappingSummary);
 	mappingLabel->Wrap(680);
 	topSizer->Add(mappingLabel, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
@@ -148,7 +147,7 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	wxSizer* buttons = CreateSeparatedButtonSizer(wxOK | wxCANCEL);
 	if (buttons) {
 		if (wxWindow* confirm = FindWindow(wxID_OK)) {
-			confirm->SetLabel("Convert and validate");
+			confirm->SetLabel(TR("Convert and validate"));
 		}
 		topSizer->Add(buttons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 	}
@@ -231,13 +230,13 @@ void MapItemIdConverterWindow::onConfirm(wxCommandEvent& WXUNUSED(event)) {
 		if (memoryText.empty() || memoryText.StartsWith("-") || !memoryText.ToULongLong(&memoryGiB) || memoryGiB == 0) {
 			memoryLimitSpin->SetFocus();
 			memoryLimitSpin->SetSelection(-1, -1);
-			wxMessageBox("Enter a positive whole number of GB for the memory limit.", "Invalid memory limit", wxOK | wxICON_ERROR, this);
+			TRMessageBox("Enter a positive whole number of GB for the memory limit.", "Invalid memory limit", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		if (memoryGiB > static_cast<wxULongLong_t>(maximumMemoryLimitGiB)) {
 			memoryLimitSpin->SetFocus();
 			memoryLimitSpin->SetSelection(-1, -1);
-			wxMessageBox(wxString::Format("Enter a memory limit from 1 to %d GB for this machine and process architecture.", maximumMemoryLimitGiB), "Unsafe memory limit", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::Format(TR("Enter a memory limit from 1 to %d GB for this machine and process architecture."), maximumMemoryLimitGiB), "Unsafe memory limit", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		selectedMemoryGiB = static_cast<int>(memoryGiB);
@@ -246,32 +245,32 @@ void MapItemIdConverterWindow::onConfirm(wxCommandEvent& WXUNUSED(event)) {
 	const MapItemIdConversionOptions options = getOptions();
 	std::error_code filesystemError;
 	if (options.source.empty() || !std::filesystem::is_regular_file(options.source, filesystemError) || filesystemError) {
-		wxMessageBox("Select an existing source .otbm file.", "Invalid source", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select an existing source .otbm file.", "Invalid source", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (options.destination.empty()) {
-		wxMessageBox("Select a destination .otbm file.", "Missing destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select a destination .otbm file.", "Missing destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (ClientVersion::get(options.targetVersion.client) == nullptr) {
-		wxMessageBox("Select a supported target map version.", "Missing target version", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Select a supported target map version.", "Missing target version", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (as_lower_str(options.source.extension().string()) != ".otbm" || as_lower_str(options.destination.extension().string()) != ".otbm") {
-		wxMessageBox("Source and destination must use the .otbm extension.", "Invalid file type", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Source and destination must use the .otbm extension.", "Invalid file type", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	if (FileSaveTransaction::PathsReferToSameFile(options.source, options.destination)) {
-		wxMessageBox("Source and destination must be different files.", "Unsafe destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("Source and destination must be different files.", "Unsafe destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
 	filesystemError.clear();
 	const bool destinationExists = std::filesystem::exists(options.destination, filesystemError);
 	if (filesystemError) {
-		wxMessageBox("The destination cannot be inspected.", "Invalid destination", wxOK | wxICON_ERROR, this);
+		TRMessageBox("The destination cannot be inspected.", "Invalid destination", wxOK | wxICON_ERROR, this);
 		return;
 	}
-	if (destinationExists && wxMessageBox("The destination already exists. Replace it after successful validation?", "Confirm replacement", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (destinationExists && TRMessageBox("The destination already exists. Replace it after successful validation?", "Confirm replacement", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	if (customMode) {

@@ -291,9 +291,9 @@ wxString FavoriteResources::Tooltip(const FavoriteEntry& entry) {
 
 void FavoriteResources::AppendMenu(wxMenu& menu, wxWindow* parent, const FavoriteEntry& entry, const wxString& label) {
 	const bool remove = g_gui.GetFavorites().contains(entry);
-	wxString title = remove ? "Remove from Favorites" : "Add to Favorites";
+	wxString title = remove ? TR("Remove from Favorites") : TR("Add to Favorites");
 	if (!label.empty()) {
-		title = (remove ? "Remove: " : "Add: ") + label;
+		title = (remove ? TR("Remove: ") : TR("Add: ")) + label;
 	}
 	title.Replace("&", "&&");
 	const int id = wxWindow::NewControlId();
@@ -307,7 +307,7 @@ void FavoriteResources::AppendMenu(wxMenu& menu, wxWindow* parent, const Favorit
 			std::string error;
 			const bool changed = remove ? g_gui.GetFavorites().remove(entry, error) : g_gui.GetFavorites().add(entry, error);
 			if (!changed) {
-				wxMessageBox(wxString::FromUTF8(error), "Favorites", wxOK | wxICON_ERROR, owner.get());
+				TRMessageBox(wxString::FromUTF8(error), "Favorites", wxOK | wxICON_ERROR, owner.get());
 				return;
 			}
 			g_gui.RefreshFavorites();

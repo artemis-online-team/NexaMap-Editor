@@ -187,12 +187,12 @@ AboutWindow::AboutWindow(wxWindow* parent) :
 #endif
 
 	about << __W_RME_APPLICATION_NAME__ << "\n";
-	about << "Create. Convert. Build Worlds.\n";
-	about << "Next-generation OTBM mapping tools\n\n";
-	about << "Based on Remere's Map Editor.\n";
-	about << "A map editor for game servers derived from OpenTibia.\n\n";
+	about << TR("Create. Convert. Build Worlds.\n");
+	about << TR("Next-generation OTBM mapping tools\n\n");
+	about << TR("Based on Remere's Map Editor.\n");
+	about << TR("A map editor for game servers derived from OpenTibia.\n\n");
 
-	about << "Version " << __W_RME_VERSION__ << " for ";
+	about << TR("Version ") << __W_RME_VERSION__ << TR(" for ");
 	about <<
 #ifdef __WINDOWS__
 		"Windows";
@@ -201,20 +201,20 @@ AboutWindow::AboutWindow(wxWindow* parent) :
 #elif __APPLE__
 		"macOS";
 #else
-		"other OS";
+		TR("other OS");
 #endif
 	about << "\n\n";
 
-	about << "Using " << wxVERSION_STRING << " interface\n";
-	about << "OpenGL version " << wxString((char*)glGetString(GL_VERSION), wxConvUTF8) << "\n";
+	about << TR("Using ") << wxVERSION_STRING << TR(" interface\n");
+	about << TR("OpenGL version ") << wxString((char*)glGetString(GL_VERSION), wxConvUTF8) << "\n";
 	about << "\n";
-	about << "This program comes with ABSOLUTELY NO WARRANTY;\n";
-	about << "for details see the LICENSE file.\n";
-	about << "This is free software, and you are welcome to redistribute it\n";
-	about << "under certain conditions.\n";
+	about << TR("This program comes with ABSOLUTELY NO WARRANTY;\n");
+	about << TR("for details see the LICENSE file.\n");
+	about << TR("This is free software, and you are welcome to redistribute it\n");
+	about << TR("under certain conditions.\n");
 	about << "\n";
-	about << "Compiled on: " << __TDATE__ << " : " << __TTIME__ << "\n";
-	about << "Compiled with: " << compiler << "\n";
+	about << TR("Compiled on: ") << __TDATE__ << " : " << __TTIME__ << "\n";
+	about << TR("Compiled with: ") << compiler << "\n";
 
 	topsizer = newd wxBoxSizer(wxVERTICAL);
 
@@ -501,9 +501,9 @@ void TetrisPanel::NewGame() {
 void TetrisPanel::AddScore(int lines_added) {
 	lines += lines_added;
 	score += lines_added * lines_added * 10;
-	wxString title = "Remere's Tetris : ";
-	title << score << " points  ";
-	title << lines << " lines";
+	wxString title = TR("Remere's Tetris : ");
+	title << score << TR(" points  ");
+	title << lines << TR(" lines");
 	((wxTopLevelWindow*)GetParent())->SetTitle(title);
 }
 
@@ -797,8 +797,8 @@ void SnakePanel::NewGame() {
 }
 
 void SnakePanel::UpdateTitle() {
-	wxString title = "Remere's Snake : ";
-	title << length << " segments";
+	wxString title = TR("Remere's Snake : ");
+	title << length << TR(" segments");
 	((wxTopLevelWindow*)GetParent())->SetTitle(title);
 }
 

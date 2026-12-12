@@ -144,7 +144,7 @@ namespace MapMigrationWindowDetails {
 			auto* filters = new wxBoxSizer(wxHORIZONTAL);
 			roleFilter = new wxChoice(review, wxID_ANY);
 			for (const auto& role : { "Todos", "Ground", "Wall", "Border", "Door", "Window", "Container", "Special", "Decoration" }) {
-				roleFilter->Append(Text(role));
+				roleFilter->Append(TR(Text(role)));
 			}
 			roleFilter->SetSelection(0);
 			stateFilter = new wxChoice(review, wxID_ANY);
@@ -420,12 +420,12 @@ namespace MapMigrationWindowDetails {
 		}
 		void StartAutomatic() {
 			if (outputMap->GetPath().empty()) {
-				wxMessageBox(Text("Selecione o caminho do novo mapa de saída na aba Arquivos."), Text("Saída necessária"), wxOK | wxICON_INFORMATION, this);
+				TRMessageBox(Text("Selecione o caminho do novo mapa de saída na aba Arquivos."), Text("Saída necessária"), wxOK | wxICON_INFORMATION, this);
 				return;
 			}
 			groundLossAccepted = false;
 			if (approximation->GetValue()) {
-				if (wxMessageBox(Text("Gerar somente um mapa experimental? A aparência e as propriedades podem mudar, inclusive pisos virarem objetos sem chão. Essa saída não é compatibilidade comprovada e não será aberta automaticamente."), Text("Confirmar mapa experimental"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+				if (TRMessageBox(Text("Gerar somente um mapa experimental? A aparência e as propriedades podem mudar, inclusive pisos virarem objetos sem chão. Essa saída não é compatibilidade comprovada e não será aberta automaticamente."), Text("Confirmar mapa experimental"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 					return;
 				}
 				groundLossAccepted = true;
@@ -445,7 +445,7 @@ namespace MapMigrationWindowDetails {
 			}
 			plan.options.outputMap = NativePath(outputMap->GetPath());
 			if (plan.visualDraft) {
-				if (wxMessageBox(Text("Este plano experimental pode perder chão e alterar bloqueios. Autorizar a geração apenas para teste, sem abertura automática?"), Text("Confirmar mapa experimental"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+				if (TRMessageBox(Text("Este plano experimental pode perder chão e alterar bloqueios. Autorizar a geração apenas para teste, sem abertura automática?"), Text("Confirmar mapa experimental"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 					return;
 				}
 				plan.options.allowGroundLoss = true;
@@ -457,7 +457,7 @@ namespace MapMigrationWindowDetails {
 				}
 			}
 			if (std::filesystem::exists(plan.options.outputMap)) {
-				wxMessageBox(Text("Escolha um nome novo para a saída; nenhum arquivo existente será sobrescrito."), Text("Saída já existe"), wxOK | wxICON_INFORMATION, this);
+				TRMessageBox(Text("Escolha um nome novo para a saída; nenhum arquivo existente será sobrescrito."), Text("Saída já existe"), wxOK | wxICON_INFORMATION, this);
 				return;
 			}
 			Begin(true);
@@ -541,7 +541,7 @@ namespace MapMigrationWindowDetails {
 			for (size_t i = 0; i < plan.rows.size(); ++i) {
 				const auto& row = plan.rows[i];
 				const auto role = RoleName(row.roles);
-				if (roleFilter->GetSelection() > 0 && roleFilter->GetStringSelection() != Text(role)) {
+				if (roleFilter->GetSelection() > 0 && roleFilter->GetStringSelection() != TR(Text(role))) {
 					continue;
 				}
 				const int filter = stateFilter->GetSelection();
@@ -610,7 +610,7 @@ namespace MapMigrationWindowDetails {
 			}
 			std::string error;
 			if (!Resolve(plan, row->sourceId, static_cast<uint16_t>(targetId->GetValue()), error)) {
-				wxMessageBox(Text(error), Text("Substituição bloqueada"), wxOK | wxICON_WARNING, this);
+				TRMessageBox(Text(error), Text("Substituição bloqueada"), wxOK | wxICON_WARNING, this);
 				return;
 			}
 			FillRows();
@@ -622,14 +622,14 @@ namespace MapMigrationWindowDetails {
 			}
 			const auto open = NativePath(wxString::FromUTF8(g_gui.GetCurrentMap().getFilename()));
 			if (!FileSaveTransaction::PathsReferToSameFile(open, plan.options.sourceMap) && !FileSaveTransaction::PathsReferToSameFile(open, plan.options.outputMap)) {
-				wxMessageBox(Text("Abra o mapa de origem ou a saída convertida para navegar até esta ocorrência."), Text("Navegar"), wxOK, this);
+				TRMessageBox(Text("Abra o mapa de origem ou a saída convertida para navegar até esta ocorrência."), Text("Navegar"), wxOK, this);
 				return;
 			}
 			const auto& p = row->usage.positions.front();
 			g_gui.SetScreenCenterPosition(::Position(p.x, p.y, p.z));
 		}
 		void Export() {
-			wxFileDialog dialog(this, Text("Exportar relatório"), "", "conversao.json", "JSON (*.json)|*.json", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+			wxFileDialog dialog(this, Text("Exportar relatório"), "", "conversao.json", TR("JSON (*.json)|*.json"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
@@ -639,11 +639,11 @@ namespace MapMigrationWindowDetails {
 				WriteReports(plan, json, csv);
 				status->SetLabel(Text("Relatórios JSON e CSV salvos."));
 			} catch (const std::exception& error) {
-				wxMessageBox(Text(error.what()), Text("Falha ao exportar"), wxOK | wxICON_ERROR, this);
+				TRMessageBox(Text(error.what()), Text("Falha ao exportar"), wxOK | wxICON_ERROR, this);
 			}
 		}
 		void Mappings(bool save) {
-			wxFileDialog dialog(this, Text(save ? "Salvar decisões revisadas" : "Carregar decisões revisadas"), "", "mappings.json", "JSON (*.json)|*.json", save ? (wxFD_SAVE | wxFD_OVERWRITE_PROMPT) : (wxFD_OPEN | wxFD_FILE_MUST_EXIST));
+			wxFileDialog dialog(this, Text(save ? "Salvar decisões revisadas" : "Carregar decisões revisadas"), "", "mappings.json", TR("JSON (*.json)|*.json"), save ? (wxFD_SAVE | wxFD_OVERWRITE_PROMPT) : (wxFD_OPEN | wxFD_FILE_MUST_EXIST));
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
@@ -655,7 +655,7 @@ namespace MapMigrationWindowDetails {
 					FillRows();
 				}
 			} catch (const std::exception& error) {
-				wxMessageBox(Text(error.what()), Text("Mappings de recursos"), wxOK | wxICON_WARNING, this);
+				TRMessageBox(Text(error.what()), Text("Mappings de recursos"), wxOK | wxICON_WARNING, this);
 			}
 		}
 		void CancelOrClose() {

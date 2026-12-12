@@ -46,7 +46,7 @@ namespace {
 		dc.SetBackground(wxBrush(wxColour(18, 20, 26)));
 		dc.Clear();
 		dc.SetTextForeground(wxColour(120, 130, 145));
-		dc.DrawLabel("No Reference", wxRect(0, 0, ThumbnailSize, ThumbnailSize), wxALIGN_CENTER);
+		dc.DrawLabel(TR("No Reference"), wxRect(0, 0, ThumbnailSize, ThumbnailSize), wxALIGN_CENTER);
 		dc.SelectObject(wxNullBitmap);
 		return bmp;
 	}
@@ -125,11 +125,11 @@ void ReferenceStyleWindow::Open(wxWindow* parent) {
 void ReferenceStyleWindow::CaptureAndOpen(wxWindow* parent) {
 	Editor* editor = g_gui.GetCurrentEditor();
 	if (!editor) {
-		wxMessageBox("No map is currently open.", "AI Style Reference", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("No map is currently open.", "AI Style Reference", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 	if (!editor->hasSelection()) {
-		wxMessageBox("No map tiles are selected. Select an area in your map and try again.", "AI Style Reference", wxOK | wxICON_INFORMATION, parent);
+		TRMessageBox("No map tiles are selected. Select an area in your map and try again.", "AI Style Reference", wxOK | wxICON_INFORMATION, parent);
 		return;
 	}
 
@@ -139,7 +139,7 @@ void ReferenceStyleWindow::CaptureAndOpen(wxWindow* parent) {
 
 	ReferenceStyleSnapshot snapshot = ReferenceStyleAnalyzer::Capture(editor->selection, editor->map, options);
 	if (snapshot.selectedTileCount == 0) {
-		wxMessageBox(snapshot.captureError.empty() ? "The selection has no tiles on the current floor." : snapshot.captureError, "AI Style Reference", wxOK | wxICON_WARNING, parent);
+		TRMessageBox(snapshot.captureError.empty() ? "The selection has no tiles on the current floor." : snapshot.captureError, "AI Style Reference", wxOK | wxICON_WARNING, parent);
 		return;
 	}
 
@@ -240,13 +240,13 @@ void ReferenceStyleWindow::RefreshView() {
 	const std::optional<ReferenceStyleSnapshot> snapshot = ReferenceStyleStore::Instance().getSnapshot();
 	if (!snapshot) {
 		thumbnailBitmap_->SetBitmap(CreateEmptyThumbnail());
-		statusLabel_->SetLabel("Reference Source: Not selected");
-		targetStatusLabel_->SetLabel("Target Area: Not selected");
-		workflowLabel_->SetLabel("Select a source area and click 'Capture Reference'.");
-		metricsLabel_->SetLabel("The reference source is read-only and is never an automatic target.");
+		statusLabel_->SetLabel(TR("Reference Source: Not selected"));
+		targetStatusLabel_->SetLabel(TR("Target Area: Not selected"));
+		workflowLabel_->SetLabel(TR("Select a source area and click 'Capture Reference'."));
+		metricsLabel_->SetLabel(TR("The reference source is read-only and is never an automatic target."));
 		brushesLabel_->SetLabel("");
 		materialsListBox_->Clear();
-		materialsListBox_->Append("(No materials captured)");
+		materialsListBox_->Append(TR("(No materials captured)"));
 		clearButton_->Enable(false);
 		setTargetButton_->Enable(false);
 		clearTargetButton_->Enable(false);
@@ -270,16 +270,16 @@ void ReferenceStyleWindow::RefreshView() {
 
 	const std::optional<TargetAreaSnapshot> target = ReferenceStyleStore::Instance().getTargetSnapshot();
 	if (snapshot->workspaceGeneration != g_workspace.getGeneration()) {
-		targetStatusLabel_->SetLabel("Target Area: Unavailable (resources changed)");
-		workflowLabel_->SetLabel("The captured reference belongs to an older resource session. Capture it again before generating.");
+		targetStatusLabel_->SetLabel(TR("Target Area: Unavailable (resources changed)"));
+		workflowLabel_->SetLabel(TR("The captured reference belongs to an older resource session. Capture it again before generating."));
 		clearTargetButton_->Enable(target.has_value());
 	} else if (target) {
-		targetStatusLabel_->SetLabel("Target Area: " + std::to_string(target->positions.size()) + " tiles \u2713");
-		workflowLabel_->SetLabel("AI writes are restricted to the captured target area. The reference source remains read-only.");
+		targetStatusLabel_->SetLabel(TR("Target Area: ") + wxstr(std::to_string(target->positions.size())) + TR(" tiles \u2713"));
+		workflowLabel_->SetLabel(TR("AI writes are restricted to the captured target area. The reference source remains read-only."));
 		clearTargetButton_->Enable(true);
 	} else {
-		targetStatusLabel_->SetLabel("Target Area: Not selected");
-		workflowLabel_->SetLabel("Reference captured. Now select a different target area.");
+		targetStatusLabel_->SetLabel(TR("Target Area: Not selected"));
+		workflowLabel_->SetLabel(TR("Reference captured. Now select a different target area."));
 		clearTargetButton_->Enable(false);
 	}
 
@@ -330,7 +330,7 @@ void ReferenceStyleWindow::RefreshView() {
 void ReferenceStyleWindow::OnRefreshFromSelection(wxCommandEvent& WXUNUSED(event)) {
 	Editor* editor = g_gui.GetCurrentEditor();
 	if (!editor || !editor->hasSelection()) {
-		wxMessageBox("No map tiles are selected. Select an area in your map first.", "AI Style Reference", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("No map tiles are selected. Select an area in your map first.", "AI Style Reference", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -340,7 +340,7 @@ void ReferenceStyleWindow::OnRefreshFromSelection(wxCommandEvent& WXUNUSED(event
 
 	ReferenceStyleSnapshot snapshot = ReferenceStyleAnalyzer::Capture(editor->selection, editor->map, options);
 	if (snapshot.selectedTileCount == 0) {
-		wxMessageBox(snapshot.captureError.empty() ? "The selection contains no tiles on the current floor." : snapshot.captureError, "AI Style Reference", wxOK | wxICON_WARNING, this);
+		TRMessageBox(snapshot.captureError.empty() ? "The selection contains no tiles on the current floor." : snapshot.captureError, "AI Style Reference", wxOK | wxICON_WARNING, this);
 		return;
 	}
 
@@ -360,7 +360,7 @@ void ReferenceStyleWindow::OnSetCurrentSelectionAsTarget(wxCommandEvent& WXUNUSE
 	const std::optional<ReferenceStyleSnapshot> reference = ReferenceStyleStore::Instance().getSnapshot();
 	Editor* editor = g_gui.GetCurrentEditor();
 	if (!reference || !editor || !editor->hasSelection()) {
-		wxMessageBox("Capture a reference, then select a different target area first.", "AI Style Reference", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("Capture a reference, then select a different target area first.", "AI Style Reference", wxOK | wxICON_INFORMATION, this);
 		return;
 	}
 
@@ -371,11 +371,11 @@ void ReferenceStyleWindow::OnSetCurrentSelectionAsTarget(wxCommandEvent& WXUNUSE
 		g_workspace.getGeneration()
 	);
 	if (target.positions.empty()) {
-		wxMessageBox("The selection contains no tiles on the current floor.", "AI Style Reference", wxOK | wxICON_WARNING, this);
+		TRMessageBox("The selection contains no tiles on the current floor.", "AI Style Reference", wxOK | wxICON_WARNING, this);
 		return;
 	}
 	if (ReferenceSourceOverlapsTarget(*reference, target)) {
-		wxMessageBox("Target area overlaps the captured reference source. Select a different target area.", "AI Style Reference", wxOK | wxICON_WARNING, this);
+		TRMessageBox("Target area overlaps the captured reference source. Select a different target area.", "AI Style Reference", wxOK | wxICON_WARNING, this);
 		return;
 	}
 
@@ -392,7 +392,7 @@ void ReferenceStyleWindow::OnCopyExamplePrompt(wxCommandEvent& WXUNUSED(event)) 
 	if (wxTheClipboard->Open()) {
 		wxTheClipboard->SetData(new wxTextDataObject(ExamplePromptTemplate));
 		wxTheClipboard->Close();
-		wxMessageBox("Example prompt copied to clipboard!\n\nYou can now paste it directly into Codex or Claude.", "AI Style Reference", wxOK | wxICON_INFORMATION, this);
+		TRMessageBox("Example prompt copied to clipboard!\n\nYou can now paste it directly into Codex or Claude.", "AI Style Reference", wxOK | wxICON_INFORMATION, this);
 	}
 }
 

@@ -89,7 +89,7 @@ void AddTilesetWindow::OnChangeItemId(wxCommandEvent& WXUNUSED(event)) {
 	uint16_t itemId = item_id_field->GetValue();
 	ItemType& it = g_items[itemId];
 	if (it.id != 0) {
-		item_id_label->SetLabelText("ID " + i2ws(it.id));
+		item_id_label->SetLabelText(TR("ID ") + i2ws(it.id));
 		item_name_label->SetLabelText("\"" + wxstr(it.name) + "\"");
 
 		item_button->SetSprite(it.clientID);
@@ -116,7 +116,7 @@ void AddTilesetWindow::SetItemIdToItemButton(uint16_t id) {
 		const ItemType& it = g_items.getItemType(id);
 		if (it.id != 0) {
 			item_id_field->SetValue(it.id);
-			item_id_label->SetLabelText("ID " + i2ws(it.id));
+			item_id_label->SetLabelText(TR("ID ") + i2ws(it.id));
 			item_name_label->SetLabelText("\"" + wxstr(it.name) + "\"");
 
 			item_button->SetSprite(it.clientID);
