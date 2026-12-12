@@ -999,7 +999,7 @@ namespace {
 			if (!promptForMissing) {
 				return false;
 			}
-			wxDirDialog dlg(parent, title, directory, wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
+			wxDirDialog dlg(parent, TR(title), directory, wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST);
 			if (dlg.ShowModal() != wxID_OK) {
 				return false;
 			}
@@ -1024,20 +1024,20 @@ namespace {
 
 void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 	wxArrayString choices;
-	choices.Add("OT XML files");
-	choices.Add("Lua files");
-	choices.Add("Monsters Lua directory");
-	choices.Add("NPCs Lua directory");
-	choices.Add("Configured Lua directories");
+	choices.Add(TR("OT XML files"));
+	choices.Add(TR("Lua files"));
+	choices.Add(TR("Monsters Lua directory"));
+	choices.Add(TR("NPCs Lua directory"));
+	choices.Add(TR("Configured Lua directories"));
 
-	wxSingleChoiceDialog sourceDialog(g_gui.root, "Select the monster/NPC import source.", "Import Monsters/NPC", choices);
+	wxSingleChoiceDialog sourceDialog(g_gui.root, TR("Select the monster/NPC import source."), TR("Import Monsters/NPC"), choices);
 	if (sourceDialog.ShowModal() != wxID_OK) {
 		return;
 	}
 
 	const int selection = sourceDialog.GetSelection();
 	if (selection == 0) {
-		wxFileDialog dlg(g_gui.root, "Import monster/npc file", "", "", "*.xml", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
+		wxFileDialog dlg(g_gui.root, TR("Import monster/npc file"), "", "", "*.xml", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
 		if (dlg.ShowModal() != wxID_OK) {
 			return;
 		}
@@ -1055,7 +1055,7 @@ void MainMenuBar::OnImportMonsterData(wxCommandEvent& WXUNUSED(event)) {
 			}
 		}
 	} else if (selection == 1) {
-		wxFileDialog dlg(g_gui.root, "Import Lua monster/npc files", "", "", "*.lua", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
+		wxFileDialog dlg(g_gui.root, TR("Import Lua monster/npc files"), "", "", "*.lua", wxFD_OPEN | wxFD_MULTIPLE | wxFD_FILE_MUST_EXIST);
 		if (dlg.ShowModal() != wxID_OK) {
 			return;
 		}
@@ -1496,7 +1496,7 @@ namespace CorpseSearch {
 
 	private:
 		void OnSave(wxCommandEvent&) {
-			wxFileDialog dialog(this, "Save corpse report", wxEmptyString, "corpse_report.txt", "Text files (*.txt)|*.txt", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+			wxFileDialog dialog(this, TR("Save corpse report"), wxEmptyString, "corpse_report.txt", TR("Text files (*.txt)|*.txt"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
@@ -1800,8 +1800,8 @@ void MainMenuBar::OnEditMonsterSpawnTime(wxCommandEvent& WXUNUSED(event)) {
 
 	wxTextEntryDialog dialog(
 		frame,
-		"Enter the new spawn time (must be 1 or greater):",
-		"Spawn Time:"
+		TR("Enter the new spawn time (must be 1 or greater):"),
+		TR("Spawn Time:")
 	);
 	dialog.SetValue(wxString::Format("%d", g_gui.GetSpawnTime()));
 	if (dialog.ShowModal() == wxID_OK) {
@@ -2422,7 +2422,7 @@ void MainMenuBar::OnMapStatistics(wxCommandEvent& WXUNUSED(event)) {
 	std::ostringstream os;
 	os.setf(std::ios::fixed, std::ios::floatfield);
 	os.precision(2);
-	os << "Map statistics for the map \"" << map->getMapDescription() << "\"\n";
+	os << "Map statistics for the map \"" << "\x01" << "\"\n"; // the description (map data) goes in after TR
 	os << "\tTile data:\n";
 	os << "\t\tTotal number of tiles: " << tile_count << "\n";
 	os << "\t\tNumber of pathable tiles: " << walkable_tile_count << "\n";
@@ -2476,7 +2476,9 @@ void MainMenuBar::OnMapStatistics(wxCommandEvent& WXUNUSED(event)) {
 
 	wxDialog dg(frame, wxID_ANY, "Map Statistics", wxDefaultPosition, wxDefaultSize, wxRESIZE_BORDER | wxCAPTION | wxCLOSE_BOX);
 	wxSizer* topsizer = newd wxBoxSizer(wxVERTICAL);
-	auto* text_field = newd wxTextCtrl(&dg, wxID_ANY, wxstr(os.str()), wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
+	wxString statsText = TR(wxstr(os.str()));
+	statsText.Replace("\x01", wxstr(map->getMapDescription()), false);
+	auto* text_field = newd wxTextCtrl(&dg, wxID_ANY, statsText, wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY);
 	text_field->SetMinSize(wxSize(400, 300));
 	topsizer->Add(text_field, wxSizerFlags(5).Expand());
 

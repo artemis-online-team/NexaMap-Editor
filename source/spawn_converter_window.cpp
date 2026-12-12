@@ -57,13 +57,13 @@ namespace {
 		auto* grid = newd wxFlexGridSizer(2, FROM_DIP(page, 8), FROM_DIP(page, 12));
 		grid->AddGrowableCol(1, 1);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "Monster spawn file:"), 0, wxALIGN_CENTER_VERTICAL);
-		monsterPicker = newd wxFilePickerCtrl(page, wxID_ANY, initialDirectory, "Select Canary/Crystal monster spawn XML", "Spawn XML (*.xml)|*.xml", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL);
+		monsterPicker = newd wxFilePickerCtrl(page, wxID_ANY, initialDirectory, TR("Select Canary/Crystal monster spawn XML"), TR("Spawn XML (*.xml)|*.xml"), wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL);
 		grid->Add(monsterPicker, 1, wxEXPAND);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "NPC spawn file:"), 0, wxALIGN_CENTER_VERTICAL);
-		npcPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, "Select Canary/Crystal NPC spawn XML", "Spawn XML (*.xml)|*.xml", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL);
+		npcPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, TR("Select Canary/Crystal NPC spawn XML"), TR("Spawn XML (*.xml)|*.xml"), wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_USE_TEXTCTRL);
 		grid->Add(npcPicker, 1, wxEXPAND);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "Output TFS spawn file:"), 0, wxALIGN_CENTER_VERTICAL);
-		outputPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, "Select output TFS spawn XML", "Spawn XML (*.xml)|*.xml", wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL);
+		outputPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, TR("Select output TFS spawn XML"), TR("Spawn XML (*.xml)|*.xml"), wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL);
 		grid->Add(outputPicker, 1, wxEXPAND);
 		sizer->Add(grid, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FROM_DIP(page, 12));
 
@@ -92,16 +92,16 @@ namespace {
 		auto* grid = newd wxFlexGridSizer(2, FROM_DIP(page, 8), FROM_DIP(page, 12));
 		grid->AddGrowableCol(1, 1);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "TFS spawn file:"), 0, wxALIGN_CENTER_VERTICAL);
-		sourcePicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, "Select TFS spawn XML", "Spawn XML (*.xml)|*.xml", wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_FILE_MUST_EXIST | wxFLP_USE_TEXTCTRL);
+		sourcePicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, TR("Select TFS spawn XML"), TR("Spawn XML (*.xml)|*.xml"), wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_FILE_MUST_EXIST | wxFLP_USE_TEXTCTRL);
 		grid->Add(sourcePicker, 1, wxEXPAND);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "Output directory:"), 0, wxALIGN_CENTER_VERTICAL);
-		directoryPicker = newd wxDirPickerCtrl(page, wxID_ANY, initialDirectory, "Select output directory", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+		directoryPicker = newd wxDirPickerCtrl(page, wxID_ANY, initialDirectory, TR("Select output directory"), wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
 		grid->Add(directoryPicker, 1, wxEXPAND);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "Monster output:"), 0, wxALIGN_CENTER_VERTICAL);
-		monsterPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, "Select monster output XML", "Spawn XML (*.xml)|*.xml", wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL);
+		monsterPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, TR("Select monster output XML"), TR("Spawn XML (*.xml)|*.xml"), wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL);
 		grid->Add(monsterPicker, 1, wxEXPAND);
 		grid->Add(newd wxStaticText(page, wxID_ANY, "NPC output:"), 0, wxALIGN_CENTER_VERTICAL);
-		npcPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, "Select NPC output XML", "Spawn XML (*.xml)|*.xml", wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL);
+		npcPicker = newd wxFilePickerCtrl(page, wxID_ANY, wxEmptyString, TR("Select NPC output XML"), TR("Spawn XML (*.xml)|*.xml"), wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_USE_TEXTCTRL);
 		grid->Add(npcPicker, 1, wxEXPAND);
 		sizer->Add(grid, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FROM_DIP(page, 12));
 
@@ -128,7 +128,7 @@ SpawnConverterWindow::SpawnConverterWindow(wxWindow* parent) :
 	wxSizer* buttons = CreateSeparatedButtonSizer(wxOK | wxCANCEL);
 	if (buttons != nullptr) {
 		if (wxWindow* convert = FindWindow(wxID_OK)) {
-			convert->SetLabel("Convert");
+			convert->SetLabel(TR("Convert"));
 		}
 		topSizer->Add(buttons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FROM_DIP(this, 14));
 	}
@@ -244,9 +244,9 @@ void SpawnConverterWindow::OnConvert(wxCommandEvent& WXUNUSED(event)) {
 		return;
 	}
 
-	wxProgressDialog progressDialog("Spawn / NPC Converter", "Preparing (0%)", 100, this, wxPD_APP_MODAL | wxPD_CAN_ABORT | wxPD_SMOOTH | wxPD_AUTO_HIDE);
+	wxProgressDialog progressDialog(TR("Spawn / NPC Converter"), TR("Preparing (0%)"), 100, this, wxPD_APP_MODAL | wxPD_CAN_ABORT | wxPD_SMOOTH | wxPD_AUTO_HIDE);
 	const SpawnXmlProgressCallback progress = [&](int value, const std::string& phase) {
-		return progressDialog.Update(value, wxString::FromUTF8(phase.c_str()) + wxString::Format(" (%d%%)", value));
+		return progressDialog.Update(value, TR(phase) + wxString::Format(" (%d%%)", value));
 	};
 	SpawnXmlConversionResult result;
 	if (canaryToTfs) {

@@ -41,11 +41,11 @@ FindItemDialog::FindItemDialog(wxWindow* parent, const wxString& title, bool onl
 
 	auto* options_box_sizer = newd wxBoxSizer(wxVERTICAL);
 
-	wxString radio_boxChoices[] = { "Find by Server ID",
-									"Find by Client ID",
-									"Find by Name",
-									"Find by Types",
-									"Find by Properties" };
+	wxString radio_boxChoices[] = { TR("Find by Server ID"),
+									TR("Find by Client ID"),
+									TR("Find by Name"),
+									TR("Find by Types"),
+									TR("Find by Properties") };
 
 	int radio_boxNChoices = sizeof(radio_boxChoices) / sizeof(wxString);
 	options_radio_box = newd wxRadioBox(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, radio_boxNChoices, radio_boxChoices, 1, wxRA_SPECIFY_COLS);
@@ -57,7 +57,7 @@ FindItemDialog::FindItemDialog(wxWindow* parent, const wxString& title, bool onl
 	server_id_box_sizer->Add(server_id_spin, 0, wxALL | wxEXPAND, 5);
 
 	invalid_item = newd wxCheckBox(server_id_box_sizer->GetStaticBox(), wxID_ANY, "Force select", wxDefaultPosition, wxDefaultSize, 0);
-	invalid_item->SetToolTip("Force choose item ID that does not appear on the list.");
+	invalid_item->SetToolTip(TR("Force choose item ID that does not appear on the list."));
 	server_id_box_sizer->Add(invalid_item, 1, wxALL | wxEXPAND, 5);
 
 	options_box_sizer->Add(server_id_box_sizer, 1, wxALL | wxEXPAND, 5);
@@ -91,16 +91,16 @@ FindItemDialog::FindItemDialog(wxWindow* parent, const wxString& title, bool onl
 
 	auto* type_box_sizer = newd wxStaticBoxSizer(newd wxStaticBox(this, wxID_ANY, "Types"), wxVERTICAL);
 
-	wxString types_choices[] = { "Depot",
-								 "Mailbox",
-								 "Trash Holder",
-								 "Container",
-								 "Door",
-								 "Magic Field",
-								 "Teleport",
-								 "Bed",
-								 "Key",
-								 "Podium" };
+	wxString types_choices[] = { TR("Depot"),
+								 TR("Mailbox"),
+								 TR("Trash Holder"),
+								 TR("Container"),
+								 TR("Door"),
+								 TR("Magic Field"),
+								 TR("Teleport"),
+								 TR("Bed"),
+								 TR("Key"),
+								 TR("Podium") };
 
 	int types_choices_count = sizeof(types_choices) / sizeof(wxString);
 	types_radio_box = newd wxRadioBox(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, types_choices_count, types_choices, 1, wxRA_SPECIFY_COLS);

@@ -48,7 +48,7 @@ SpawnExportWindow::SpawnExportWindow(wxWindow* parent, Map& map, const wxString&
 	form->Add(formatChoice, 1, wxEXPAND);
 
 	form->Add(newd wxStaticText(this, wxID_ANY, "Destination:"), 0, wxALIGN_CENTER_VERTICAL);
-	directoryPicker = newd wxDirPickerCtrl(this, wxID_ANY, directory, "Select the spawn XML destination", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL);
+	directoryPicker = newd wxDirPickerCtrl(this, wxID_ANY, directory, TR("Select the spawn XML destination"), wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL);
 	directoryPicker->Enable(!saveAsMode);
 	form->Add(directoryPicker, 1, wxEXPAND);
 
@@ -74,7 +74,7 @@ SpawnExportWindow::SpawnExportWindow(wxWindow* parent, Map& map, const wxString&
 	wxSizer* buttons = CreateSeparatedButtonSizer(wxOK | wxCANCEL);
 	if (buttons) {
 		if (wxWindow* ok = FindWindow(wxID_OK)) {
-			ok->SetLabel(saveAsMode ? "Continue" : "Export");
+			ok->SetLabel(saveAsMode ? TR("Continue") : TR("Export"));
 		}
 		topSizer->Add(buttons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 	}

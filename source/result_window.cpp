@@ -143,7 +143,7 @@ void SearchResultWindow::OnDoubleClickResult(wxCommandEvent& event) {
 }
 
 void SearchResultWindow::OnClickExport(wxCommandEvent& WXUNUSED(event)) {
-	wxFileDialog dialog(this, "Save file...", "", "", "Text Documents (*.txt) | *.txt", wxFD_SAVE);
+	wxFileDialog dialog(this, TR("Save file..."), "", "", TR("Text Documents (*.txt) | *.txt"), wxFD_SAVE);
 	if (dialog.ShowModal() == wxID_OK) {
 		wxFile file(dialog.GetPath(), wxFile::write);
 		if (file.IsOpened()) {

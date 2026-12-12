@@ -464,7 +464,7 @@ CrossClientPasteDialog::CrossClientPasteDialog(wxWindow* parent, const CrossClie
 	auto* actionHint = newd wxStaticText(this, wxID_ANY, "Double-click any row to choose or change its destination ID.");
 	StyleText(actionHint, subtle, surface);
 	recommendedButton = newd wxButton(this, wxID_ANY, "Auto-Map Compatible");
-	recommendedButton->SetToolTip("Auto-map only visually supported, high-confidence suggestions without close competitors.");
+	recommendedButton->SetToolTip(TR("Auto-map only visually supported, high-confidence suggestions without close competitors."));
 	resolveButton = newd wxButton(this, wxID_ANY, "Choose Destination...");
 	actionRow->Add(actionHint, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, FROM_DIP(this, 12));
 	actionRow->Add(recommendedButton, 0, wxRIGHT, FROM_DIP(this, 8));
@@ -497,7 +497,7 @@ CrossClientPasteDialog::CrossClientPasteDialog(wxWindow* parent, const CrossClie
 	itemList->Bind(wxEVT_LIST_ITEM_SELECTED, [this](wxListEvent& event) {
 		const size_t rowIndex = static_cast<size_t>(itemList->GetItemData(event.GetIndex()));
 		const bool missing = rowIndex < this->analysis.rows.size() && this->analysis.rows[rowIndex].state == CrossClientMatchState::Missing;
-		resolveButton->SetLabel(missing ? wxString("Choose Destination...") : wxString("Change Mapping..."));
+		resolveButton->SetLabel(missing ? TR("Choose Destination...") : TR("Change Mapping..."));
 	});
 	itemList->Bind(wxEVT_MOTION, [this](wxMouseEvent& event) {
 		UpdateItemPreview(event.GetPosition());
@@ -565,8 +565,8 @@ void CrossClientPasteDialog::PopulateRows() {
 					: wxString::Format("Suggested: %u (%u%%)", best.destinationId, best.confidence);
 			}
 			itemList->SetItem(listIndex, 1, recommendation);
-			itemList->SetItem(listIndex, 2, "!  Missing");
-			itemList->SetItem(listIndex, 4, "Choose ID...");
+			itemList->SetItem(listIndex, 2, TR("!  Missing"));
+			itemList->SetItem(listIndex, 4, TR("Choose ID..."));
 			itemList->SetItemTextColour(listIndex, wxColour(238, 90, 105));
 		} else {
 			wxString destination = wxString::Format("%u", row.destinationId);
@@ -575,8 +575,8 @@ void CrossClientPasteDialog::PopulateRows() {
 			}
 			itemList->SetItem(listIndex, 1, destination);
 			const bool remapped = row.state == CrossClientMatchState::Remapped;
-			itemList->SetItem(listIndex, 2, remapped ? "->  Remapped" : "OK  Matched");
-			itemList->SetItem(listIndex, 4, "Change...");
+			itemList->SetItem(listIndex, 2, remapped ? TR("->  Remapped") : TR("OK  Matched"));
+			itemList->SetItem(listIndex, 4, TR("Change..."));
 			itemList->SetItemTextColour(listIndex, remapped ? wxColour(65, 205, 230) : Theme::GetDark(Theme::Role::Text));
 		}
 		itemList->SetItem(listIndex, 3, wxString::Format("%u", row.source.occurrences));
@@ -593,9 +593,9 @@ void CrossClientPasteDialog::PopulateRows() {
 }
 
 void CrossClientPasteDialog::RefreshState() {
-	matchedValue->SetLabel(wxString::Format("Matched %u", analysis.matched));
-	remappedValue->SetLabel(wxString::Format("Remapped %u", analysis.remapped));
-	missingValue->SetLabel(wxString::Format("Missing %u", analysis.missing));
+	matchedValue->SetLabel(wxString::Format(TR("Matched %u"), analysis.matched));
+	remappedValue->SetLabel(wxString::Format(TR("Remapped %u"), analysis.remapped));
+	missingValue->SetLabel(wxString::Format(TR("Missing %u"), analysis.missing));
 	const bool hasAutomaticMapping = std::any_of(analysis.rows.begin(), analysis.rows.end(), [](const CrossClientPasteRow& row) {
 		return HasSafeAutomaticMapping(row);
 	});
@@ -607,13 +607,13 @@ void CrossClientPasteDialog::RefreshState() {
 	applyButton->SetForegroundColour(canApply ? Theme::GetDark(Theme::Role::TextOnAccent) : Theme::GetDark(Theme::Role::TextSubtle));
 	applyButton->Enable(canApply);
 	if (canApply) {
-		footerStatus->SetLabel("All item IDs are resolved. Source resources remain unchanged.");
+		footerStatus->SetLabel(TR("All item IDs are resolved. Source resources remain unchanged."));
 		footerStatus->SetForegroundColour(wxColour(51, 201, 111));
 		applyButton->SetToolTip(wxEmptyString);
 	} else {
-		footerStatus->SetLabel("Resolve each Missing row by choosing a compatible destination ID.");
+		footerStatus->SetLabel(TR("Resolve each Missing row by choosing a compatible destination ID."));
 		footerStatus->SetForegroundColour(wxColour(238, 150, 70));
-		applyButton->SetToolTip("Resolve every missing destination resource before applying this paste.");
+		applyButton->SetToolTip(TR("Resolve every missing destination resource before applying this paste."));
 	}
 	PopulateRows();
 }

@@ -92,7 +92,7 @@ wxString ExtensionsDialog::HTMLForExtension(MaterialsExtension* me) const {
 		<< "<table>"
 
 		<< "< background='#ff0000'>"
-		<< "<td width='100px'><b>Extension</b></td>"
+		<< TR("<td width='100px'><b>Extension</b></td>")
 		<< "<td>";
 
 	if (me->url.empty()) {
@@ -106,7 +106,7 @@ wxString ExtensionsDialog::HTMLForExtension(MaterialsExtension* me) const {
 		<< "</tr>"
 
 		<< "<tr>"
-		<< "<td width='100px'><b>Author</b></td>"
+		<< TR("<td width='100px'><b>Author</b></td>")
 		<< "<td>";
 
 	if (me->author_url.empty()) {
@@ -120,12 +120,12 @@ wxString ExtensionsDialog::HTMLForExtension(MaterialsExtension* me) const {
 		<< "</tr>"
 
 		<< "<tr>"
-		<< "<td width='100px'><b>Description</b></td>"
+		<< TR("<td width='100px'><b>Description</b></td>")
 		<< "<td>" << me->description << "</td>"
 		<< "</tr>"
 
 		<< "<tr>"
-		<< "<td width='100px'><b>Clients</b></td>"
+		<< TR("<td width='100px'><b>Clients</b></td>")
 		<< "<td>" << me->getVersionString() << "</td>"
 		<< "</tr>"
 

@@ -119,12 +119,12 @@ namespace {
 				sprite->DrawTo(&dc, SPRITE_SIZE_32x32, rect.GetX() + FromDIP(6), rect.GetY() + FromDIP(4), FromDIP(32), FromDIP(32));
 			}
 			dc.SetTextForeground(IsSelected(index) ? Theme::Get(Theme::Role::TextOnAccent) : Theme::Get(Theme::Role::Text));
-			wxString title = wxString::Format("Item ID %d", candidate.itemId);
+			wxString title = wxString::Format(TR("Item ID %d"), candidate.itemId);
 			if (!candidate.name.empty()) {
 				title << " - " << candidate.name;
 			}
 			dc.DrawText(title, rect.GetX() + FromDIP(46), rect.GetY() + FromDIP(4));
-			wxString stack = wxString::Format("Stack position %d%s", candidate.stackPosition, candidate.topmost ? " (top)" : "");
+			wxString stack = wxString::Format(TR("Stack position %d%s"), candidate.stackPosition, candidate.topmost ? TR(" (top)") : wxString());
 			dc.DrawText(stack, rect.GetX() + FromDIP(46), rect.GetY() + FromDIP(22));
 		}
 
@@ -1889,7 +1889,7 @@ void MapCanvas::OnWaypointRename(wxCommandEvent& WXUNUSED(event)) {
 	if (!wp) {
 		return;
 	}
-	const wxString newName = wxGetTextFromUser("Waypoint name", "Rename waypoint", wxstr(wp->name), this);
+	const wxString newName = wxGetTextFromUser(TR("Waypoint name"), TR("Rename waypoint"), wxstr(wp->name), this);
 	if (newName.empty()) {
 		return;
 	}
@@ -3183,18 +3183,18 @@ void MapPopupMenu::Update(Tile* cursorTile, wxWindow* canvas) {
 			}
 			if (entry) {
 				const wxString label = position + ": " + wxString::FromUTF8(entry->displayName)
-					+ wxString::Format(" [ID %u]", item->getID()) + (entry->kind == FavoriteKind::Item ? " (Item)" : " (Brush)");
+					+ wxString::Format(" [ID %u]", item->getID()) + (entry->kind == FavoriteKind::Item ? TR(" (Item)") : TR(" (Brush)"));
 				FavoriteResources::AppendMenu(*favoritesMenu, canvas, *entry, label);
 			}
 		};
-		appendItem(cursorTile->ground, "Ground");
+		appendItem(cursorTile->ground, TR("Ground"));
 		for (size_t index = 0; index < cursorTile->items.size(); ++index) {
 			Item* item = cursorTile->items[index];
-			appendItem(item, wxString::Format(item->isBorder() ? "Border %zu" : "Item %zu", index + 1));
+			appendItem(item, wxString::Format(item->isBorder() ? TR("Border %zu") : TR("Item %zu"), index + 1));
 		}
 		if (cursorTile->creature) {
 			if (const auto entry = FavoriteResources::FromBrush(cursorTile->creature->getBrush())) {
-				FavoriteResources::AppendMenu(*favoritesMenu, canvas, *entry, "Creature: " + wxString::FromUTF8(entry->displayName));
+				FavoriteResources::AppendMenu(*favoritesMenu, canvas, *entry, TR("Creature: ") + wxString::FromUTF8(entry->displayName));
 			}
 		}
 		if (favoritesMenu->GetMenuItemCount()) {

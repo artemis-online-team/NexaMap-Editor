@@ -317,8 +317,8 @@ void BorderWorkspaceWindow::BuildLayout() {
 	metaGrid->Add(groupCtrl_, 1, wxEXPAND);
 	metaGrid->Add(newd wxStaticText(metaBox->GetStaticBox(), wxID_ANY, "Border Style"), 0, wxALIGN_CENTER_VERTICAL);
 	typeChoice_ = newd wxChoice(metaBox->GetStaticBox(), wxID_ANY);
-	typeChoice_->Append("normal");
-	typeChoice_->Append("optional");
+	typeChoice_->Append(TR("normal"));
+	typeChoice_->Append(TR("optional"));
 	metaGrid->Add(typeChoice_, 1, wxEXPAND);
 	metaBox->Add(metaGrid, 0, wxEXPAND | wxALL, FromDIP(7));
 	auto* metaActions = newd wxBoxSizer(wxHORIZONTAL);
@@ -486,7 +486,7 @@ void BorderWorkspaceWindow::BindEvents() {
 
 void BorderWorkspaceWindow::LoadDefaultMaterialsFile() {
 	if (!g_gui.IsVersionLoaded()) {
-		sourceLabel_->SetLabel("Load a workspace, then open Border Workspace again; or choose a materials.xml manually.");
+		sourceLabel_->SetLabel(TR("Load a workspace, then open Border Workspace again; or choose a materials.xml manually."));
 		return;
 	}
 	LoadCatalog(CurrentMaterialsPath());
@@ -496,7 +496,7 @@ void BorderWorkspaceWindow::OpenMaterialsFile() {
 	if (!ResolvePendingChanges("open another materials file")) {
 		return;
 	}
-	wxFileDialog dialog(this, "Open materials.xml", wxEmptyString, "materials.xml", "XML files (*.xml)|*.xml", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Open materials.xml"), wxEmptyString, "materials.xml", TR("XML files (*.xml)|*.xml"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() == wxID_OK) {
 		LoadCatalog(dialog.GetPath());
 	}
@@ -517,7 +517,7 @@ bool BorderWorkspaceWindow::LoadCatalog(const wxString& path) {
 	hasOriginalRecord_ = false;
 	dirty_ = false;
 	RebuildItemIndex();
-	fileLabel_->SetLabel(wxString::Format("%s  |  %zu border sets in %zu files", path, records_.size(), visited.size()));
+	fileLabel_->SetLabel(wxString::Format(TR("%s  |  %zu border sets in %zu files"), path, records_.size(), visited.size()));
 	fileLabel_->SetToolTip(path);
 	PopulateBorderList();
 	if (!records_.empty()) {
@@ -623,17 +623,17 @@ bool BorderWorkspaceWindow::OpenItems(const std::vector<ItemCount>& items) {
 		wxArrayString labels;
 		for (const Choice& choice : choices) {
 			const BorderRecord& record = records_[choice.recordIndex];
-			wxString label = wxString::Format("Border %d", record.id);
+			wxString label = wxString::Format(TR("Border %d"), record.id);
 			if (!record.description.IsEmpty()) {
 				label << " - " << record.description;
 			}
-			label << wxString::Format(" | %s | %s | %llu match%s", EdgeLabel(choice.slot), record.sourceName, static_cast<unsigned long long>(choice.count), choice.count == 1 ? "" : "es");
+			label << wxString::Format(TR(" | %s | %s | %llu match%s"), EdgeLabel(choice.slot), record.sourceName, static_cast<unsigned long long>(choice.count), choice.count == 1 ? "" : "es");
 			labels.Add(label);
 		}
 		const wxString prompt = totalItems == 1
-			? wxString::Format("Item ID %d is used by multiple border slots. Select which border to edit.", items.front().itemId)
-			: wxString("The selection matches multiple border sets. The strongest match is listed first.");
-		wxSingleChoiceDialog dialog(this, prompt, "Select Border Set", labels);
+			? wxString::Format(TR("Item ID %d is used by multiple border slots. Select which border to edit."), items.front().itemId)
+			: TR("The selection matches multiple border sets. The strongest match is listed first.");
+		wxSingleChoiceDialog dialog(this, prompt, TR("Select Border Set"), labels);
 		dialog.SetSelection(0);
 		if (dialog.ShowModal() != wxID_OK) {
 			return false;
@@ -874,24 +874,24 @@ void BorderWorkspaceWindow::LoadSelection(int recordIndex) {
 void BorderWorkspaceWindow::RefreshWorkspace() {
 	const bool hasSelection = currentRecord_ >= 0 && currentRecord_ < static_cast<int>(records_.size());
 	if (!hasSelection) {
-		headingLabel_->SetLabel("Border Workspace");
-		sourceLabel_->SetLabel("No border sets found in this materials catalog.");
+		headingLabel_->SetLabel(TR("Border Workspace"));
+		sourceLabel_->SetLabel(TR("No border sets found in this materials catalog."));
 		for (int i = 0; i < 12; ++i) {
 			slotButtons_[i]->SetSprite(0);
 			slotButtons_[i]->SetValue(false);
 			previewButtons_[i]->SetSprite(0);
 			previewButtons_[i]->SetValue(false);
-			slotLabels_[i]->SetLabel("empty");
+			slotLabels_[i]->SetLabel(TR("empty"));
 		}
-		selectedEdgeLabel_->SetLabel("Edge: -");
+		selectedEdgeLabel_->SetLabel(TR("Edge: -"));
 		selectedItemCtrl_->SetValue(0);
 		selectedItemPreview_->SetSprite(0);
 		RefreshButtons();
 		return;
 	}
 	const BorderRecord& record = records_[currentRecord_];
-	headingLabel_->SetLabel(wxString::Format("Border Workspace — Border %d%s", record.id, dirty_ ? " *" : ""));
-	sourceLabel_->SetLabel(record.sourceIndex < 0 ? wxString::Format("Unsaved learned draft; target XML: %s", record.sourcePath) : wxString::Format("Editing XML directly: %s", record.sourcePath));
+	headingLabel_->SetLabel(wxString::Format(TR("Border Workspace — Border %d%s"), record.id, dirty_ ? " *" : ""));
+	sourceLabel_->SetLabel(record.sourceIndex < 0 ? wxString::Format(TR("Unsaved learned draft; target XML: %s"), record.sourcePath) : wxString::Format(TR("Editing XML directly: %s"), record.sourcePath));
 	sourceLabel_->SetToolTip(record.sourcePath);
 	for (int i = 0; i < 12; ++i) {
 		RefreshSlot(i);
@@ -908,7 +908,7 @@ void BorderWorkspaceWindow::RefreshSlot(int slot) {
 	const int spriteId = ItemSpriteId(itemId);
 	slotButtons_[slot]->SetSprite(spriteId);
 	previewButtons_[slot]->SetSprite(spriteId);
-	slotLabels_[slot]->SetLabel(itemId > 0 ? wxString::Format("%d", itemId) : wxString("empty"));
+	slotLabels_[slot]->SetLabel(itemId > 0 ? wxString::Format("%d", itemId) : TR("empty"));
 }
 
 void BorderWorkspaceWindow::RefreshButtons() {
@@ -931,7 +931,7 @@ void BorderWorkspaceWindow::SelectSlot(int slot) {
 		slotButtons_[i]->SetValue(i == slot);
 		previewButtons_[i]->SetValue(i == slot);
 	}
-	selectedEdgeLabel_->SetLabel(wxString::Format("Edge: %s (%s)", EdgeLabel(slot), EdgeName(slot)));
+	selectedEdgeLabel_->SetLabel(wxString::Format(TR("Edge: %s (%s)"), EdgeLabel(slot), EdgeName(slot)));
 	const int itemId = records_[currentRecord_].items[slot];
 	selectedItemCtrl_->SetValue(itemId);
 	selectedItemPreview_->SetSprite(ItemSpriteId(itemId));

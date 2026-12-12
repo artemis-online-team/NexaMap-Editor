@@ -224,7 +224,7 @@ namespace {
 			preview_ = newd PngPreviewPanel(this, *document_);
 			upper->Add(preview_, 1, wxEXPAND | wxRIGHT, FromDIP(8));
 			auto* options = newd wxStaticBoxSizer(wxVERTICAL, this, "Map options");
-			const wxString modes[] = { "New Editable Map", "Merge Empty Tiles", "Replace Ground" };
+			const wxString modes[] = { TR("New Editable Map"), TR("Merge Empty Tiles"), TR("Replace Ground") };
 			modeChoice_ = newd wxRadioBox(options->GetStaticBox(), wxID_ANY, "Apply mode", wxDefaultPosition, wxDefaultSize, WXSIZEOF(modes), modes, 1, wxRA_SPECIFY_COLS);
 			if (!g_gui.GetCurrentEditor()) {
 				modeChoice_->Enable(mergeEmptyMode, false);
@@ -248,24 +248,24 @@ namespace {
 			grid->Add(scale_, 1, wxEXPAND);
 			grid->Add(newd wxStaticText(options->GetStaticBox(), wxID_ANY, "Rotation:"), 0, wxALIGN_CENTER_VERTICAL);
 			rotation_ = newd wxChoice(options->GetStaticBox(), wxID_ANY);
-			rotation_->Append("0 degrees");
-			rotation_->Append("90 degrees");
-			rotation_->Append("180 degrees");
-			rotation_->Append("270 degrees");
+			rotation_->Append(TR("0 degrees"));
+			rotation_->Append(TR("90 degrees"));
+			rotation_->Append(TR("180 degrees"));
+			rotation_->Append(TR("270 degrees"));
 			rotation_->SetSelection(0);
 			grid->Add(rotation_, 1, wxEXPAND);
 			grid->Add(newd wxStaticText(options->GetStaticBox(), wxID_ANY, "Transparent ground:"), 0, wxALIGN_CENTER_VERTICAL);
 			transparentId_ = newd wxSpinCtrl(options->GetStaticBox(), wxID_ANY, "0", wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, std::max<int>(0, g_items.getMaxID()), 0);
-			transparentId_->SetToolTip("Server ID 0 skips transparent pixels");
+			transparentId_->SetToolTip(TR("Server ID 0 skips transparent pixels"));
 			grid->Add(transparentId_, 1, wxEXPAND);
 			grid->Add(newd wxStaticText(options->GetStaticBox(), wxID_ANY, "Color palette:"), 0, wxALIGN_CENTER_VERTICAL);
 			palette_ = newd wxChoice(options->GetStaticBox(), wxID_ANY);
-			palette_->Append("Exact colors");
-			palette_->Append("Up to 216 colors");
-			palette_->Append("Up to 125 colors");
-			palette_->Append("Up to 64 colors");
-			palette_->Append("Up to 27 colors");
-			palette_->Append("Up to 8 colors");
+			palette_->Append(TR("Exact colors"));
+			palette_->Append(TR("Up to 216 colors"));
+			palette_->Append(TR("Up to 125 colors"));
+			palette_->Append(TR("Up to 64 colors"));
+			palette_->Append(TR("Up to 27 colors"));
+			palette_->Append(TR("Up to 8 colors"));
 			palette_->SetSelection(document_->hasSimplifiedColors() ? 1 : 0);
 			grid->Add(palette_, 1, wxEXPAND);
 			options->Add(grid, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(7));
@@ -304,7 +304,7 @@ namespace {
 			previewRow->Add(mappingLabel_, 1, wxALIGN_CENTER_VERTICAL);
 			inspector->Add(previewRow, 0, wxEXPAND | wxALL, FromDIP(7));
 			candidateChoice_ = newd wxChoice(inspector->GetStaticBox(), wxID_ANY);
-			candidateChoice_->SetToolTip("Closest grounds by loaded client minimap color");
+			candidateChoice_->SetToolTip(TR("Closest grounds by loaded client minimap color"));
 			inspector->Add(candidateChoice_, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(7));
 			useCandidateButton_ = newd wxButton(inspector->GetStaticBox(), wxID_APPLY, "Use Suggested Ground");
 			inspector->Add(useCandidateButton_, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FromDIP(7));
@@ -345,7 +345,7 @@ namespace {
 		}
 
 		void Browse() {
-			wxFileDialog dialog(this, "Import PNG", wxEmptyString, wxEmptyString, "PNG images (*.png)|*.png", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+			wxFileDialog dialog(this, TR("Import PNG"), wxEmptyString, wxEmptyString, TR("PNG images (*.png)|*.png"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
@@ -387,7 +387,7 @@ namespace {
 		void RefreshDocument() {
 			fileLabel_->SetLabel(sourcePath_);
 			summaryLabel_->SetLabel(wxString::Format(
-				"%d x %d pixels  |  %llu opaque colors  |  %llu transparent pixels",
+				TR("%d x %d pixels  |  %llu opaque colors  |  %llu transparent pixels"),
 				document_->getWidth(), document_->getHeight(), static_cast<unsigned long long>(document_->getColors().size()),
 				static_cast<unsigned long long>(document_->getTransparentPixelCount())
 			));
@@ -445,7 +445,7 @@ namespace {
 			}
 			colorList_->Thaw();
 			mappingSummary_->SetLabel(wxString::Format(
-				"Mapped: %d/%llu colors, %llu pixels. Alpha pixels: %llu.", mappedColors,
+				TR("Mapped: %d/%llu colors, %llu pixels. Alpha pixels: %llu."), mappedColors,
 				static_cast<unsigned long long>(document_->getColors().size()), static_cast<unsigned long long>(mappedPixels),
 				static_cast<unsigned long long>(document_->getTransparentPixelCount())
 			));
@@ -473,7 +473,7 @@ namespace {
 			for (size_t index = 0; index < candidateCount; ++index) {
 				const GroundCandidate& ground = grounds_[order[index]];
 				candidateIds_.push_back(ground.serverId);
-				candidateChoice_->Append(wxString::Format("%u - %s (Client %u)", ground.serverId, wxstr(ground.name.empty() ? std::string("Unnamed ground") : ground.name), ground.clientId));
+				candidateChoice_->Append(wxString::Format(TR("%u - %s (Client %u)"), ground.serverId, ground.name.empty() ? TR("Unnamed ground") : wxstr(ground.name), ground.clientId));
 			}
 			const uint16_t mapped = mappings_.contains(selectedColor_) ? mappings_[selectedColor_] : 0;
 			const auto found = std::find(candidateIds_.begin(), candidateIds_.end(), mapped);
@@ -486,7 +486,7 @@ namespace {
 					break;
 				}
 			}
-			mappingLabel_->SetLabel(wxString::Format("#%06X\n%llu pixels", selectedColor_, static_cast<unsigned long long>(count)));
+			mappingLabel_->SetLabel(wxString::Format(TR("#%06X\n%llu pixels"), selectedColor_, static_cast<unsigned long long>(count)));
 			RefreshCandidatePreview();
 		}
 
@@ -590,7 +590,7 @@ namespace {
 		}
 
 		bool PopulateNewMap(Editor& editor, const PngImportOptions& options, uint64_t mappedTiles) {
-			wxProgressDialog progress("Import PNG", "Generating real ground tiles...", 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE | wxPD_CAN_ABORT);
+			wxProgressDialog progress(TR("Import PNG"), TR("Generating real ground tiles..."), 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE | wxPD_CAN_ABORT);
 			uint64_t changed = 0;
 			std::string error;
 			bool success = false;
@@ -655,7 +655,7 @@ namespace {
 			}
 			std::unique_ptr<BatchAction> batch(editor->actionQueue->createBatch(ACTION_IMPORT_PNG));
 			std::unique_ptr<Action> action(editor->actionQueue->createAction(batch.get()));
-			wxProgressDialog progress("Import PNG", "Applying real ground tiles...", 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE | wxPD_CAN_ABORT);
+			wxProgressDialog progress(TR("Import PNG"), TR("Applying real ground tiles..."), 100, this, wxPD_APP_MODAL | wxPD_AUTO_HIDE | wxPD_CAN_ABORT);
 			uint64_t changed = 0;
 			uint64_t visited = 0;
 			std::string error;
@@ -771,7 +771,7 @@ namespace {
 } // namespace
 
 bool RunPngMapImport(wxWindow* parent) {
-	wxFileDialog fileDialog(parent, "Import PNG as OTBM Map", wxEmptyString, wxEmptyString, "PNG images (*.png)|*.png", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog fileDialog(parent, TR("Import PNG as OTBM Map"), wxEmptyString, wxEmptyString, TR("PNG images (*.png)|*.png"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (fileDialog.ShowModal() != wxID_OK) {
 		return false;
 	}

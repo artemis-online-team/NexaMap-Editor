@@ -133,10 +133,10 @@ std::string MapBackupService::createBackup(Editor& editor, wxWindow* parent) {
 		// Prompt save
 		wxFileDialog saveDialog(
 			parent,
-			"Save Map Before Backup",
+			TR("Save Map Before Backup"),
 			wxEmptyString,
 			wxEmptyString,
-			"OTBM files (*.otbm)|*.otbm",
+			TR("OTBM files (*.otbm)|*.otbm"),
 			wxFD_SAVE | wxFD_OVERWRITE_PROMPT
 		);
 

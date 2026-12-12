@@ -118,7 +118,7 @@ void MinimapToolButton::DrawGlyph(wxDC& dc, const wxRect& bounds, const wxColour
 		}
 		case MinimapGlyph::FloorUp:
 		case MinimapGlyph::FloorDown: {
-			const wxString label = glyph_ == MinimapGlyph::FloorUp ? "U" : "D";
+			const wxString label = glyph_ == MinimapGlyph::FloorUp ? TR("U") : TR("D");
 			dc.SetFont(wxFontInfo(std::max(8, GetFont().GetPointSize() - 1)).Bold());
 			dc.SetTextForeground(colour);
 			const wxSize textSize = dc.GetTextExtent(label);

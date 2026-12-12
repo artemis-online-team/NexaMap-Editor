@@ -273,7 +273,7 @@ void CreaturePalettePanel::OnUpdate() {
 	});
 
 	if (!all_creature_brushes.empty()) {
-		tileset_choice->Append("All", static_cast<void*>(nullptr));
+		tileset_choice->Append(TR("All"), static_cast<void*>(nullptr));
 	}
 	for (const auto& entry : entries) {
 		tileset_choice->Append(entry.first, const_cast<TilesetCategory*>(entry.second));

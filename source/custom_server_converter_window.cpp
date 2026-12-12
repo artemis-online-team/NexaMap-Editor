@@ -80,10 +80,10 @@ CustomServerConverterWindow::CustomServerConverterWindow(wxWindow* parent) :
 	auto* grid = newd wxFlexGridSizer(2, 8, 12);
 	grid->AddGrowableCol(1, 1);
 	grid->Add(newd wxStaticText(pathsBox->GetStaticBox(), wxID_ANY, "Source server:"), 0, wxALIGN_CENTER_VERTICAL);
-	sourcePicker = newd wxDirPickerCtrl(pathsBox->GetStaticBox(), wxID_ANY, wxEmptyString, "Select the custom OT server root", wxDefaultPosition, wxDefaultSize, wxDIRP_DIR_MUST_EXIST | wxDIRP_USE_TEXTCTRL);
+	sourcePicker = newd wxDirPickerCtrl(pathsBox->GetStaticBox(), wxID_ANY, wxEmptyString, TR("Select the custom OT server root"), wxDefaultPosition, wxDefaultSize, wxDIRP_DIR_MUST_EXIST | wxDIRP_USE_TEXTCTRL);
 	grid->Add(sourcePicker, 1, wxEXPAND);
 	grid->Add(newd wxStaticText(pathsBox->GetStaticBox(), wxID_ANY, "Output folder:"), 0, wxALIGN_CENTER_VERTICAL);
-	destinationPicker = newd wxDirPickerCtrl(pathsBox->GetStaticBox(), wxID_ANY, wxEmptyString, "Select a separate output folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL);
+	destinationPicker = newd wxDirPickerCtrl(pathsBox->GetStaticBox(), wxID_ANY, wxEmptyString, TR("Select a separate output folder"), wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL);
 	grid->Add(destinationPicker, 1, wxEXPAND);
 	pathsBox->Add(grid, 1, wxEXPAND | wxALL, 10);
 	topSizer->Add(pathsBox, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
@@ -107,7 +107,7 @@ CustomServerConverterWindow::CustomServerConverterWindow(wxWindow* parent) :
 	topSizer->Add(safetyBox, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
 	auto* detectedBox = newd wxStaticBoxSizer(wxVERTICAL, this, "Detected resources and analysis");
-	analysisText = newd wxTextCtrl(detectedBox->GetStaticBox(), wxID_ANY, "Select a server folder to analyze.", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP);
+	analysisText = newd wxTextCtrl(detectedBox->GetStaticBox(), wxID_ANY, TR("Select a server folder to analyze."), wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP);
 	detectedBox->Add(analysisText, 1, wxEXPAND | wxALL, 8);
 	topSizer->Add(detectedBox, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
@@ -139,11 +139,11 @@ void CustomServerConverterWindow::analyze() {
 	const std::filesystem::path source = PickerPath(sourcePicker->GetPath());
 	if (source.empty()) {
 		currentAnalysis.reset();
-		analysisText->SetValue("Select a server folder to analyze.");
+		analysisText->SetValue(TR("Select a server folder to analyze."));
 		updateConvertState();
 		return;
 	}
-	analysisText->SetValue("Analyzing items.otb and the selected outputs...");
+	analysisText->SetValue(TR("Analyzing items.otb and the selected outputs..."));
 	Update();
 	const CustomServerConversionScope scope { mapsCheck->GetValue(), itemsXmlCheck->GetValue(), itemsOtbCheck->GetValue() };
 	currentAnalysis = AnalyzeCustomServer(source, scope, allowDuplicateClientIdsCheck->GetValue());
@@ -212,10 +212,10 @@ void RunCustomServerConverter(wxWindow* parent) {
 
 void RunConvertersChooser(wxWindow* parent) {
 	const wxArrayString choices {
-		"Standard OTBM Item ID Converter",
-		"Custom Server -> ClientID",
+		TR("Standard OTBM Item ID Converter"),
+		TR("Custom Server -> ClientID"),
 	};
-	wxSingleChoiceDialog chooser(parent, "Choose a converter. The custom server converter uses the selected server's own items.otb.", "Converters", choices);
+	wxSingleChoiceDialog chooser(parent, TR("Choose a converter. The custom server converter uses the selected server's own items.otb."), TR("Converters"), choices);
 	if (chooser.ShowModal() != wxID_OK) {
 		return;
 	}

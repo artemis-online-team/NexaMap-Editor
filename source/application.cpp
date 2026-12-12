@@ -920,7 +920,7 @@ bool MainFrame::DoQuerySave(bool doclose) {
 					return false;
 				}
 			} else {
-				wxFileDialog file(this, "Save...", "", "", "*.otbm", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+				wxFileDialog file(this, TR("Save..."), "", "", "*.otbm", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 				int32_t result = file.ShowModal();
 				if (result == wxID_OK) {
 					if (!g_gui.SaveCurrentMap(file.GetPath(), true)) {

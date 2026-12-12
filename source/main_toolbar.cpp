@@ -111,21 +111,21 @@ MainToolBar::MainToolBar(wxWindow* parent, wxAuiManager* manager) {
 	position_toolbar = newd wxAuiToolBar(parent, TOOLBAR_POSITION, wxDefaultPosition, wxDefaultSize, wxAUI_TB_DEFAULT_STYLE | wxAUI_TB_HORZ_TEXT);
 	position_toolbar->SetToolBitmapSize(icon_size);
 	city_control = newd wxChoice(position_toolbar, wxID_ANY, wxDefaultPosition, FROM_DIP(parent, wxSize(130, 20)));
-	city_control->Append("City");
+	city_control->Append(TR("City"));
 	city_control->SetSelection(0);
-	city_control->SetToolTip("Go To Town Temple Position");
+	city_control->SetToolTip(TR("Go To Town Temple Position"));
 	x_control = newd NumberTextCtrl(position_toolbar, wxID_ANY, 0, 0, MAP_MAX_WIDTH, wxTE_PROCESS_ENTER, "X", wxDefaultPosition, FROM_DIP(parent, wxSize(60, 20)));
-	x_control->SetToolTip("X Coordinate");
+	x_control->SetToolTip(TR("X Coordinate"));
 	y_control = newd NumberTextCtrl(position_toolbar, wxID_ANY, 0, 0, MAP_MAX_HEIGHT, wxTE_PROCESS_ENTER, "Y", wxDefaultPosition, FROM_DIP(parent, wxSize(60, 20)));
-	y_control->SetToolTip("Y Coordinate");
+	y_control->SetToolTip(TR("Y Coordinate"));
 	z_control = newd NumberTextCtrl(position_toolbar, wxID_ANY, 0, 0, MAP_MAX_LAYER, wxTE_PROCESS_ENTER, "Z", wxDefaultPosition, FROM_DIP(parent, wxSize(35, 20)));
-	z_control->SetToolTip("Z Coordinate");
+	z_control->SetToolTip(TR("Z Coordinate"));
 	// wxGTK applies the inherited font before a bitmap is installed. Give it
 	// a label widget during creation, then keep the finished button bitmap-only.
 	go_button = newd wxButton(position_toolbar, TOOLBAR_POSITION_GO, " ", wxDefaultPosition, parent->FromDIP(wxSize(22, 20)));
 	go_button->SetBitmap(go_bitmap);
 	go_button->SetLabel(wxEmptyString);
-	go_button->SetToolTip("Go To Position");
+	go_button->SetToolTip(TR("Go To Position"));
 	position_toolbar->AddControl(city_control);
 	position_toolbar->AddControl(x_control);
 	position_toolbar->AddControl(y_control);
@@ -596,7 +596,7 @@ void MainToolBar::RefreshCityChoices(Editor* editor) {
 	city_control->Clear();
 	city_ids.clear();
 	city_positions.clear();
-	city_control->Append("City");
+	city_control->Append(TR("City"));
 	int restoredSelection = 0;
 	for (const CityEntry& city : cities) {
 		city_control->Append(wxstr(city.name));

@@ -1217,7 +1217,7 @@ bool GUI::NewMap() {
 
 void GUI::OpenMap() {
 	wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0 ? MAP_LOAD_FILE_WILDCARD_OTGZ : MAP_LOAD_FILE_WILDCARD;
-	wxFileDialog dialog(root, "Open map file", wxEmptyString, wxEmptyString, wildcard, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(root, TR("Open map file"), wxEmptyString, wxEmptyString, TR(wildcard), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 
 	if (dialog.ShowModal() == wxID_OK) {
 		LoadMap(dialog.GetPath());
@@ -1233,7 +1233,7 @@ void GUI::SaveMap() {
 		SaveCurrentMap(true);
 	} else {
 		wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0 ? MAP_SAVE_FILE_WILDCARD_OTGZ : MAP_SAVE_FILE_WILDCARD;
-		wxFileDialog dialog(root, "Save...", wxEmptyString, wxEmptyString, wildcard, wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+		wxFileDialog dialog(root, TR("Save..."), wxEmptyString, wxEmptyString, TR(wildcard), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 		Map& map = GetCurrentMap();
 		const MapVersion previousVersion = map.mapVersion;
@@ -1265,7 +1265,7 @@ void GUI::SaveMapAs() {
 	}
 
 	wxString wildcard = g_settings.getInteger(Config::USE_OTGZ) != 0 ? MAP_SAVE_FILE_WILDCARD_OTGZ : MAP_SAVE_FILE_WILDCARD;
-	wxFileDialog dialog(root, "Save As...", "", "", wildcard, wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+	wxFileDialog dialog(root, TR("Save As..."), "", "", TR(wildcard), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 
 	Map& map = GetCurrentMap();
 	const MapVersion previousVersion = map.mapVersion;
@@ -2323,8 +2323,8 @@ bool GUI::PrepareCrossClientPaste(Editor& editor) {
 	};
 
 	wxProgressDialog progress(
-		"Cross-Client Paste",
-		"Comparing destination sprites and item metadata...",
+		TR("Cross-Client Paste"),
+		TR("Comparing destination sprites and item metadata..."),
 		100,
 		root,
 		wxPD_APP_MODAL | wxPD_CAN_ABORT | wxPD_SMOOTH | wxPD_AUTO_HIDE

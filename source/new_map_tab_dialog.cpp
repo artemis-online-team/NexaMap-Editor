@@ -60,7 +60,7 @@ NewMapTabDialog::NewMapTabDialog(wxWindow* parent) :
 		modes->Add(button, 1, wxEXPAND | (button == currentButton ? wxRIGHT : 0), FROM_DIP(this, 8));
 	}
 	currentButton->SetToolTip(client.rootPath + "\n" + PathText(server.rootPath));
-	newButton->SetToolTip("Load another DAT/SPR or appearances client with its own Server Workspace.");
+	newButton->SetToolTip(TR("Load another DAT/SPR or appearances client with its own Server Workspace."));
 	root->Add(modes, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, FROM_DIP(this, 16));
 
 	auto addPickerLabel = [&](const wxString& value) {
@@ -69,18 +69,18 @@ NewMapTabDialog::NewMapTabDialog(wxWindow* parent) :
 		root->Add(label, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FROM_DIP(this, 16));
 	};
 	addPickerLabel("Client folder (Tibia.dat + Tibia.spr or appearances assets)");
-	clientPicker = newd wxDirPickerCtrl(this, wxID_ANY, wxEmptyString, "Select the client folder", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+	clientPicker = newd wxDirPickerCtrl(this, wxID_ANY, wxEmptyString, TR("Select the client folder"), wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
 	root->Add(clientPicker, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FROM_DIP(this, 6));
 	addPickerLabel("Server root (items.otb/items.xml or appearances.dat, creatures and maps)");
-	serverPicker = newd wxDirPickerCtrl(this, wxID_ANY, wxEmptyString, "Select the OT server root", wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
+	serverPicker = newd wxDirPickerCtrl(this, wxID_ANY, wxEmptyString, TR("Select the OT server root"), wxDefaultPosition, wxDefaultSize, wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST);
 	root->Add(serverPicker, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FROM_DIP(this, 6));
 	addPickerLabel("Map (.otbm/.otgz) — optional; the server's primary map is used when empty");
-	mapPicker = newd wxFilePickerCtrl(this, wxID_ANY, wxEmptyString, "Select a map", "OTBM maps (*.otbm;*.otgz)|*.otbm;*.otgz", wxDefaultPosition, wxDefaultSize, wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST | wxFLP_OPEN);
+	mapPicker = newd wxFilePickerCtrl(this, wxID_ANY, wxEmptyString, TR("Select a map"), TR("OTBM maps (*.otbm;*.otgz)|*.otbm;*.otgz"), wxDefaultPosition, wxDefaultSize, wxFLP_USE_TEXTCTRL | wxFLP_FILE_MUST_EXIST | wxFLP_OPEN);
 	root->Add(mapPicker, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP | wxBOTTOM, FROM_DIP(this, 6));
 
 	if (wxSizer* buttons = CreateSeparatedButtonSizer(wxOK | wxCANCEL)) {
 		if (wxWindow* create = FindWindow(wxID_OK)) {
-			create->SetLabel("Create Tab");
+			create->SetLabel(TR("Create Tab"));
 			create->SetForegroundColour(Theme::GetDark(Theme::Role::TextOnAccent));
 			create->SetBackgroundColour(accent);
 		}

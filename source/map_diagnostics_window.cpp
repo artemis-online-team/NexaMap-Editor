@@ -101,7 +101,7 @@ private:
 			const bool collapsed = owner_.collapsed_.find(row->category) != owner_.collapsed_.end() && owner_.collapsed_.at(row->category);
 			dc.SetFont(GetFont().Bold());
 			dc.SetTextForeground(Theme::Get(Theme::Role::Accent));
-			dc.DrawText(wxString::FromUTF8(collapsed ? "\xe2\x96\xb6 " : "\xe2\x96\xbc ") + Utf8(MapDiagnosticCategoryName(row->category)) + wxString::Format(" (%zu)", row->categoryCount), left, rect.GetTop() + FromDIP(6));
+			dc.DrawText(wxString::FromUTF8(collapsed ? "\xe2\x96\xb6 " : "\xe2\x96\xbc ") + TR(Utf8(MapDiagnosticCategoryName(row->category))) + wxString::Format(" (%zu)", row->categoryCount), left, rect.GetTop() + FromDIP(6));
 			return;
 		}
 
@@ -264,7 +264,7 @@ void MapDiagnosticsWindow::StartScan() {
 	} else {
 		multiplayerRevision_ = 0;
 	}
-	status_->SetLabel(wxString::Format("Scanning 0 of %llu tiles...", static_cast<unsigned long long>(scanner_->GetTotalTileCount())));
+	status_->SetLabel(wxString::Format(TR("Scanning 0 of %llu tiles..."), static_cast<unsigned long long>(scanner_->GetTotalTileCount())));
 	UpdateControls();
 	timer_.Start(10);
 }
@@ -277,7 +277,7 @@ void MapDiagnosticsWindow::CancelScan() {
 	timer_.Stop();
 	showResults_ = true;
 	RebuildRows();
-	status_->SetLabel(wxString::Format("Scan cancelled after %llu of %llu tiles. %zu partial findings retained.", static_cast<unsigned long long>(scanner_->GetProcessedTileCount()), static_cast<unsigned long long>(scanner_->GetTotalTileCount()), scanner_->GetIssues().size()));
+	status_->SetLabel(wxString::Format(TR("Scan cancelled after %llu of %llu tiles. %zu partial findings retained."), static_cast<unsigned long long>(scanner_->GetProcessedTileCount()), static_cast<unsigned long long>(scanner_->GetTotalTileCount()), scanner_->GetIssues().size()));
 	UpdateControls();
 }
 
@@ -290,7 +290,7 @@ void MapDiagnosticsWindow::ClearResults() {
 	rows_.clear();
 	results_->SetRows(0);
 	progress_->SetValue(0);
-	status_->SetLabel("Results cleared. Click Scan Map to scan again.");
+	status_->SetLabel(TR("Results cleared. Click Scan Map to scan again."));
 	results_->UnsetToolTip();
 	tooltipRow_ = -1;
 	UpdateControls();
@@ -309,7 +309,7 @@ void MapDiagnosticsWindow::OnTimer(wxTimerEvent&) {
 		|| map_.getChunkRevisionTracker().getStats().contentChanges != mapContentChanges_
 		|| currentMultiplayerRevision != multiplayerRevision_) {
 		CancelScan();
-		status_->SetLabel("Scan cancelled because the active map or resource session changed.");
+		status_->SetLabel(TR("Scan cancelled because the active map or resource session changed."));
 		return;
 	}
 
@@ -319,7 +319,7 @@ void MapDiagnosticsWindow::OnTimer(wxTimerEvent&) {
 	} while (scanner_->IsRunning() && budget.Time() < 8);
 	progress_->SetValue(scanner_->GetProgressPercent());
 	if (scanner_->IsRunning()) {
-		status_->SetLabel(wxString::Format("Scanning %llu of %llu tiles... %zu findings", static_cast<unsigned long long>(scanner_->GetProcessedTileCount()), static_cast<unsigned long long>(scanner_->GetTotalTileCount()), scanner_->GetIssues().size()));
+		status_->SetLabel(wxString::Format(TR("Scanning %llu of %llu tiles... %zu findings"), static_cast<unsigned long long>(scanner_->GetProcessedTileCount()), static_cast<unsigned long long>(scanner_->GetTotalTileCount()), scanner_->GetIssues().size()));
 		return;
 	}
 
@@ -328,7 +328,7 @@ void MapDiagnosticsWindow::OnTimer(wxTimerEvent&) {
 	RebuildRows();
 	const auto& issues = scanner_->GetIssues();
 	const size_t errors = std::count_if(issues.begin(), issues.end(), [](const MapDiagnosticIssue& issue) { return issue.severity == MapDiagnosticSeverity::Error; });
-	status_->SetLabel(wxString::Format("Scan complete: %zu errors, %zu warnings across %llu tiles.", errors, issues.size() - errors, static_cast<unsigned long long>(scanner_->GetProcessedTileCount())));
+	status_->SetLabel(wxString::Format(TR("Scan complete: %zu errors, %zu warnings across %llu tiles."), errors, issues.size() - errors, static_cast<unsigned long long>(scanner_->GetProcessedTileCount())));
 	UpdateControls();
 }
 
@@ -447,11 +447,11 @@ MapDiagnosticFilter MapDiagnosticsWindow::ReadFilter() const {
 
 wxString MapDiagnosticsWindow::BuildTooltip(const MapDiagnosticIssue& issue) const {
 	wxString tooltip;
-	tooltip << "Position: " << (issue.position == Position() ? wxString("Unavailable") : PositionLabel(issue.position));
-	tooltip << "\nItem ID: " << (issue.itemId == 0 ? wxString("-") : wxString::Format("%u", issue.itemId));
-	tooltip << "\nActionID: " << (issue.actionId == 0 ? wxString("-") : wxString::Format("%u", issue.actionId));
-	tooltip << "\nUniqueID: " << (issue.uniqueId == 0 ? wxString("-") : wxString::Format("%u", issue.uniqueId));
-	tooltip << "\nSeverity: " << Utf8(MapDiagnosticSeverityName(issue.severity));
+	tooltip << TR("Position: ") << (issue.position == Position() ? TR("Unavailable") : PositionLabel(issue.position));
+	tooltip << TR("\nItem ID: ") << (issue.itemId == 0 ? wxString("-") : wxString::Format("%u", issue.itemId));
+	tooltip << TR("\nActionID: ") << (issue.actionId == 0 ? wxString("-") : wxString::Format("%u", issue.actionId));
+	tooltip << TR("\nUniqueID: ") << (issue.uniqueId == 0 ? wxString("-") : wxString::Format("%u", issue.uniqueId));
+	tooltip << TR("\nSeverity: ") << TR(Utf8(MapDiagnosticSeverityName(issue.severity)));
 	if (!issue.detail.empty()) {
 		tooltip << "\n\n"
 				<< wxString::FromUTF8(issue.detail);

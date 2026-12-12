@@ -10,6 +10,7 @@
 #include "gui.h"
 
 #include <wx/anybutton.h>
+#include <wx/aui/framemanager.h>
 #include <wx/aui/auibar.h>
 #include <wx/aui/auibook.h>
 #include <wx/bookctrl.h>
@@ -29,6 +30,7 @@
 #include <wx/timer.h>
 #include <wx/toolbar.h>
 #include <wx/tooltip.h>
+#include <wx/weakref.h>
 #include <wx/wfstream.h>
 #include <wx/txtstrm.h>
 
@@ -530,7 +532,13 @@ namespace {
 			}
 			const std::wstring key = Unescape(line.substr(0, sep));
 			const std::wstring value = Unescape(line.substr(sep + 1));
-			if (key.empty() || value.empty() || key == value) {
+			if (key.empty() || value.empty()) {
+				continue;
+			}
+			if (key == value) {
+				// Same text in both languages: only tells the way back to English
+				// that this text is already English (e.g. "RAW" vs "Raw" -> "RAW").
+				table->reverse[value] = key;
 				continue;
 			}
 			table->exact[key] = value;
@@ -678,7 +686,7 @@ namespace {
 	}
 
 	void TranslateTree(WalkState& st, wxWindow* w) {
-		if (!w || w->IsBeingDeleted()) {
+		if (!w || w->IsBeingDeleted() || !w->GetHandle()) {
 			return;
 		}
 		if (wxDynamicCast(w, wxGLCanvas)) {
@@ -801,20 +809,32 @@ namespace {
 	}
 
 	// Lets a dialog grow when the translated texts need more room.
-	void GrowToFit(wxTopLevelWindow* tlw) {
-		if (!wxDynamicCast(tlw, wxDialog) || !tlw->GetSizer() || tlw->IsMaximized()) {
+	bool CanGrow(wxWindow* top) {
+		return top && wxDynamicCast(top, wxDialog) && top->GetSizer() && !static_cast<wxTopLevelWindow*>(top)->IsMaximized();
+	}
+
+	// Grows a dialog only by what the translated labels added to its fitting
+	// size (before = fitting size with the original labels), so dialogs that
+	// were deliberately sized smaller or larger than their sizer keep that.
+	void GrowToFit(wxTopLevelWindow* tlw, const wxSize& before) {
+		if (!CanGrow(tlw)) {
 			return;
 		}
 		const wxSize fit = tlw->GetSizer()->ComputeFittingWindowSize(tlw);
+		const wxSize grow(std::max(0, fit.x - before.x), std::max(0, fit.y - before.y));
+		if (grow.x == 0 && grow.y == 0) {
+			tlw->Layout();
+			return;
+		}
 		const wxSize cur = tlw->GetSize();
-		wxSize size(std::max(cur.x, fit.x), std::max(cur.y, fit.y));
+		wxSize size(cur.x + grow.x, cur.y + grow.y);
 		const int displayIndex = wxDisplay::GetFromWindow(tlw);
 		const wxRect area = wxDisplay(displayIndex == wxNOT_FOUND ? 0u : static_cast<unsigned int>(displayIndex)).GetClientArea();
 		size.x = std::min(size.x, area.width);
 		size.y = std::min(size.y, area.height);
 		const wxSize minSize = tlw->GetMinSize();
 		if (minSize.IsFullySpecified()) {
-			tlw->SetMinSize(wxSize(std::max(minSize.x, std::min(fit.x, area.width)), std::max(minSize.y, std::min(fit.y, area.height))));
+			tlw->SetMinSize(wxSize(std::min(minSize.x + grow.x, area.width), std::min(minSize.y + grow.y, area.height)));
 		}
 		if (size != cur) {
 			wxPoint pos = tlw->GetPosition();
@@ -832,29 +852,31 @@ namespace {
 			return;
 		}
 		g_inWalk = true;
+		wxWindow* top = wxGetTopLevelParent(root);
+		const bool canGrow = grow && CanGrow(top);
+		const wxSize before = canGrow ? top->GetSizer()->ComputeFittingWindowSize(top) : wxDefaultSize;
 		WalkState st { fn, visibleOnly, {} };
 		TranslateTree(st, root);
 		for (wxWindow* parent : st.relayout) {
 			parent->Layout();
 		}
-		if (!st.relayout.empty()) {
-			wxWindow* top = wxGetTopLevelParent(root);
-			if (top) {
-				top->Layout();
-				if (grow) {
-					GrowToFit(static_cast<wxTopLevelWindow*>(top));
-				}
+		if (!st.relayout.empty() && top) {
+			top->Layout();
+			if (canGrow) {
+				GrowToFit(static_cast<wxTopLevelWindow*>(top), before);
 			}
 		}
 		g_inWalk = false;
 	}
 
-	void WalkMenu(wxMenu* menu, TranslateFn fn) {
+	// withTitle = false for menubar menus: on MSW wxMenu::SetTitle inserts a
+	// title item into the drop-down, and their label lives in the menubar.
+	void WalkMenu(wxMenu* menu, TranslateFn fn, bool withTitle = true) {
 		if (!menu) {
 			return;
 		}
 		wxString t;
-		if (fn(menu->GetTitle(), t)) {
+		if (withTitle && fn(menu->GetTitle(), t)) {
 			menu->SetTitle(t);
 		}
 		for (wxMenuItem* item : menu->GetMenuItems()) {
@@ -879,10 +901,40 @@ namespace {
 		}
 		wxString t;
 		for (size_t i = 0; i < bar->GetMenuCount(); ++i) {
-			if (fn(bar->GetMenuLabel(i), t)) {
+			// MainMenuBar clears the menu titles after Append, so GetMenuLabel()
+			// can be empty: read the label shown by the native menubar instead.
+			wxString label = bar->GetMenuLabel(i);
+#ifdef __WXMSW__
+			if (label.empty() && bar->IsAttached() && bar->GetHMenu()) {
+				wchar_t buffer[256] = {};
+				if (::GetMenuStringW(static_cast<HMENU>(bar->GetHMenu()), static_cast<UINT>(i), buffer, 256, MF_BYPOSITION) > 0) {
+					label = buffer;
+				}
+			}
+#endif
+			if (fn(label, t)) {
 				bar->SetMenuLabel(i, t);
 			}
-			WalkMenu(bar->GetMenu(i), fn);
+			WalkMenu(bar->GetMenu(i), fn, false);
+		}
+	}
+
+	void WalkPaneCaptions(TranslateFn fn) {
+		wxAuiManager* manager = g_gui.GetAuiManager();
+		if (!manager) {
+			return;
+		}
+		bool changed = false;
+		wxString t;
+		wxAuiPaneInfoArray& panes = manager->GetAllPanes();
+		for (size_t i = 0; i < panes.GetCount(); ++i) {
+			if (fn(panes.Item(i).caption, t)) {
+				panes.Item(i).Caption(t);
+				changed = true;
+			}
+		}
+		if (changed) {
+			manager->Update();
 		}
 	}
 
@@ -900,14 +952,47 @@ namespace {
 	// open, and a light periodic pass for labels changed at runtime.
 	// ------------------------------------------------------------------
 
+	// Child windows receive wxEVT_SHOW while they are still being created
+	// (WS_VISIBLE inside CreateWindowEx), so they are only remembered here and
+	// walked later from the event loop, once fully constructed.
+	std::vector<wxWeakRef<wxWindow>> g_pendingShown;
+	bool g_pendingScheduled = false;
+
+	void FlushPendingShown() {
+		g_pendingScheduled = false;
+		std::vector<wxWeakRef<wxWindow>> pending;
+		pending.swap(g_pendingShown);
+		if (g_active != Language::Portuguese) {
+			return;
+		}
+		for (auto& ref : pending) {
+			wxWindow* w = ref.get();
+			if (w && !w->IsBeingDeleted() && w->IsShownOnScreen()) {
+				RunWalk(w, ForwardFn, false, false);
+			}
+		}
+	}
+
 	class AutoTranslator : public wxEventFilter {
 	public:
 		int FilterEvent(wxEvent& event) override {
 			const wxEventType type = event.GetEventType();
 			if (type == wxEVT_SHOW) {
-				if (static_cast<wxShowEvent&>(event).IsShown()) {
-					if (auto* w = wxDynamicCast(event.GetEventObject(), wxWindow)) {
-						RunWalk(w, ForwardFn, false, w->IsTopLevel());
+				auto* w = wxDynamicCast(event.GetEventObject(), wxWindow);
+				if (w && !g_inWalk && static_cast<wxShowEvent&>(event).IsShown()) {
+					if (w->IsTopLevel()) {
+						// Top-level windows are complete when Show() is called: translate
+						// before they become visible so the layout can grow in time.
+						RunWalk(w, ForwardFn, false, true);
+					} else {
+						wxWindow* top = wxGetTopLevelParent(w);
+						if (top && top->IsShown() && !top->IsBeingDeleted()) {
+							g_pendingShown.emplace_back(w);
+							if (!g_pendingScheduled && wxTheApp) {
+								g_pendingScheduled = true;
+								wxTheApp->CallAfter([] { FlushPendingShown(); });
+							}
+						}
 					}
 				}
 			} else if (type == wxEVT_MENU_OPEN) {
@@ -1037,6 +1122,7 @@ namespace i18n {
 				}
 			}
 			WalkAllTopLevelWindows(ForwardFn, false);
+			WalkPaneCaptions(ForwardFn);
 			wxMessageBox(wxString::FromUTF8("O NexaMap Editor agora está em português.\n\n"
 											"Menus, painéis e janelas novas já aparecem traduzidos. "
 											"Se algum texto continuar em inglês, feche e abra o editor de novo."),
@@ -1050,6 +1136,7 @@ namespace i18n {
 				}
 			}
 			WalkAllTopLevelWindows(ReverseFn, false);
+			WalkPaneCaptions(ReverseFn);
 			wxMessageBox("NexaMap Editor is now in English.\n\n"
 						 "Menus, panels and new windows already use English. "
 						 "If some text is still in Portuguese, close and reopen the editor.",

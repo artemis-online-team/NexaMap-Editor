@@ -156,7 +156,7 @@ HotkeyDialog::HotkeyDialog(wxWindow* parent, MainMenuBar* menubar,
 		auto infoIt = actionInfo_.find(actionId);
 		if (infoIt == actionInfo_.end()) return;
 
-		wxTextEntryDialog dlg(this, "Edit help text:", "Edit Help", infoIt->second.help);
+		wxTextEntryDialog dlg(this, TR("Edit help text:"), TR("Edit Help"), infoIt->second.help);
 		if (dlg.ShowModal() == wxID_OK) {
 			wxString newHelp = dlg.GetValue();
 			infoIt->second.help = newHelp;
@@ -480,7 +480,7 @@ bool HotkeyDialog::CheckHotkeyConflict(const wxString& hotkey, MenuBar::ActionID
 			// Update the conflicting action's row in the list
 			for (int i = 0; i < hotkeyList_->GetItemCount(); ++i) {
 				if (static_cast<MenuBar::ActionID>(hotkeyList_->GetItemData(i)) == actionId) {
-					hotkeyList_->SetItem(i, 2, "(none)");
+					hotkeyList_->SetItem(i, 2, TR("(none)"));
 					break;
 				}
 			}

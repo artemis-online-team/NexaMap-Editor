@@ -46,7 +46,7 @@ namespace {
 		dc.SetBackground(wxBrush(wxColour(18, 20, 26)));
 		dc.Clear();
 		dc.SetTextForeground(wxColour(120, 130, 145));
-		dc.DrawLabel("No Reference", wxRect(0, 0, ThumbnailSize, ThumbnailSize), wxALIGN_CENTER);
+		dc.DrawLabel(TR("No Reference"), wxRect(0, 0, ThumbnailSize, ThumbnailSize), wxALIGN_CENTER);
 		dc.SelectObject(wxNullBitmap);
 		return bmp;
 	}
@@ -240,13 +240,13 @@ void ReferenceStyleWindow::RefreshView() {
 	const std::optional<ReferenceStyleSnapshot> snapshot = ReferenceStyleStore::Instance().getSnapshot();
 	if (!snapshot) {
 		thumbnailBitmap_->SetBitmap(CreateEmptyThumbnail());
-		statusLabel_->SetLabel("Reference Source: Not selected");
-		targetStatusLabel_->SetLabel("Target Area: Not selected");
-		workflowLabel_->SetLabel("Select a source area and click 'Capture Reference'.");
-		metricsLabel_->SetLabel("The reference source is read-only and is never an automatic target.");
+		statusLabel_->SetLabel(TR("Reference Source: Not selected"));
+		targetStatusLabel_->SetLabel(TR("Target Area: Not selected"));
+		workflowLabel_->SetLabel(TR("Select a source area and click 'Capture Reference'."));
+		metricsLabel_->SetLabel(TR("The reference source is read-only and is never an automatic target."));
 		brushesLabel_->SetLabel("");
 		materialsListBox_->Clear();
-		materialsListBox_->Append("(No materials captured)");
+		materialsListBox_->Append(TR("(No materials captured)"));
 		clearButton_->Enable(false);
 		setTargetButton_->Enable(false);
 		clearTargetButton_->Enable(false);
@@ -270,16 +270,16 @@ void ReferenceStyleWindow::RefreshView() {
 
 	const std::optional<TargetAreaSnapshot> target = ReferenceStyleStore::Instance().getTargetSnapshot();
 	if (snapshot->workspaceGeneration != g_workspace.getGeneration()) {
-		targetStatusLabel_->SetLabel("Target Area: Unavailable (resources changed)");
-		workflowLabel_->SetLabel("The captured reference belongs to an older resource session. Capture it again before generating.");
+		targetStatusLabel_->SetLabel(TR("Target Area: Unavailable (resources changed)"));
+		workflowLabel_->SetLabel(TR("The captured reference belongs to an older resource session. Capture it again before generating."));
 		clearTargetButton_->Enable(target.has_value());
 	} else if (target) {
-		targetStatusLabel_->SetLabel("Target Area: " + std::to_string(target->positions.size()) + " tiles \u2713");
-		workflowLabel_->SetLabel("AI writes are restricted to the captured target area. The reference source remains read-only.");
+		targetStatusLabel_->SetLabel(TR("Target Area: ") + wxstr(std::to_string(target->positions.size())) + TR(" tiles \u2713"));
+		workflowLabel_->SetLabel(TR("AI writes are restricted to the captured target area. The reference source remains read-only."));
 		clearTargetButton_->Enable(true);
 	} else {
-		targetStatusLabel_->SetLabel("Target Area: Not selected");
-		workflowLabel_->SetLabel("Reference captured. Now select a different target area.");
+		targetStatusLabel_->SetLabel(TR("Target Area: Not selected"));
+		workflowLabel_->SetLabel(TR("Reference captured. Now select a different target area."));
 		clearTargetButton_->Enable(false);
 	}
 

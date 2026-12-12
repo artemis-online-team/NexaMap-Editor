@@ -583,7 +583,7 @@ bool ClientVersion::loadValidPaths() {
 
 		g_gui.PopupDialog("Error", wxString::Format(message, name, metadata_path.GetFullPath(), sprites_path.GetFullPath()), wxOK);
 
-		wxString dirHelpText("Select assets directory.");
+		wxString dirHelpText(TR("Select assets directory."));
 		wxDirDialog file_dlg(nullptr, dirHelpText, "", wxDD_DIR_MUST_EXIST);
 		int ok = file_dlg.ShowModal();
 		if (ok == wxID_CANCEL) {

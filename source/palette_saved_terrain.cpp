@@ -36,7 +36,7 @@ bool PromptAndSaveTerrainFromSelection(wxWindow* parent) {
 		return false;
 	}
 
-	wxTextEntryDialog dialog(parent, "Name for this terrain stamp:", "Save Terrain", "terrain");
+	wxTextEntryDialog dialog(parent, TR("Name for this terrain stamp:"), TR("Save Terrain"), "terrain");
 	if (dialog.ShowModal() != wxID_OK) {
 		return false;
 	}
@@ -258,7 +258,7 @@ void SavedTerrainPalettePanel::OnClickRename(wxCommandEvent&) {
 		return;
 	}
 
-	wxTextEntryDialog dialog(this, "New name:", "Rename Terrain", oldName);
+	wxTextEntryDialog dialog(this, TR("New name:"), TR("Rename Terrain"), oldName);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -296,7 +296,7 @@ void SavedTerrainPalettePanel::OnClickDelete(wxCommandEvent&) {
 }
 
 void SavedTerrainPalettePanel::OnClickImport(wxCommandEvent&) {
-	wxFileDialog dialog(this, "Import Terrain Stamp", "", "", "JSON files (*.json)|*.json", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Import Terrain Stamp"), "", "", TR("JSON files (*.json)|*.json"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -317,10 +317,10 @@ void SavedTerrainPalettePanel::OnClickExport(wxCommandEvent&) {
 	}
 	wxFileDialog dialog(
 		this,
-		"Export Terrain Stamp",
+		TR("Export Terrain Stamp"),
 		"",
 		name + ".json",
-		"JSON files (*.json)|*.json",
+		TR("JSON files (*.json)|*.json"),
 		wxFD_SAVE | wxFD_OVERWRITE_PROMPT
 	);
 	if (dialog.ShowModal() != wxID_OK) {

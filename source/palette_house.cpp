@@ -297,7 +297,7 @@ void HousePalettePanel::OnUpdate() {
 		for (auto town_iter = map->towns.begin(); town_iter != map->towns.end(); ++town_iter) {
 			town_choice->Append(wxstr(town_iter->second->getName()), town_iter->second);
 		}
-		town_choice->Append("No Town", (void*)(nullptr));
+		town_choice->Append(TR("No Town"), (void*)(nullptr));
 		if (old_town_selection <= 0) {
 			SelectTown(0);
 		} else if (static_cast<size_t>(old_town_selection) < town_choice->GetCount()) {
@@ -308,7 +308,7 @@ void HousePalettePanel::OnUpdate() {
 
 		house_list->Enable(true);
 	} else {
-		town_choice->Append("No Town", (void*)(nullptr));
+		town_choice->Append(TR("No Town"), (void*)(nullptr));
 		select_position_button->Enable(false);
 		select_position_button->SetValue(false);
 		house_brush_button->Enable(false);

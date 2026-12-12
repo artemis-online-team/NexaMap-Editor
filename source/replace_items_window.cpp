@@ -127,12 +127,12 @@ void ReplaceItemsListBox::OnDrawItem(wxDC& dc, const wxRect& rect, size_t index)
 		dc.DrawBitmap(m_arrow_bitmap, x + 38, y + 10, true);
 		sprite2->DrawTo(&dc, SPRITE_SIZE_32x32, x + 56, y + 4, 32, 32);
 		dc.SetTextForeground(IsSelected(index) ? Theme::Get(Theme::Role::TextOnAccent) : Theme::Get(Theme::Role::Text));
-		dc.DrawText(wxString::Format("Replace: %d With: %d", item.replaceId, item.withId), x + 104, y + 10);
+		dc.DrawText(wxString::Format(TR("Replace: %d With: %d"), item.replaceId, item.withId), x + 104, y + 10);
 
 		if (item.complete) {
 			x = rect.GetWidth() - 100;
 			dc.DrawBitmap(m_flag_bitmap, x + 70, y + 10, true);
-			dc.DrawText(wxString::Format("Total: %u", item.total), x, y + 10);
+			dc.DrawText(wxString::Format(TR("Total: %u"), item.total), x, y + 10);
 		}
 	}
 }

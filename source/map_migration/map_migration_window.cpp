@@ -629,7 +629,7 @@ namespace MapMigrationWindowDetails {
 			g_gui.SetScreenCenterPosition(::Position(p.x, p.y, p.z));
 		}
 		void Export() {
-			wxFileDialog dialog(this, Text("Exportar relatório"), "", "conversao.json", "JSON (*.json)|*.json", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+			wxFileDialog dialog(this, Text("Exportar relatório"), "", "conversao.json", TR("JSON (*.json)|*.json"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}
@@ -643,7 +643,7 @@ namespace MapMigrationWindowDetails {
 			}
 		}
 		void Mappings(bool save) {
-			wxFileDialog dialog(this, Text(save ? "Salvar decisões revisadas" : "Carregar decisões revisadas"), "", "mappings.json", "JSON (*.json)|*.json", save ? (wxFD_SAVE | wxFD_OVERWRITE_PROMPT) : (wxFD_OPEN | wxFD_FILE_MUST_EXIST));
+			wxFileDialog dialog(this, Text(save ? "Salvar decisões revisadas" : "Carregar decisões revisadas"), "", "mappings.json", TR("JSON (*.json)|*.json"), save ? (wxFD_SAVE | wxFD_OVERWRITE_PROMPT) : (wxFD_OPEN | wxFD_FILE_MUST_EXIST));
 			if (dialog.ShowModal() != wxID_OK) {
 				return;
 			}

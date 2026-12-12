@@ -110,27 +110,27 @@ void BrushToolPanel::LoadAllContents() {
 
 		ASSERT(g_gui.optional_brush);
 		sub_sizer->Add(optionalBorderButton = newd BrushButton(this, g_gui.optional_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_OPTIONAL_BORDER_TOOL));
-		optionalBorderButton->SetToolTip("Optional Border Tool");
+		optionalBorderButton->SetToolTip(TR("Optional Border Tool"));
 
 		ASSERT(g_gui.eraser);
 		sub_sizer->Add(eraserButton = newd BrushButton(this, g_gui.eraser, RENDER_SIZE_32x32, PALETTE_TERRAIN_ERASER));
-		eraserButton->SetToolTip("Eraser");
+		eraserButton->SetToolTip(TR("Eraser"));
 
 		ASSERT(g_gui.pz_brush);
 		sub_sizer->Add(pzBrushButton = newd BrushButton(this, g_gui.pz_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_PZ_TOOL));
-		pzBrushButton->SetToolTip("PZ Tool");
+		pzBrushButton->SetToolTip(TR("PZ Tool"));
 
 		ASSERT(g_gui.rook_brush);
 		sub_sizer->Add(nopvpBrushButton = newd BrushButton(this, g_gui.rook_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_NOPVP_TOOL));
-		nopvpBrushButton->SetToolTip("NO PVP Tool");
+		nopvpBrushButton->SetToolTip(TR("NO PVP Tool"));
 
 		ASSERT(g_gui.nolog_brush);
 		sub_sizer->Add(nologBrushButton = newd BrushButton(this, g_gui.nolog_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_NOLOGOUT_TOOL));
-		nologBrushButton->SetToolTip("No Logout Tool");
+		nologBrushButton->SetToolTip(TR("No Logout Tool"));
 
 		ASSERT(g_gui.pvp_brush);
 		sub_sizer->Add(pvpzoneBrushButton = newd BrushButton(this, g_gui.pvp_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_PVPZONE_TOOL));
-		pvpzoneBrushButton->SetToolTip("PVP Zone Tool");
+		pvpzoneBrushButton->SetToolTip(TR("PVP Zone Tool"));
 
 		// New row
 		size_sizer->Add(sub_sizer);
@@ -138,27 +138,27 @@ void BrushToolPanel::LoadAllContents() {
 
 		ASSERT(g_gui.normal_door_brush);
 		sub_sizer->Add(normalDoorButton = newd BrushButton(this, g_gui.normal_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_NORMAL_DOOR));
-		normalDoorButton->SetToolTip("Normal Door Tool");
+		normalDoorButton->SetToolTip(TR("Normal Door Tool"));
 
 		ASSERT(g_gui.locked_door_brush);
 		sub_sizer->Add(lockedDoorButton = newd BrushButton(this, g_gui.locked_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_LOCKED_DOOR));
-		lockedDoorButton->SetToolTip("Locked Door Tool");
+		lockedDoorButton->SetToolTip(TR("Locked Door Tool"));
 
 		ASSERT(g_gui.magic_door_brush);
 		sub_sizer->Add(magicDoorButton = newd BrushButton(this, g_gui.magic_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_MAGIC_DOOR));
-		magicDoorButton->SetToolTip("Magic Door Tool");
+		magicDoorButton->SetToolTip(TR("Magic Door Tool"));
 
 		ASSERT(g_gui.quest_door_brush);
 		sub_sizer->Add(questDoorButton = newd BrushButton(this, g_gui.quest_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_QUEST_DOOR));
-		questDoorButton->SetToolTip("Quest Door Tool");
+		questDoorButton->SetToolTip(TR("Quest Door Tool"));
 
 		ASSERT(g_gui.hatch_door_brush);
 		sub_sizer->Add(hatchDoorButton = newd BrushButton(this, g_gui.hatch_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_HATCH_DOOR));
-		hatchDoorButton->SetToolTip("Hatch Window Tool");
+		hatchDoorButton->SetToolTip(TR("Hatch Window Tool"));
 
 		ASSERT(g_gui.window_door_brush);
 		sub_sizer->Add(windowDoorButton = newd BrushButton(this, g_gui.window_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_WINDOW_DOOR));
-		windowDoorButton->SetToolTip("Window Tool");
+		windowDoorButton->SetToolTip(TR("Window Tool"));
 
 		// New row
 		size_sizer->Add(sub_sizer);
@@ -166,55 +166,55 @@ void BrushToolPanel::LoadAllContents() {
 
 		ASSERT(g_gui.normal_door_alt_brush);
 		sub_sizer->Add(normalDoorAltButton = newd BrushButton(this, g_gui.normal_door_alt_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_NORMAL_ALT_DOOR));
-		normalDoorAltButton->SetToolTip("Normal Door (alt)");
+		normalDoorAltButton->SetToolTip(TR("Normal Door (alt)"));
 
 		ASSERT(g_gui.archway_door_brush);
 		sub_sizer->Add(archwayDoorButton = newd BrushButton(this, g_gui.archway_door_brush, RENDER_SIZE_32x32, PALETTE_TERRAIN_ARCHWAY_DOOR));
-		archwayDoorButton->SetToolTip("Archway Tool");
+		archwayDoorButton->SetToolTip(TR("Archway Tool"));
 	} else {
 		// Create the tool page with 16x16 icons
 		// Create tool window #1
 
 		ASSERT(g_gui.optional_brush);
 		sub_sizer->Add(optionalBorderButton = newd BrushButton(this, g_gui.optional_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_OPTIONAL_BORDER_TOOL));
-		optionalBorderButton->SetToolTip("Optional Border Tool");
+		optionalBorderButton->SetToolTip(TR("Optional Border Tool"));
 
 		ASSERT(g_gui.eraser);
 		sub_sizer->Add(eraserButton = newd BrushButton(this, g_gui.eraser, RENDER_SIZE_16x16, PALETTE_TERRAIN_ERASER));
-		eraserButton->SetToolTip("Eraser");
+		eraserButton->SetToolTip(TR("Eraser"));
 
 		// sub_sizer->AddSpacer(20);
 		ASSERT(g_gui.normal_door_alt_brush);
 		sub_sizer->Add(normalDoorAltButton = newd BrushButton(this, g_gui.normal_door_alt_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_NORMAL_ALT_DOOR));
-		normalDoorAltButton->SetToolTip("Normal Door (alt)");
+		normalDoorAltButton->SetToolTip(TR("Normal Door (alt)"));
 
 		ASSERT(g_gui.normal_door_brush);
 		sub_sizer->Add(normalDoorButton = newd BrushButton(this, g_gui.normal_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_NORMAL_DOOR));
-		normalDoorButton->SetToolTip("Normal Door Tool");
+		normalDoorButton->SetToolTip(TR("Normal Door Tool"));
 
 		ASSERT(g_gui.locked_door_brush);
 		sub_sizer->Add(lockedDoorButton = newd BrushButton(this, g_gui.locked_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_LOCKED_DOOR));
-		lockedDoorButton->SetToolTip("Locked Door Tool");
+		lockedDoorButton->SetToolTip(TR("Locked Door Tool"));
 
 		ASSERT(g_gui.magic_door_brush);
 		sub_sizer->Add(magicDoorButton = newd BrushButton(this, g_gui.magic_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_MAGIC_DOOR));
-		magicDoorButton->SetToolTip("Magic Door Tool");
+		magicDoorButton->SetToolTip(TR("Magic Door Tool"));
 
 		ASSERT(g_gui.quest_door_brush);
 		sub_sizer->Add(questDoorButton = newd BrushButton(this, g_gui.quest_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_QUEST_DOOR));
-		questDoorButton->SetToolTip("Quest Door Tool");
+		questDoorButton->SetToolTip(TR("Quest Door Tool"));
 
 		ASSERT(g_gui.hatch_door_brush);
 		sub_sizer->Add(hatchDoorButton = newd BrushButton(this, g_gui.hatch_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_HATCH_DOOR));
-		hatchDoorButton->SetToolTip("Hatch Window Tool");
+		hatchDoorButton->SetToolTip(TR("Hatch Window Tool"));
 
 		ASSERT(g_gui.window_door_brush);
 		sub_sizer->Add(windowDoorButton = newd BrushButton(this, g_gui.window_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_WINDOW_DOOR));
-		windowDoorButton->SetToolTip("Window Tool");
+		windowDoorButton->SetToolTip(TR("Window Tool"));
 
 		ASSERT(g_gui.archway_door_brush);
 		sub_sizer->Add(archwayDoorButton = newd BrushButton(this, g_gui.archway_door_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_ARCHWAY_DOOR));
-		archwayDoorButton->SetToolTip("Archway Tool");
+		archwayDoorButton->SetToolTip(TR("Archway Tool"));
 
 		// Next row
 		size_sizer->Add(sub_sizer);
@@ -222,19 +222,19 @@ void BrushToolPanel::LoadAllContents() {
 
 		ASSERT(g_gui.pz_brush);
 		sub_sizer->Add(pzBrushButton = newd BrushButton(this, g_gui.pz_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_PZ_TOOL));
-		pzBrushButton->SetToolTip("PZ Tool");
+		pzBrushButton->SetToolTip(TR("PZ Tool"));
 
 		ASSERT(g_gui.rook_brush);
 		sub_sizer->Add(nopvpBrushButton = newd BrushButton(this, g_gui.rook_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_NOPVP_TOOL));
-		nopvpBrushButton->SetToolTip("NO PVP Tool");
+		nopvpBrushButton->SetToolTip(TR("NO PVP Tool"));
 
 		ASSERT(g_gui.nolog_brush);
 		sub_sizer->Add(nologBrushButton = newd BrushButton(this, g_gui.nolog_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_NOLOGOUT_TOOL));
-		nologBrushButton->SetToolTip("No Logout Tool");
+		nologBrushButton->SetToolTip(TR("No Logout Tool"));
 
 		ASSERT(g_gui.pvp_brush);
 		sub_sizer->Add(pvpzoneBrushButton = newd BrushButton(this, g_gui.pvp_brush, RENDER_SIZE_16x16, PALETTE_TERRAIN_PVPZONE_TOOL));
-		pvpzoneBrushButton->SetToolTip("PVP Zone Tool");
+		pvpzoneBrushButton->SetToolTip(TR("PVP Zone Tool"));
 	}
 
 	sub_sizer->AddSpacer(large_icons ? 42 : 24);
@@ -243,7 +243,7 @@ void BrushToolPanel::LoadAllContents() {
 	checkbox_sub_sizer->AddSpacer(large_icons ? 12 : 3);
 
 	lockDoorCheckbox = newd wxCheckBox(this, PALETTE_TERRAIN_LOCK_DOOR, "Lock door");
-	lockDoorCheckbox->SetToolTip("Prefer to draw \"locked\" variant of selected door brush if applicable.");
+	lockDoorCheckbox->SetToolTip(TR("Prefer to draw \"locked\" variant of selected door brush if applicable."));
 	lockDoorCheckbox->SetValue(g_settings.getInteger(Config::DRAW_LOCKED_DOOR));
 	checkbox_sub_sizer->Add(lockDoorCheckbox);
 

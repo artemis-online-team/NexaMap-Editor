@@ -164,13 +164,25 @@ QuickCommandPalette::QuickCommandPalette(wxWindow* parent, const HotkeyManager& 
 	menuBar_(menuBar) {
 	// A display/search snapshot only. HotkeyManager remains the command registry.
 	for (const auto& [id, info] : hotkeys.GetActionInfo()) {
-		const wxString label = PaletteLabel(info.itemName);
-		if (label.empty() || !menuBar_.HasItem(id)) {
+		const wxString englishLabel = PaletteLabel(info.itemName);
+		if (englishLabel.empty() || !menuBar_.HasItem(id)) {
 			continue;
 		}
-		const wxString category = PaletteLabel(info.category);
+		// Shown in the interface language; the English label stays searchable.
+		const wxString label = TR(englishLabel);
+		const wxString englishCategory = PaletteLabel(info.category);
+		wxString category = englishCategory;
+		if (i18n::IsActive() && !englishCategory.empty()) {
+			category.clear();
+			for (wxString part : wxSplit(englishCategory, '>', '\0')) {
+				part.Trim().Trim(false);
+				category += (category.empty() ? wxString() : wxString(" > ")) + TR(part);
+			}
+		}
+		const wxString help = TR(info.help);
+		const wxString nameField = label == englishLabel ? info.name : info.name + " " + englishLabel;
 		const auto recent = std::find(recentCommands.begin(), recentCommands.end(), id);
-		commands_.push_back({ id, label, category, info.help, hotkeys.GetEffectiveKey(id), { NormalizePaletteQuery(label), NormalizePaletteQuery(info.name), NormalizePaletteQuery(category + " > " + label), NormalizePaletteQuery(category), NormalizePaletteQuery(info.help) }, recent == recentCommands.end() ? std::numeric_limits<size_t>::max() : static_cast<size_t>(recent - recentCommands.begin()), menuBar_.IsItemEnabled(id) });
+		commands_.push_back({ id, label, category, help, hotkeys.GetEffectiveKey(id), { NormalizePaletteQuery(label), NormalizePaletteQuery(nameField), NormalizePaletteQuery(category + " > " + label), NormalizePaletteQuery(category), NormalizePaletteQuery(help) }, recent == recentCommands.end() ? std::numeric_limits<size_t>::max() : static_cast<size_t>(recent - recentCommands.begin()), menuBar_.IsItemEnabled(id) });
 	}
 
 	const int margin = FromDIP(12);
@@ -179,7 +191,7 @@ QuickCommandPalette::QuickCommandPalette(wxWindow* parent, const HotkeyManager& 
 	prompt_ = new wxStaticText(this, wxID_ANY, ">");
 	prompt_->SetFont(GetFont().Bold());
 	search_ = new wxTextCtrl(this, wxID_ANY);
-	search_->SetHint("Search commands...");
+	search_->SetHint(TR("Search commands..."));
 	search_->SetName("Search commands");
 	searchSizer->Add(prompt_, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
 	searchSizer->Add(search_, 1, wxEXPAND);
@@ -313,7 +325,7 @@ void QuickCommandPalette::FilterCommands() {
 		results_->EnsureVisible(0);
 	}
 	const bool hasRecent = showRecent_ && !matches_.empty() && commands_[matches_.front().commandIndex].recentOrder != std::numeric_limits<size_t>::max();
-	summary_->SetLabel(matches_.empty() ? wxString("No matching commands") : wxString::Format("%zu commands", matches_.size()) + (hasRecent ? "  /  Recent first" : ""));
+	summary_->SetLabel(matches_.empty() ? TR("No matching commands") : wxString::Format(TR("%zu commands"), matches_.size()) + (hasRecent ? TR("  /  Recent first") : wxString()));
 	results_->Refresh();
 	UpdateDescription();
 }
@@ -347,7 +359,7 @@ void QuickCommandPalette::UpdateDescription() {
 		description_->SetLabel(context + "\n" + help);
 		description_->SetToolTip(context + "\n" + help + (command->hotkey.empty() ? wxString() : "\n" + command->hotkey));
 	} else {
-		description_->SetLabel("Try a command name, category, or description.");
+		description_->SetLabel(TR("Try a command name, category, or description."));
 		description_->UnsetToolTip();
 	}
 }

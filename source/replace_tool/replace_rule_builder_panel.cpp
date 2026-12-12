@@ -266,7 +266,7 @@ void ReplaceRuleBuilderPanel::NotifyChanged() {
 
 void ReplaceRuleBuilderPanel::UpdateValidationStatus() {
 	if (editor.GetRules().empty()) {
-		validationLabel->SetLabel("No rules");
+		validationLabel->SetLabel(TR("No rules"));
 		validationLabel->SetForegroundColour(Theme::Get(Theme::Role::TextSubtle));
 		saveButton->Enable(false);
 		return;

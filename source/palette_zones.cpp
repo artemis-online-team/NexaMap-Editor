@@ -276,7 +276,7 @@ bool ZonesPalettePanel::activateZone(unsigned int zoneId, bool eraseMode, bool s
 void ZonesPalettePanel::updateActiveZoneDisplay() {
 	const unsigned int activeZoneId = g_gui.zone_brush->getZone();
 	if (!map || activeZoneId == 0 || !map->zones.hasZone(activeZoneId)) {
-		active_zone_label->SetLabel("Active Zone: None");
+		active_zone_label->SetLabel(TR("Active Zone: None"));
 		Layout();
 		return;
 	}
@@ -767,7 +767,7 @@ void ZonesPalettePanel::OnClickExportZone(wxCommandEvent&) {
 		return;
 	}
 
-	wxFileDialog dialog(this, "Export Zones", "", "", "XML files (*.xml)|*.xml", wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+	wxFileDialog dialog(this, TR("Export Zones"), "", "", TR("XML files (*.xml)|*.xml"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}
@@ -792,7 +792,7 @@ void ZonesPalettePanel::OnClickImportZone(wxCommandEvent&) {
 		return;
 	}
 
-	wxFileDialog dialog(this, "Import Zones", "", "", "XML files (*.xml)|*.xml", wxFD_OPEN | wxFD_FILE_MUST_EXIST);
+	wxFileDialog dialog(this, TR("Import Zones"), "", "", TR("XML files (*.xml)|*.xml"), wxFD_OPEN | wxFD_FILE_MUST_EXIST);
 	if (dialog.ShowModal() != wxID_OK) {
 		return;
 	}

@@ -63,13 +63,13 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	fileGrid->AddGrowableCol(1, 1);
 	fileGrid->Add(newd wxStaticText(fileBox->GetStaticBox(), wxID_ANY, "Source OTBM:"), 0, wxALIGN_CENTER_VERTICAL);
 	sourcePicker = newd wxFilePickerCtrl(
-		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, "Select the source OTBM map", "OpenTibia Binary Map (*.otbm)|*.otbm",
+		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, TR("Select the source OTBM map"), TR("OpenTibia Binary Map (*.otbm)|*.otbm"),
 		wxDefaultPosition, wxDefaultSize, wxFLP_OPEN | wxFLP_FILE_MUST_EXIST | wxFLP_USE_TEXTCTRL
 	);
 	fileGrid->Add(sourcePicker, 1, wxEXPAND);
 	fileGrid->Add(newd wxStaticText(fileBox->GetStaticBox(), wxID_ANY, "Destination:"), 0, wxALIGN_CENTER_VERTICAL);
 	destinationPicker = newd wxFilePickerCtrl(
-		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, "Select the output OTBM map", "OpenTibia Binary Map (*.otbm)|*.otbm",
+		fileBox->GetStaticBox(), wxID_ANY, wxEmptyString, TR("Select the output OTBM map"), TR("OpenTibia Binary Map (*.otbm)|*.otbm"),
 		wxDefaultPosition, wxDefaultSize, wxFLP_SAVE | wxFLP_OVERWRITE_PROMPT | wxFLP_USE_TEXTCTRL
 	);
 	fileGrid->Add(destinationPicker, 1, wxEXPAND);
@@ -94,13 +94,13 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	versionBox->Add(targetVersionChoice, 1, wxALIGN_CENTER_VERTICAL);
 	topSizer->Add(versionBox, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
-	wxString directions[] = { "Server ID -> Client ID", "Client ID -> Server ID" };
+	wxString directions[] = { TR("Server ID -> Client ID"), TR("Client ID -> Server ID") };
 	directionChoice = newd wxRadioBox(this, wxID_ANY, "Direction", wxDefaultPosition, wxDefaultSize, 2, directions, 1, wxRA_SPECIFY_COLS);
 	directionChoice->SetSelection(0);
 	topSizer->Add(directionChoice, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 
 	auto* performanceBox = newd wxStaticBoxSizer(wxVERTICAL, this, "Performance");
-	wxString processingModes[] = { "Automatic", "Custom" };
+	wxString processingModes[] = { TR("Automatic"), TR("Custom") };
 	processingModeChoice = newd wxRadioBox(performanceBox->GetStaticBox(), wxID_ANY, "Processing mode", wxDefaultPosition, wxDefaultSize, 2, processingModes, 1, wxRA_SPECIFY_COLS);
 	processingModeChoice->SetSelection(0);
 	performanceBox->Add(processingModeChoice, 0, wxEXPAND | wxALL, 8);
@@ -148,7 +148,7 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	wxSizer* buttons = CreateSeparatedButtonSizer(wxOK | wxCANCEL);
 	if (buttons) {
 		if (wxWindow* confirm = FindWindow(wxID_OK)) {
-			confirm->SetLabel("Convert and validate");
+			confirm->SetLabel(TR("Convert and validate"));
 		}
 		topSizer->Add(buttons, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
 	}

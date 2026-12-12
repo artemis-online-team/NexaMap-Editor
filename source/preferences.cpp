@@ -74,7 +74,7 @@ wxNotebookPage* PreferencesWindow::CreateGeneralPage() {
 
 	show_welcome_dialog_chkbox = newd wxCheckBox(general_page, wxID_ANY, "Show welcome dialog on startup");
 	show_welcome_dialog_chkbox->SetValue(g_settings.getInteger(Config::WELCOME_DIALOG) == 1);
-	show_welcome_dialog_chkbox->SetToolTip("Show welcome dialog when starting the editor.");
+	show_welcome_dialog_chkbox->SetToolTip(TR("Show welcome dialog when starting the editor."));
 	sizer->Add(show_welcome_dialog_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	always_make_backup_chkbox = newd wxCheckBox(general_page, wxID_ANY, "Always make map backup");
@@ -83,17 +83,17 @@ wxNotebookPage* PreferencesWindow::CreateGeneralPage() {
 
 	only_one_instance_chkbox = newd wxCheckBox(general_page, wxID_ANY, "Open all maps in the same instance");
 	only_one_instance_chkbox->SetValue(g_settings.getInteger(Config::ONLY_ONE_INSTANCE) == 1);
-	only_one_instance_chkbox->SetToolTip("When checked, maps opened using the shell will all be opened in the same instance.");
+	only_one_instance_chkbox->SetToolTip(TR("When checked, maps opened using the shell will all be opened in the same instance."));
 	sizer->Add(only_one_instance_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	diagnostic_log_chkbox = newd wxCheckBox(general_page, wxID_ANY, "Write diagnostic log (nexamap.log)");
 	diagnostic_log_chkbox->SetValue(g_settings.getBoolean(Config::ENABLE_DIAGNOSTIC_LOG));
-	diagnostic_log_chkbox->SetToolTip("Save console and crash information in nexamap.log next to the executable (or Local AppData/NexaMap/logs if the folder is read-only). Restart required.");
+	diagnostic_log_chkbox->SetToolTip(TR("Save console and crash information in nexamap.log next to the executable (or Local AppData/NexaMap/logs if the folder is read-only). Restart required."));
 	sizer->Add(diagnostic_log_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	enable_tileset_editing_chkbox = newd wxCheckBox(general_page, wxID_ANY, "Enable tileset editing");
 	enable_tileset_editing_chkbox->SetValue(g_settings.getInteger(Config::SHOW_TILESET_EDITOR) == 1);
-	enable_tileset_editing_chkbox->SetToolTip("Show tileset editing options.");
+	enable_tileset_editing_chkbox->SetToolTip(TR("Show tileset editing options."));
 	sizer->Add(enable_tileset_editing_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	sizer->AddSpacer(10);
@@ -147,61 +147,61 @@ wxNotebookPage* PreferencesWindow::CreateEditorPage() {
 
 	group_actions_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Group same-type actions");
 	group_actions_chkbox->SetValue(g_settings.getBoolean(Config::GROUP_ACTIONS));
-	group_actions_chkbox->SetToolTip("This will group actions of the same type (drawing, selection..) when several take place in consecutive order.");
+	group_actions_chkbox->SetToolTip(TR("This will group actions of the same type (drawing, selection..) when several take place in consecutive order."));
 	sizer->Add(group_actions_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	duplicate_id_warn_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Warn for duplicate IDs");
 	duplicate_id_warn_chkbox->SetValue(g_settings.getBoolean(Config::WARN_FOR_DUPLICATE_ID));
-	duplicate_id_warn_chkbox->SetToolTip("Warns for most kinds of duplicate IDs.");
+	duplicate_id_warn_chkbox->SetToolTip(TR("Warns for most kinds of duplicate IDs."));
 	sizer->Add(duplicate_id_warn_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	house_remove_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "House brush removes items");
 	house_remove_chkbox->SetValue(g_settings.getBoolean(Config::HOUSE_BRUSH_REMOVE_ITEMS));
-	house_remove_chkbox->SetToolTip("When this option is checked, the house brush will automaticly remove items that will respawn every time the map is loaded.");
+	house_remove_chkbox->SetToolTip(TR("When this option is checked, the house brush will automaticly remove items that will respawn every time the map is loaded."));
 	sizer->Add(house_remove_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	auto_assign_doors_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Auto-assign door ids");
 	auto_assign_doors_chkbox->SetValue(g_settings.getBoolean(Config::AUTO_ASSIGN_DOORID));
-	auto_assign_doors_chkbox->SetToolTip("This will auto-assign unique door ids to all doors placed with the door brush (or doors painted over with the house brush).\nDoes NOT affect doors placed using the RAW palette.");
+	auto_assign_doors_chkbox->SetToolTip(TR("This will auto-assign unique door ids to all doors placed with the door brush (or doors painted over with the house brush).\nDoes NOT affect doors placed using the RAW palette."));
 	sizer->Add(auto_assign_doors_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	doodad_erase_same_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Doodad brush only erases same");
 	doodad_erase_same_chkbox->SetValue(g_settings.getBoolean(Config::DOODAD_BRUSH_ERASE_LIKE));
-	doodad_erase_same_chkbox->SetToolTip("The doodad brush will only erase items that belongs to the current brush.");
+	doodad_erase_same_chkbox->SetToolTip(TR("The doodad brush will only erase items that belongs to the current brush."));
 	sizer->Add(doodad_erase_same_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	eraser_leave_unique_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Eraser leaves unique items");
 	eraser_leave_unique_chkbox->SetValue(g_settings.getBoolean(Config::ERASER_LEAVE_UNIQUE));
-	eraser_leave_unique_chkbox->SetToolTip("The eraser will leave containers with items in them, items with unique or action id and items.");
+	eraser_leave_unique_chkbox->SetToolTip(TR("The eraser will leave containers with items in them, items with unique or action id and items."));
 	sizer->Add(eraser_leave_unique_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	auto_create_spawn_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Auto create spawn when placing creature");
 	auto_create_spawn_chkbox->SetValue(g_settings.getBoolean(Config::AUTO_CREATE_SPAWN));
-	auto_create_spawn_chkbox->SetToolTip("When this option is checked, you can place creatures without placing a spawn manually, the spawn will be place automatically.");
+	auto_create_spawn_chkbox->SetToolTip(TR("When this option is checked, you can place creatures without placing a spawn manually, the spawn will be place automatically."));
 	sizer->Add(auto_create_spawn_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	allow_multiple_orderitems_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Prevent toporder conflict");
 	allow_multiple_orderitems_chkbox->SetValue(g_settings.getBoolean(Config::RAW_LIKE_SIMONE));
-	allow_multiple_orderitems_chkbox->SetToolTip("When this option is checked, you can not place several items with the same toporder on one tile using a RAW Brush.");
+	allow_multiple_orderitems_chkbox->SetToolTip(TR("When this option is checked, you can not place several items with the same toporder on one tile using a RAW Brush."));
 	sizer->Add(allow_multiple_orderitems_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	sizer->AddSpacer(10);
 
 	merge_move_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Use merge move");
 	merge_move_chkbox->SetValue(g_settings.getBoolean(Config::MERGE_MOVE));
-	merge_move_chkbox->SetToolTip("Moved tiles won't replace already placed tiles.");
+	merge_move_chkbox->SetToolTip(TR("Moved tiles won't replace already placed tiles."));
 	sizer->Add(merge_move_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	merge_paste_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Use merge paste");
 	merge_paste_chkbox->SetValue(g_settings.getBoolean(Config::MERGE_PASTE));
-	merge_paste_chkbox->SetToolTip("Pasted tiles won't replace already placed tiles.");
+	merge_paste_chkbox->SetToolTip(TR("Pasted tiles won't replace already placed tiles."));
 	sizer->Add(merge_paste_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	sizer->AddSpacer(10);
 
 	dragon_souls_otbm_count_uint16_chkbox = newd wxCheckBox(editor_page, wxID_ANY, "Dragon Souls map compatibility (16-bit item count/subtype)");
 	dragon_souls_otbm_count_uint16_chkbox->SetValue(g_settings.getBoolean(Config::DRAGON_SOULS_OTBM_COUNT_UINT16));
-	dragon_souls_otbm_count_uint16_chkbox->SetToolTip("Enable before opening or saving Dragon Souls maps. Leave disabled for standard OTBM maps.");
+	dragon_souls_otbm_count_uint16_chkbox->SetToolTip(TR("Enable before opening or saving Dragon Souls maps. Leave disabled for standard OTBM maps."));
 	sizer->Add(dragon_souls_otbm_count_uint16_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	editor_page->SetSizerAndFit(sizer);
@@ -247,9 +247,9 @@ wxNotebookPage* PreferencesWindow::CreateGraphicsPage() {
 
 	// Icon background color
 	icon_background_choice = newd wxChoice(graphics_page, wxID_ANY);
-	icon_background_choice->Append("Black background");
-	icon_background_choice->Append("Gray background");
-	icon_background_choice->Append("White background");
+	icon_background_choice->Append(TR("Black background"));
+	icon_background_choice->Append(TR("Gray background"));
+	icon_background_choice->Append(TR("White background"));
 	if (g_settings.getInteger(Config::ICON_BACKGROUND) == 255) {
 		icon_background_choice->SetSelection(2);
 	} else if (g_settings.getInteger(Config::ICON_BACKGROUND) == 88) {
@@ -263,9 +263,9 @@ wxNotebookPage* PreferencesWindow::CreateGraphicsPage() {
 	SetWindowToolTip(icon_background_choice, tmp, "This will change the background color on icons in all windows.");
 
 	post_process_choice = newd wxChoice(graphics_page, wxID_ANY);
-	post_process_choice->Append("Off");
-	post_process_choice->Append("Sharpen");
-	post_process_choice->Append("Retro scanlines");
+	post_process_choice->Append(TR("Off"));
+	post_process_choice->Append(TR("Sharpen"));
+	post_process_choice->Append(TR("Retro scanlines"));
 	post_process_choice->SetSelection(std::clamp(g_settings.getInteger(Config::POST_PROCESS_EFFECT), 0, 2));
 	subsizer->Add(tmp = newd wxStaticText(graphics_page, wxID_ANY, "Post-process effect: "), 0);
 	subsizer->Add(post_process_choice, 0);
@@ -380,9 +380,9 @@ wxChoice* PreferencesWindow::AddPaletteStyleChoice(wxWindow* parent, wxSizer* si
 	auto* choice = newd wxChoice(parent, wxID_ANY);
 	sizer->Add(choice, 0);
 
-	choice->Append("Large Icons");
-	choice->Append("Small Icons");
-	choice->Append("Listbox with Icons");
+	choice->Append(TR("Large Icons"));
+	choice->Append(TR("Small Icons"));
+	choice->Append(TR("Listbox with Icons"));
 
 	text->SetToolTip(description);
 	choice->SetToolTip(description);
@@ -416,9 +416,9 @@ wxNotebookPage* PreferencesWindow::CreateUIPage() {
 	theme_sizer->AddGrowableCol(1);
 	auto* theme_label = newd wxStaticText(ui_page, wxID_ANY, "Theme:");
 	theme_choice = newd wxChoice(ui_page, wxID_ANY);
-	theme_choice->Append("System Default");
-	theme_choice->Append("Dark");
-	theme_choice->Append("Light");
+	theme_choice->Append(TR("System Default"));
+	theme_choice->Append(TR("Dark"));
+	theme_choice->Append(TR("Light"));
 	const int current_theme = g_settings.getInteger(Config::THEME);
 	theme_choice->SetSelection(current_theme >= 0 && current_theme <= 2 ? current_theme : 0);
 	const wxString theme_tooltip = "Apply the system theme or force the editor into a specific dark or light appearance. Restart required.";
@@ -502,17 +502,17 @@ wxNotebookPage* PreferencesWindow::CreateUIPage() {
 
 	switch_mousebtn_chkbox = newd wxCheckBox(ui_page, wxID_ANY, "Switch mousebuttons");
 	switch_mousebtn_chkbox->SetValue(g_settings.getBoolean(Config::SWITCH_MOUSEBUTTONS));
-	switch_mousebtn_chkbox->SetToolTip("Switches the right and center mouse button.");
+	switch_mousebtn_chkbox->SetToolTip(TR("Switches the right and center mouse button."));
 	sizer->Add(switch_mousebtn_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	doubleclick_properties_chkbox = newd wxCheckBox(ui_page, wxID_ANY, "Double click for properties");
 	doubleclick_properties_chkbox->SetValue(g_settings.getBoolean(Config::DOUBLECLICK_PROPERTIES));
-	doubleclick_properties_chkbox->SetToolTip("Double clicking on a tile will bring up the properties menu for the top item.");
+	doubleclick_properties_chkbox->SetToolTip(TR("Double clicking on a tile will bring up the properties menu for the top item."));
 	sizer->Add(doubleclick_properties_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	inversed_scroll_chkbox = newd wxCheckBox(ui_page, wxID_ANY, "Use inversed scroll");
 	inversed_scroll_chkbox->SetValue(g_settings.getFloat(Config::SCROLL_SPEED) < 0);
-	inversed_scroll_chkbox->SetToolTip("When this checkbox is checked, dragging the map using the center mouse button will be inversed (default RTS behaviour).");
+	inversed_scroll_chkbox->SetToolTip(TR("When this checkbox is checked, dragging the map using the center mouse button will be inversed (default RTS behaviour)."));
 	sizer->Add(inversed_scroll_chkbox, 0, wxLEFT | wxTOP, 5);
 
 	sizer->AddSpacer(10);
@@ -521,14 +521,14 @@ wxNotebookPage* PreferencesWindow::CreateUIPage() {
 
 	auto true_scrollspeed = int(std::abs(g_settings.getFloat(Config::SCROLL_SPEED)) * 10);
 	scroll_speed_slider = newd wxSlider(ui_page, wxID_ANY, true_scrollspeed, 1, max(true_scrollspeed, 100));
-	scroll_speed_slider->SetToolTip("This controls how fast the map will scroll when you hold down the center mouse button and move it around.");
+	scroll_speed_slider->SetToolTip(TR("This controls how fast the map will scroll when you hold down the center mouse button and move it around."));
 	sizer->Add(scroll_speed_slider, 0, wxEXPAND, 5);
 
 	sizer->Add(newd wxStaticText(ui_page, wxID_ANY, "Zoom speed: "), 0, wxLEFT | wxTOP, 5);
 
 	auto true_zoomspeed = int(g_settings.getFloat(Config::ZOOM_SPEED) * 10);
 	zoom_speed_slider = newd wxSlider(ui_page, wxID_ANY, true_zoomspeed, 1, max(true_zoomspeed, 100));
-	zoom_speed_slider->SetToolTip("This controls how fast you will zoom when you scroll the center mouse button.");
+	zoom_speed_slider->SetToolTip(TR("This controls how fast you will zoom when you scroll the center mouse button."));
 	sizer->Add(zoom_speed_slider, 0, wxEXPAND, 5);
 
 	ui_page->SetSizerAndFit(sizer);
@@ -558,7 +558,7 @@ wxNotebookPage* PreferencesWindow::CreateClientPage() {
 	// Check file sigs checkbox
 	check_sigs_chkbox = newd wxCheckBox(client_page, wxID_ANY, "Check file signatures");
 	check_sigs_chkbox->SetValue(g_settings.getBoolean(Config::CHECK_SIGNATURES));
-	check_sigs_chkbox->SetToolTip("When this option is not checked, the editor will load any OTB/DAT/SPR combination without complaints. This may cause graphics bugs.");
+	check_sigs_chkbox->SetToolTip(TR("When this option is not checked, the editor will load any OTB/DAT/SPR combination without complaints. This may cause graphics bugs."));
 	options_sizer->Add(check_sigs_chkbox, 0, wxLEFT | wxRIGHT | wxTOP, 5);
 
 	// Add the grid sizer
@@ -615,7 +615,7 @@ wxNotebookPage* PreferencesWindow::CreateClientPage() {
 		client_list_window,
 		wxID_ANY,
 		ClientAssets::getPath(),
-		"Select a CipSoft/Crystal client root or an OTC root",
+		TR("Select a CipSoft/Crystal client root or an OTC root"),
 		wxDefaultPosition,
 		wxDefaultSize,
 		wxDIRP_USE_TEXTCTRL | wxDIRP_DIR_MUST_EXIST
