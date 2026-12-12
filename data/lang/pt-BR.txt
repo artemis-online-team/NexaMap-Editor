@@ -396,7 +396,7 @@ Error	Erro
 Item does not exist.	O item não existe.
 NexaMap - Diagnostic Console	NexaMap - Console de diagnóstico
 Editor Crashed	Falha do editor
-IMPORTANT! THE EDITOR CRASHED WHILE SAVING!\n\nDo you want to recover the lost map? (it will be opened immediately):\n	Importante! O editor falhou durante o salvamento!\n\nDeseja recuperar o mapa perdido? (Ele será aberto imediatamente):\n
+~IMPORTANT! THE EDITOR CRASHED WHILE SAVING!\n\nDo you want to recover the lost map? (it will be opened immediately):\n	IMPORTANTE! O EDITOR TRAVOU ENQUANTO SALVAVA!\n\nQuer recuperar o mapa perdido? (ele será aberto na hora):\n
 Welcome to 	Boas-vindas ao 
 Export tileset	Exportar tileset
 Do you want to export your tileset changes before exiting?	Deseja exportar as alterações no tileset antes de sair?
@@ -1336,7 +1336,7 @@ Unknown type of tile node	Tipo de nó de tile desconhecido
 OTBM parsing total	Tempo total de leitura do OTBM
 Could not read root node.	Não foi possível ler o nó raiz.
 Map error	Erro no mapa
-The loaded map appears to be a OTBM format that is not supported by the editor.Do you still want to attempt to load the map?	O mapa parece usar um formato OTBM incompatível com o editor. Ainda deseja tentar carregá-lo?
+The loaded map appears to be a OTBM format that is not supported by the editor.Do you still want to attempt to load the map?	O mapa carregado parece estar num formato OTBM que o editor não suporta. Quer tentar carregar o mapa mesmo assim?
 Unsupported or damaged map version	Versão de mapa incompatível ou corrompida
 Unsupported OTBM version, could not load map	Versão do OTBM incompatível. Não foi possível carregar o mapa
 The loaded map appears to be a items.otb format that deviates from the items.otb loaded by the editor. Do you still want to attempt to load the map?	O mapa parece usar um formato de items.otb diferente do que está carregado no editor. Ainda deseja tentar carregá-lo?
@@ -1662,7 +1662,7 @@ Size 7	Tamanho 7
 Converting map ...	Convertendo mapa ...
 Removing invalid tiles...	Removendo tiles inválidos...
 Converting house tiles...	Convertendo tiles de casas...
-The map has never been saved. Please save it first to create a backup.\n\nWould you like to save now?	Salve o mapa antes de criar um backup.\n\nDeseja salvar agora?
+The map has never been saved. Please save it first to create a backup.\n\nWould you like to save now?	O mapa ainda não foi salvo. Salve-o primeiro para criar um backup.\n\nQuer salvar agora?
 Backup — Map Not Saved	Backup — Mapa ainda sem salvar
 Save Map Before Backup	Salvar mapa antes do backup
 OTBM files (*.otbm)|*.otbm	Arquivos OTBM (*.otbm)|*.otbm
@@ -2033,7 +2033,7 @@ Conversion complete.	Conversão concluída.
 Conversion stopped because the configured operation could not allocate enough memory.	A conversão parou porque a operação não conseguiu alocar memória suficiente.
 Conversion stopped because an allocation request exceeded the supported size.	A conversão parou porque uma alocação solicitada excedeu o tamanho permitido.
 Native OTBM Item ID Converter	Conversor nativo de IDs de itens OTBM
-Convert every ground, item and nested container ID using the embedded native C++ mapping. The source is never modified. Output is staged, reopened and structurally validated before commit.	Converter os IDs de chão, itens e contêineres aninhados com o mapeamento nativo integrado em C++. A origem é preservada. A saída temporária é reaberta e validada antes de ser gravada no destino.
+Convert every ground, item and nested container ID using the embedded native C++ mapping. The source is never modified. Output is staged, reopened and structurally validated before commit.	Converte o ID de todo chão, item e item dentro de contêiner usando o mapeamento nativo embutido. O arquivo de origem nunca é alterado: a saída é preparada à parte, reaberta e validada antes de ser gravada.
 Files	Arquivos
 Source OTBM:	OTBM de origem:
 Select the source OTBM map	Selecione o mapa OTBM de origem
@@ -2050,7 +2050,7 @@ Automatic mode chooses safe values from available CPU, memory, process architect
 ~Custom mode accepts whole values from 1 to 	O modo personalizado aceita valores inteiros de 1 a 
 ~ GB on this 	 GB nesta versão de 
 ~ build. Memory is a limit, not a preallocation.	 do editor. A memória informada é o limite de uso.
-~ The smaller maximum is required by the 32-bit process address space.	 O máximo é menor devido ao espaço de endereçamento de processos de 32 bits.
+ The smaller maximum is required by the 32-bit process address space.	 O máximo menor é exigido pelo espaço de endereços de um processo de 32 bits.
 ~Embedded mapping: 	Mapeamento integrado: 
 ~ forward pairs, 	 pares no sentido direto, 
 ~ unique client IDs, 	 IDs de cliente únicos, 
@@ -2508,7 +2508,7 @@ Backup retention count	Quantidade de backups a manter
 Local / LAN / VPN addresses	Endereços locais, LAN e VPN
 Use the same NexaMap build and client/item definitions on every PC.\nSame PC: 127.0.0.1. LAN: host IPv4. VPN: host VPN IP.\nDirect Internet: configure firewall, NAT and port forwarding.\nThe host starts listening after OK. Password authentication does not encrypt map/chat traffic.	Use a mesma compilação do NexaMap e as mesmas definições de cliente e itens em todos os PCs.\nMesmo PC: 127.0.0.1. LAN: IPv4 do host. VPN: IP do host na VPN.\nInternet direta: configure o firewall, o NAT e o encaminhamento de portas.\nO anfitrião começa a escutar após clicar em OK. A senha autentica a sessão. Os dados do mapa e do bate-papo trafegam sem criptografia.
 NexaMap Multiplayer	Multiplayer do NexaMap
-~ (same PC only)	 (somente neste PC)
+ (same PC only)	 (só neste PC)
 Copy connection address	Copiar endereço de conexão
 Listening port: %u	Porta de escuta: %u
 Backup now	Fazer backup agora
@@ -2691,11 +2691,11 @@ Brush Size	Tamanho do pincel
 Use custom thickness	Usar espessura personalizada
 Brush Thickness	Espessura do pincel
 Spawntime	Tempo de spawn
-Place Creature	Criatura
-Place Spawn	Spawn
+Place Creature	Colocar criatura
+Place Spawn	Colocar spawn
 Spawn density %	Densidade de spawn %
 Default weight %	Peso padrão %
-Search name	Buscar por nome
+Search name	Buscar nome
 search name	buscar por nome
 Favorites grid	Grade de favoritos
 No matching favorites.\nRight-click a brush or map item\nto add it here.	Nenhum favorito encontrado.\nClique com o botão direito em um pincel ou item do mapa\npara adicioná-lo aqui.
@@ -3514,8 +3514,8 @@ Spawn conversion complete	Conversão de spawns concluída
 Map and spawn format for Save As	Formato do mapa e dos spawns para Salvar como
 Export Spawns	Exportar spawns
 Source format:	Formato de origem:
-ClientIDs in memory	ClientIDs em memória
-Server IDs in memory	Server IDs em memória
+ClientIDs in memory	ClientIDs na memória
+Server IDs in memory	Server IDs na memória
 Target format:	Formato de destino:
 TFS 1.8 / protocol 8.60 (one *-spawn.xml)	TFS 1.8 / protocolo 8.60 (um arquivo *-spawn.xml)
 Canary / Crystal 11.x (separate *-monster.xml and *-npc.xml)	Canary / Crystal 11.x (*-monster.xml e *-npc.xml separados)
@@ -3546,7 +3546,7 @@ Monster and NPC output files must be different.	Os arquivos de saída de monstro
 Invalid spawn filenames	Nomes de arquivos de spawns inválidos
 ~The following spawn file(s) already exist:	Os seguintes arquivos de spawns já existem:
 Confirm overwrite	Confirmar substituição
-Item ID conversion found %llu unmapped and %llu ambiguous occurrence(s).\nUnmapped IDs remain unchanged; ambiguous IDs use the preferred candidate.\n\nContinue?	A conversão de IDs de itens encontrou %llu ocorrências sem mapeamento e %llu ambíguas.\nOs IDs sem mapeamento serão preservados. Os ambíguos usarão o candidato preferido.\n\nDeseja continuar?
+Item ID conversion found %llu unmapped and %llu ambiguous occurrence(s).\nUnmapped IDs remain unchanged; ambiguous IDs use the preferred candidate.\n\nContinue?	A conversão de IDs de itens encontrou %llu ocorrência(s) sem correspondência e %llu ambígua(s).\nIDs sem correspondência ficam como estão; IDs ambíguos usam o candidato preferido.\n\nContinuar?
 Confirm item ID conversion	Confirmar conversão de IDs de itens
 Additional warnings were omitted to keep the report responsive.	Avisos adicionais foram omitidos para manter o relatório responsivo.
 ~: spawn area is missing centerx, centery or centerz and was skipped.	: a área de spawn está sem centerx, centery ou centerz e foi ignorada.
@@ -3909,6 +3909,39 @@ Add: 	Adicionar:
  (Item)	 (item)
  (Brush)	 (pincel)
 Creature: 	Criatura: 
+Terrain Palette Style:	Estilo da paleta de terreno:
+Collections Palette Style:	Estilo da paleta de coleções:
+Doodad Palette Style:	Estilo da paleta de decoração:
+Item Palette Style:	Estilo da paleta de itens:
+RAW Palette Style:	Estilo da paleta RAW:
+Use texture managment	Usar gerenciamento de texturas
+Texture clean interval: 	Intervalo de limpeza de texturas: 
+Texture longevity: 	Tempo de vida das texturas: 
+Texture clean threshold: 	Limite para limpar texturas: 
+Software clean threshold: 	Limite para limpar ícones: 
+Software clean amount: 	Ícones liberados por limpeza: 
+This controls how often the editor tries to free hardware texture resources.	Define com que frequência o editor tenta liberar as texturas da placa de vídeo.
+This controls for how long (in seconds) that the editor will keep textures in memory before it cleans them up.	Define por quanto tempo (em segundos) o editor mantém as texturas na memória antes de liberá-las.
+This controls how many textures the editor will hold in memory before it attempts to clean up old textures. However, an infinite amount MIGHT be loaded.	Define quantas texturas o editor mantém na memória antes de tentar liberar as antigas. Mesmo assim, uma quantidade ilimitada PODE ser carregada.
+This controls how many GUI sprites (icons) the editor will hold in memory at the same time.	Define quantos ícones da interface o editor mantém na memória ao mesmo tempo.
+How many sprites the editor will free at once when the limit is exceeded.	Quantos ícones o editor libera de uma vez quando o limite é ultrapassado.
+Description must be shorter than 127 characters.	A descrição precisa ter menos de 127 caracteres.
+~This will remove 	Isto vai remover 
+Target: 	Destino: 
+Summary: %llu spawn areas, %llu monsters and %llu NPCs.	Resumo: %llu áreas de spawn, %llu monstros e %llu NPCs.
+Item ID conversion: %llu item occurrences scanned, %llu IDs changed, %llu without a mapping and %llu ambiguous.	Conversão de IDs de itens: %llu ocorrências verificadas, %llu IDs alterados, %llu sem correspondência e %llu ambíguos.
+Warning: IDs without a mapping remain unchanged.	Aviso: IDs sem correspondência ficam como estão.
+Warning: ambiguous ClientID mappings use the preferred server candidate.	Aviso: ClientIDs ambíguos usam o candidato de servidor preferido.
+Item IDs already use the target ID space; no conversion is needed.	Os IDs dos itens já estão no espaço de IDs do destino; não é preciso converter.
+Warning: %llu respawn value(s) below 10 seconds will be adjusted to the TFS minimum.	Aviso: %llu tempo(s) de respawn abaixo de 10 segundos serão ajustados para o mínimo do TFS.
+Weighted alternatives will be written as Crystal weights.	As alternativas com peso serão gravadas como pesos do Crystal.
+Weighted alternatives will be converted to TFS chance sets.	As alternativas com peso serão convertidas em conjuntos de chance do TFS.
+The generated XML is reopened and compared before the operation is accepted.	O XML gerado é reaberto e comparado antes de a operação ser aceita.
+Custom mode accepts whole values from 1 to %d GB on this %s build. Memory is a limit, not a preallocation.	O modo personalizado aceita valores inteiros de 1 a %d GB nesta compilação de %s. A memória é um limite, não uma reserva antecipada.
+Embedded mapping: %llu forward pairs, %llu unique client IDs, %llu ambiguous client IDs. No external runtime or scripts are used.	Mapeamento integrado: %llu pares diretos, %llu client IDs únicos, %llu client IDs ambíguos. Nenhum programa ou script externo é usado.
+Doors/Keys	Portas/chaves
+Special	Especial
+Decoration	Decoração
 
 # ---- iguais em portugues (servem so para a volta ao ingles) ----
 RAW	RAW

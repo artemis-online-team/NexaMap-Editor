@@ -68,7 +68,7 @@ bool PromptAndSaveTerrainFromSelection(wxWindow* parent) {
 	}
 
 	RefreshSavedTerrainPalettes();
-	g_gui.SetStatusText(wxString::Format("Saved terrain stamp \"%s\" (%zu tiles).", wxstr(name), stamp.tileCount()));
+	g_gui.SetStatusText(wxString::Format(TR("Saved terrain stamp \"%s\" (%zu tiles)."), wxstr(name), stamp.tileCount()));
 	g_gui.SelectPalettePage(TILESET_SAVED_TERRAIN);
 	return true;
 }
@@ -225,7 +225,7 @@ bool PlaceSavedTerrain(wxWindow* parent, const wxString& name) {
 	if (stamp.clientVersion != -1 && stamp.clientVersion != g_gui.GetCurrentVersionID()) {
 		const int answer = TRMessageBox(
 			wxString::Format(
-				"This stamp was saved for client version %d, current is %d.\nPlace anyway?",
+				TR("This stamp was saved for client version %d, current is %d.\nPlace anyway?"),
 				stamp.clientVersion,
 				g_gui.GetCurrentVersionID()
 			),
@@ -244,7 +244,7 @@ bool PlaceSavedTerrain(wxWindow* parent, const wxString& name) {
 	}
 
 	g_gui.PreparePaste();
-	g_gui.SetStatusText(wxString::Format("Placing \"%s\" — click the map to paste.", name));
+	g_gui.SetStatusText(wxString::Format(TR("Placing \"%s\" — click the map to paste."), name));
 	return true;
 }
 
@@ -278,7 +278,7 @@ void SavedTerrainPalettePanel::OnClickDelete(wxCommandEvent&) {
 		return;
 	}
 	const int answer = TRMessageBox(
-		wxString::Format("Delete terrain stamp \"%s\"?", name),
+		wxString::Format(TR("Delete terrain stamp \"%s\"?"), name),
 		"Delete Terrain",
 		wxYES_NO | wxNO_DEFAULT | wxICON_WARNING,
 		this
@@ -307,7 +307,7 @@ void SavedTerrainPalettePanel::OnClickImport(wxCommandEvent&) {
 		return;
 	}
 	ReloadList();
-	g_gui.SetStatusText(wxString::Format("Imported terrain stamp \"%s\".", wxstr(stamp.name)));
+	g_gui.SetStatusText(wxString::Format(TR("Imported terrain stamp \"%s\"."), wxstr(stamp.name)));
 }
 
 void SavedTerrainPalettePanel::OnClickExport(wxCommandEvent&) {

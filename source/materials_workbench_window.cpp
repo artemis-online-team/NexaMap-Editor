@@ -632,7 +632,7 @@ bool MaterialsWorkbenchWindow::ScanMaterialsFile(const wxString& path, std::set<
 	pugi::xml_document document;
 	pugi::xml_parse_result result = document.load_file(normalized.mb_str());
 	if (!result) {
-		error = wxString::Format("Could not parse %s: %s", normalized, wxString::FromUTF8(result.description()));
+		error = wxString::Format(TR("Could not parse %s: %s"), normalized, wxString::FromUTF8(result.description()));
 		return false;
 	}
 	pugi::xml_node root = MaterialsRoot(document);
@@ -798,7 +798,7 @@ bool MaterialsWorkbenchWindow::ResolvePendingChanges(const wxString& action) {
 	if (!dirty_) {
 		return true;
 	}
-	int answer = TRMessageBox(wxString::Format("Save changes to %s before you %s?", records_[currentBrush_].name, action), "Unsaved brush changes", wxYES_NO | wxCANCEL | wxICON_WARNING, this);
+	int answer = TRMessageBox(wxString::Format(TR("Save changes to %s before you %s?"), records_[currentBrush_].name, action), "Unsaved brush changes", wxYES_NO | wxCANCEL | wxICON_WARNING, this);
 	if (answer == wxCANCEL) {
 		return false;
 	}
@@ -1341,7 +1341,7 @@ void MaterialsWorkbenchWindow::DeleteBrush() {
 		return;
 	}
 	const BrushRecord record = records_[currentBrush_];
-	if (TRMessageBox(wxString::Format("Delete brush '%s' from %s?", record.name, record.sourceName), "Delete Brush", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format(TR("Delete brush '%s' from %s?"), record.name, record.sourceName), "Delete Brush", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	pugi::xml_document document;

@@ -729,7 +729,7 @@ void ProceduralGeneratorDialog::BuildMaterialsPage(wxNotebook* parentNotebook) {
 	auto* grid = new wxFlexGridSizer(2, 8, 10);
 	grid->AddGrowableCol(1, 1);
 	for (size_t role = static_cast<size_t>(ProceduralMap::MaterialRole::Base); role < static_cast<size_t>(ProceduralMap::MaterialRole::Count); ++role) {
-		grid->Add(new wxStaticText(page, wxID_ANY, wxString::Format("%s ground brush:", wxString::FromUTF8(ProceduralMap::MaterialRoleName(static_cast<ProceduralMap::MaterialRole>(role))))), 0, wxALIGN_CENTER_VERTICAL);
+		grid->Add(new wxStaticText(page, wxID_ANY, wxString::Format(TR("%s ground brush:"), wxString::FromUTF8(ProceduralMap::MaterialRoleName(static_cast<ProceduralMap::MaterialRole>(role))))), 0, wxALIGN_CENTER_VERTICAL);
 		groundChoices[role] = new wxChoice(page, wxID_ANY);
 		grid->Add(groundChoices[role], 1, wxEXPAND);
 	}
@@ -1061,12 +1061,12 @@ ProceduralMap::GenerationRequest ProceduralGeneratorDialog::ReadRequest(wxString
 		return request;
 	}
 	if (request.maxX > editor.getMapWidth() || request.maxY > editor.getMapHeight()) {
-		error = wxString::Format("The rectangle exceeds the open map bounds (%u x %u).", static_cast<unsigned int>(editor.getMapWidth()), static_cast<unsigned int>(editor.getMapHeight()));
+		error = wxString::Format(TR("The rectangle exceeds the open map bounds (%u x %u)."), static_cast<unsigned int>(editor.getMapWidth()), static_cast<unsigned int>(editor.getMapHeight()));
 		return request;
 	}
 	const uint64_t cellCount = static_cast<uint64_t>(request.maxX - request.minX + 1) * static_cast<uint64_t>(request.maxY - request.minY + 1) * static_cast<uint64_t>(request.maxZ - request.minZ + 1);
 	if (cellCount > ProceduralMap::MaximumPlanCells) {
-		error = wxString::Format("The requested area exceeds the configured memory safety limit of %zu cells.", ProceduralMap::MaximumPlanCells);
+		error = wxString::Format(TR("The requested area exceeds the configured memory safety limit of %zu cells."), ProceduralMap::MaximumPlanCells);
 		return request;
 	}
 	try {
@@ -1471,7 +1471,7 @@ bool ProceduralGeneratorDialog::ConfirmDestructiveApply() const {
 	}
 	const wxString modeText = replaceEverything ? "Replace everything" : "Smart replacement";
 	const wxString message = wxString::Format(
-		"%s will modify %zu eligible tiles.\n\nExisting layers to remove:\n- %zu grounds\n- %zu borders\n- %zu walls\n- %zu conflicting unprotected objects (%zu blocking)\n\n%zu protected tiles and %zu non-conflicting objects remain untouched.\n\nContinue?",
+		TR("%s will modify %zu eligible tiles.\n\nExisting layers to remove:\n- %zu grounds\n- %zu borders\n- %zu walls\n- %zu conflicting unprotected objects (%zu blocking)\n\n%zu protected tiles and %zu non-conflicting objects remain untouched.\n\nContinue?"),
 		modeText, impact.eligibleTiles, impact.groundsReplaced, impact.bordersRemoved, impact.wallsRemoved, impact.objectsRemoved,
 		impact.blockingObjectsRemoved, impact.skippedProtectedTiles, impact.objectsPreserved
 	);

@@ -249,24 +249,24 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 	wxString summary;
 	summary << "Analysis Results\n"
 			<< "─────────────────────────────────\n\n"
-			<< wxString::Format("Tiles scanned:               %s\n", formatCount(result.totalScanned))
-			<< wxString::Format("Walkable viewpoints:         %s\n", formatCount(result.walkableViewpoints))
-			<< wxString::Format("Unreachable candidates:      %s\n", formatCount(result.unreachableCandidates))
-			<< wxString::Format("Protected tiles skipped:     %s\n", formatCount(result.protectedSkipped));
+			<< wxString::Format(TR("Tiles scanned:               %s\n"), formatCount(result.totalScanned))
+			<< wxString::Format(TR("Walkable viewpoints:         %s\n"), formatCount(result.walkableViewpoints))
+			<< wxString::Format(TR("Unreachable candidates:      %s\n"), formatCount(result.unreachableCandidates))
+			<< wxString::Format(TR("Protected tiles skipped:     %s\n"), formatCount(result.protectedSkipped));
 
 	if (result.protectedSkipped > 0) {
 		summary << "\nProtected breakdown:\n";
 		if (result.housesProtected > 0) {
-			summary << wxString::Format("  Houses:         %lld\n", static_cast<long long>(result.housesProtected));
+			summary << wxString::Format(TR("  Houses:         %lld\n"), static_cast<long long>(result.housesProtected));
 		}
 		if (result.spawnsProtected > 0) {
-			summary << wxString::Format("  Spawns:         %lld\n", static_cast<long long>(result.spawnsProtected));
+			summary << wxString::Format(TR("  Spawns:         %lld\n"), static_cast<long long>(result.spawnsProtected));
 		}
 		if (result.creaturesProtected > 0) {
-			summary << wxString::Format("  Creatures:      %lld\n", static_cast<long long>(result.creaturesProtected));
+			summary << wxString::Format(TR("  Creatures:      %lld\n"), static_cast<long long>(result.creaturesProtected));
 		}
 		if (result.teleportsProtected > 0) {
-			summary << wxString::Format("  Teleports:      %lld\n", static_cast<long long>(result.teleportsProtected));
+			summary << wxString::Format(TR("  Teleports:      %lld\n"), static_cast<long long>(result.teleportsProtected));
 		}
 		if (result.actionUidProtected > 0) {
 			summary << wxString::Format("  ActionID/UID:   %lld\n", static_cast<long long>(result.actionUidProtected));
@@ -275,12 +275,12 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 			summary << wxString::Format("  Waypoints:      %lld\n", static_cast<long long>(result.waypointsProtected));
 		}
 		if (result.neighborProtected > 0) {
-			summary << wxString::Format("  Neighbors:      %lld\n", static_cast<long long>(result.neighborProtected));
+			summary << wxString::Format(TR("  Neighbors:      %lld\n"), static_cast<long long>(result.neighborProtected));
 		}
 	}
 
-	summary << wxString::Format("\nTiles to remove:             %s\n", formatCount(result.tilesToRemove))
-			<< wxString::Format("\nAnalysis time:               %.1f ms\n", result.analysisTimeMs);
+	summary << wxString::Format(TR("\nTiles to remove:             %s\n"), formatCount(result.tilesToRemove))
+			<< wxString::Format(TR("\nAnalysis time:               %.1f ms\n"), result.analysisTimeMs);
 
 	if (result.tilesToRemove == 0) {
 		TRMessageBox(summary + "\nNo tiles to remove.", "Remove Unreachable Tiles", wxOK | wxICON_INFORMATION, this);
@@ -334,7 +334,7 @@ void RemoveUnreachableDialog::OnAnalyzeRemove(wxCommandEvent& WXUNUSED(event)) {
 
 	// Show result
 	wxString resultMsg;
-	resultMsg << wxString::Format("%s tiles removed.", formatCount(removed));
+	resultMsg << wxString::Format(TR("%s tiles removed."), formatCount(removed));
 	TRMessageBox(resultMsg, "Remove Unreachable Tiles", wxOK | wxICON_INFORMATION, this);
 
 	EndModal(wxID_OK);

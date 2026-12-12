@@ -117,7 +117,7 @@ void SearchResultWindow::AddPosition(wxString description, Position pos, bool ap
 
 void SearchResultWindow::AddDuplicateItem(const Position& pos, uint16_t itemId, uint16_t count) {
 	auto* data = newd ResultData(pos, itemId, count);
-	result_list->Append(wxString::Format("item: %d, count: %d, pos: (%d,%d,%d)", itemId, count, pos.x, pos.y, pos.z), data);
+	result_list->Append(wxString::Format(TR("item: %d, count: %d, pos: (%d,%d,%d)"), itemId, count, pos.x, pos.y, pos.z), data);
 	UpdateButtons();
 }
 
@@ -280,7 +280,7 @@ void SearchResultWindow::UpdateDuplicateLabel(int32_t index, ResultData* data) {
 	result_list->SetString(
 		index,
 		wxString::Format(
-			"item: %d, count: %d, pos: (%d,%d,%d)",
+			TR("item: %d, count: %d, pos: (%d,%d,%d)"),
 			data->itemId,
 			data->count,
 			data->position.x,

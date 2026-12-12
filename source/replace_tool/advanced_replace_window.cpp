@@ -213,7 +213,7 @@ void AdvancedReplaceWindow::DeleteSelectedRuleSet() {
 		return;
 	}
 	const wxString selected = savedRuleChoice->GetStringSelection();
-	if (TRMessageBox(wxString::Format("Delete saved rule set '%s'?", selected), "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format(TR("Delete saved rule set '%s'?"), selected), "Advanced Replace", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	std::string error;
@@ -265,7 +265,7 @@ void AdvancedReplaceWindow::ExecuteReplace() {
 
 	const wxString mode = dryRun ? "Dry run" : "Replace complete";
 	const wxString summary = wxString::Format(
-		"%s\n\nTiles scanned: %zu\nItems scanned: %zu\nMatched: %zu\nReplaced: %zu\nDeleted: %zu\nUnchanged by probability: %zu\nChanged tiles: %zu\nRandom seed: %u%s",
+		TR("%s\n\nTiles scanned: %zu\nItems scanned: %zu\nMatched: %zu\nReplaced: %zu\nDeleted: %zu\nUnchanged by probability: %zu\nChanged tiles: %zu\nRandom seed: %u%s"),
 		mode,
 		result.tilesScanned,
 		result.itemsScanned,

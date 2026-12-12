@@ -524,7 +524,7 @@ EditHouseDialog::EditHouseDialog(wxWindow* parent, Map* map, House* house) :
 	}
 
 	if (to_select_index == wxNOT_FOUND) {
-		const wxString label = houseTownId == 0 ? wxString("No Town") : wxString::Format("Undefined Town (id:%u)", houseTownId);
+		const wxString label = houseTownId == 0 ? wxString("No Town") : wxString::Format(TR("Undefined Town (id:%u)"), houseTownId);
 		to_select_index = town_id_field->Append(label, newd uint32_t(houseTownId));
 	}
 	town_id_field->SetSelection(to_select_index);

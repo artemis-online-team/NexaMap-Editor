@@ -479,7 +479,7 @@ namespace {
 				return "Unmapped (will be skipped)";
 			}
 			const ItemType& type = g_items[id];
-			return wxString::Format("%u - %s (Client %u)", id, wxstr(type.name.empty() ? std::string("Unnamed ground") : type.name), type.clientID);
+			return wxString::Format(TR("%u - %s (Client %u)"), id, wxstr(type.name.empty() ? std::string("Unnamed ground") : type.name), type.clientID);
 		}
 
 		void RefreshInspector() {
@@ -572,7 +572,7 @@ namespace {
 				return;
 			}
 			const wxString operation = mode == newMapMode ? "create a new editable skeleton map" : (mode == mergeEmptyMode ? "add grounds only where the current map has no ground" : "replace grounds while preserving other items");
-			if (TRMessageBox(wxString::Format("This will %s using up to %llu mapped minimap tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mapped)), "Confirm Minimap Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+			if (TRMessageBox(wxString::Format(TR("This will %s using up to %llu mapped minimap tiles.\n\nContinue?"), operation, static_cast<unsigned long long>(mapped)), "Confirm Minimap Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
 				return;
 			}
 			if (mode == newMapMode) {
@@ -622,7 +622,7 @@ namespace {
 			} catch (const std::exception& exception) {
 				editor->map.clear(true);
 				editor->map.clearChanges();
-				TRMessageBox(wxString::Format("Import failed: %s\nThe incomplete skeleton map was cleared.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxString::Format(TR("Import failed: %s\nThe incomplete skeleton map was cleared."), wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			} catch (...) {
 				editor->map.clear(true);
@@ -638,7 +638,7 @@ namespace {
 			editor->map.setMapDescription("Editable skeleton generated from " + document_->getSourcePath());
 			editor->map.doChange();
 			FinishApplyView();
-			TRMessageBox(wxString::Format("Created %llu editable ground tiles.\nUse File > Save As to save the map as .otbm.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format(TR("Created %llu editable ground tiles.\nUse File > Save As to save the map as .otbm."), static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -688,7 +688,7 @@ namespace {
 				if (batch) {
 					batch->rollback();
 				}
-				TRMessageBox(wxString::Format("Import failed: %s\nAll committed chunks were rolled back.", wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
+				TRMessageBox(wxString::Format(TR("Import failed: %s\nAll committed chunks were rolled back."), wxString::FromUTF8(exception.what())), "Import Minimap", wxOK | wxICON_ERROR, this);
 				return;
 			}
 			progress.Update(100);
@@ -697,7 +697,7 @@ namespace {
 			editor->map.setHeight(std::min(MAP_MAX_HEIGHT, std::max(editor->map.getHeight(), bounds.maxY + 1)));
 			editor->map.doChange();
 			FinishApplyView();
-			TRMessageBox(wxString::Format("Applied %llu ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format(TR("Applied %llu ground tiles. The operation can be undone."), static_cast<unsigned long long>(changed)), "Minimap Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 

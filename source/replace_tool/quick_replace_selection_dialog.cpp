@@ -82,7 +82,7 @@ public:
 		wxDialog(
 			parent,
 			wxID_ANY,
-			categoryOnly ? wxString::Format("Choose %s Replacement", QuickReplaceCategoryName(sourceCategory)) : wxString("Choose Replacement Item"),
+			categoryOnly ? wxString::Format(TR("Choose %s Replacement"), QuickReplaceCategoryName(sourceCategory)) : wxString("Choose Replacement Item"),
 			wxDefaultPosition,
 			wxDefaultSize,
 			wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER
@@ -535,7 +535,7 @@ void QuickReplaceSelectionDialog::OnChooseReplacement(wxCommandEvent& WXUNUSED(e
 	if (sameCategoryCheck_->GetValue() && selectedCategory != source->category) {
 		TRMessageBox(
 			wxString::Format(
-				"The selected item is %s, but the source is %s. Choose an item from the same category or turn off the category filter.",
+				TR("The selected item is %s, but the source is %s. Choose an item from the same category or turn off the category filter."),
 				QuickReplaceCategoryName(selectedCategory),
 				QuickReplaceCategoryName(source->category)
 			),
@@ -585,7 +585,7 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 	if (!removeTarget_ && !sameCategoryCheck_->GetValue() && source->category != targetCategory_) {
 		const int answer = TRMessageBox(
 			wxString::Format(
-				"Replace %s ID %u with %s ID %u?\n\nThis changes the item category and may alter specialized item state.",
+				TR("Replace %s ID %u with %s ID %u?\n\nThis changes the item category and may alter specialized item state."),
 				QuickReplaceCategoryName(source->category),
 				sourceKey_.mapItemId,
 				QuickReplaceCategoryName(targetCategory_),
@@ -639,7 +639,7 @@ void QuickReplaceSelectionDialog::OnReplace(wxCommandEvent& WXUNUSED(event)) {
 	if (result.doodadOutsideScopeTiles != 0) {
 		const int answer = TRMessageBox(
 			wxString::Format(
-				"This Doodad extends outside the selected area and will modify %zu neighboring tile%s.\n\nContinue?",
+				TR("This Doodad extends outside the selected area and will modify %zu neighboring tile%s.\n\nContinue?"),
 				result.doodadOutsideScopeTiles,
 				result.doodadOutsideScopeTiles == 1 ? "" : "s"
 			),

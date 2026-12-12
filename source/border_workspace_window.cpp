@@ -125,7 +125,7 @@ void BorderWorkspaceWindow::OpenForItems(wxWindow* parent, const std::vector<Ite
 	}
 	if (!IsAvailableForCurrentClient()) {
 		TRMessageBox(
-			wxString::Format("The canonical editor materials.xml was not found:\n%s", CurrentMaterialsPath()),
+			wxString::Format(TR("The canonical editor materials.xml was not found:\n%s"), CurrentMaterialsPath()),
 			"Border Workspace", wxOK | wxICON_ERROR, parent
 		);
 		return;
@@ -196,7 +196,7 @@ bool BorderWorkspaceWindow::OpenBorder(wxWindow* parent, int borderId) {
 	}
 	if (recordIndex < 0 || !window->FocusBorder(recordIndex, slot)) {
 		if (recordIndex < 0) {
-			TRMessageBox(wxString::Format("Border %d was not found in the current materials catalog.", borderId), "Border Workspace", wxOK | wxICON_INFORMATION, parent);
+			TRMessageBox(wxString::Format(TR("Border %d was not found in the current materials catalog."), borderId), "Border Workspace", wxOK | wxICON_INFORMATION, parent);
 		}
 		if (created) {
 			WindowInstance() = nullptr;
@@ -218,7 +218,7 @@ bool BorderWorkspaceWindow::OpenDraft(wxWindow* parent, const Draft& draft) {
 	}
 	if (!IsAvailableForCurrentClient()) {
 		TRMessageBox(
-			wxString::Format("The canonical editor materials.xml was not found:\n%s", CurrentMaterialsPath()),
+			wxString::Format(TR("The canonical editor materials.xml was not found:\n%s"), CurrentMaterialsPath()),
 			"Border Workspace", wxOK | wxICON_ERROR, parent
 		);
 		return false;
@@ -596,7 +596,7 @@ bool BorderWorkspaceWindow::OpenItems(const std::vector<ItemCount>& items) {
 	if (choices.empty()) {
 		wxString message;
 		if (totalItems == 1 && items.size() == 1) {
-			message = wxString::Format("Item ID %d was not found in any loaded border set.", items.front().itemId);
+			message = wxString::Format(TR("Item ID %d was not found in any loaded border set."), items.front().itemId);
 		} else {
 			message = "None of the selected item IDs were found in the loaded border sets.";
 		}
@@ -694,7 +694,7 @@ bool BorderWorkspaceWindow::FocusBorder(int recordIndex, int slot) {
 	const int targetId = records_[recordIndex].id;
 	const wxString targetSourcePath = records_[recordIndex].sourcePath;
 	if (recordIndex != currentRecord_) {
-		if (!ResolvePendingChanges(wxString::Format("open Border %d", targetId))) {
+		if (!ResolvePendingChanges(wxString::Format(TR("open Border %d"), targetId))) {
 			return false;
 		}
 		recordIndex = FindRecord(targetId, targetSourcePath);
@@ -745,12 +745,12 @@ bool BorderWorkspaceWindow::ScanMaterialsFile(const wxString& path, std::set<wxS
 	pugi::xml_document document;
 	const pugi::xml_parse_result result = document.load_file(normalized.mb_str());
 	if (!result) {
-		error = wxString::Format("Could not parse %s: %s", normalized, wxString::FromUTF8(result.description()));
+		error = wxString::Format(TR("Could not parse %s: %s"), normalized, wxString::FromUTF8(result.description()));
 		return false;
 	}
 	pugi::xml_node root = MaterialsRoot(document);
 	if (!root) {
-		error = wxString::Format("%s does not contain <materials> or <materialsextension>.", normalized);
+		error = wxString::Format(TR("%s does not contain <materials> or <materialsextension>."), normalized);
 		return false;
 	}
 
@@ -795,7 +795,7 @@ void BorderWorkspaceWindow::PopulateBorderList() {
 	int selectedVisible = wxNOT_FOUND;
 	for (int i = 0; i < static_cast<int>(records_.size()); ++i) {
 		const BorderRecord& record = records_[i];
-		wxString label = wxString::Format("Border %d", record.id);
+		wxString label = wxString::Format(TR("Border %d"), record.id);
 		if (!record.description.IsEmpty()) {
 			label << " - " << record.description;
 		}
@@ -951,7 +951,7 @@ void BorderWorkspaceWindow::ApplySelectedItem() {
 	}
 	const int itemId = selectedItemCtrl_->GetValue();
 	if (itemId > 0 && !g_items.typeExists(itemId)) {
-		TRMessageBox(wxString::Format("Item ID %d is not valid for the loaded client.", itemId), "Border Workspace", wxOK | wxICON_WARNING, this);
+		TRMessageBox(wxString::Format(TR("Item ID %d is not valid for the loaded client."), itemId), "Border Workspace", wxOK | wxICON_WARNING, this);
 		return;
 	}
 	records_[currentRecord_].items[selectedSlot_] = itemId;
@@ -979,7 +979,7 @@ bool BorderWorkspaceWindow::SaveCurrentBorder() {
 	const int newId = idCtrl_->GetValue();
 	for (int i = 0; i < static_cast<int>(records_.size()); ++i) {
 		if (i != currentRecord_ && records_[i].id == newId) {
-			TRMessageBox(wxString::Format("Border ID %d already exists in this catalog.", newId), "Border Workspace", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::Format(TR("Border ID %d already exists in this catalog."), newId), "Border Workspace", wxOK | wxICON_ERROR, this);
 			return false;
 		}
 	}
@@ -1135,7 +1135,7 @@ void BorderWorkspaceWindow::DeleteCurrentBorder() {
 		return;
 	}
 	const BorderRecord record = records_[currentRecord_];
-	if (TRMessageBox(wxString::Format("Delete Border %d from %s?\n\nA .bak copy will be created first.", record.id, record.sourceName), "Delete Border Set", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+	if (TRMessageBox(wxString::Format(TR("Delete Border %d from %s?\n\nA .bak copy will be created first."), record.id, record.sourceName), "Delete Border Set", wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
 		return;
 	}
 	pugi::xml_document document;

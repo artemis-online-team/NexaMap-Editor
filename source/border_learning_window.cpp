@@ -679,7 +679,7 @@ void BorderLearningWindow::OpenInBorderWorkspace() {
 	}
 	const auto& familyA = analyzedSnapshot.groundFamilies[familyAIndex];
 	const auto& familyB = analyzedSnapshot.groundFamilies[familyBIndex];
-	draft.description = wxString::Format("learned %s / %s border", wxString::FromUTF8(familyA.name.c_str()), wxString::FromUTF8(familyB.name.c_str()));
+	draft.description = wxString::Format(TR("learned %s / %s border"), wxString::FromUTF8(familyA.name.c_str()), wxString::FromUTF8(familyB.name.c_str()));
 	if (BorderWorkspaceWindow::OpenDraft(GetParent(), draft)) {
 		Close();
 	}

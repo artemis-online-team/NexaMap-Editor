@@ -219,13 +219,13 @@ namespace {
 			auto* sourcePreview = newd wxStaticBitmap(sourcePanel, wxID_ANY, PreviewBitmap(row.source, FROM_DIP(this, 48)));
 			sourceSizer->Add(sourcePreview, 0, wxALL | wxALIGN_CENTER_VERTICAL, FROM_DIP(this, 10));
 			auto* sourceTextSizer = newd wxBoxSizer(wxVERTICAL);
-			auto* sourceTitle = newd wxStaticText(sourcePanel, wxID_ANY, wxString::Format("Missing source item %u", row.source.sourceId));
+			auto* sourceTitle = newd wxStaticText(sourcePanel, wxID_ANY, wxString::Format(TR("Missing source item %u"), row.source.sourceId));
 			wxFont sourceFont = sourceTitle->GetFont();
 			sourceFont.SetWeight(wxFONTWEIGHT_BOLD);
 			sourceTitle->SetFont(sourceFont);
 			StyleText(sourceTitle, text, raised);
 			wxString sourceDescription = row.source.name.empty() ? wxString("No item name") : wxString::FromUTF8(row.source.name);
-			sourceDescription += wxString::Format("  |  Client ID %u  |  %u uses", row.source.sourceClientId, row.source.occurrences);
+			sourceDescription += wxString::Format(TR("  |  Client ID %u  |  %u uses"), row.source.sourceClientId, row.source.occurrences);
 			auto* sourceDetails = newd wxStaticText(sourcePanel, wxID_ANY, sourceDescription);
 			StyleText(sourceDetails, subtle, raised);
 			sourceTextSizer->Add(sourceTitle, 0, wxBOTTOM, FROM_DIP(this, 4));
@@ -336,7 +336,7 @@ namespace {
 					ReplaceLibraryItem suggested = found->item;
 					const wxString destinationName = wxString::FromUTF8(found->item.name);
 					suggested.name = HasSafeAutomaticMapping(row) && &recommendation == &row.recommendations.front()
-						? wxString::Format("Auto  %s", destinationName.c_str()).ToStdString()
+						? wxString::Format(TR("Auto  %s"), destinationName.c_str()).ToStdString()
 						: wxString::Format("%u%%  %s", recommendation.confidence, destinationName.c_str()).ToStdString();
 					visible.push_back(std::move(suggested));
 				}
@@ -367,7 +367,7 @@ namespace {
 			const ItemType& item = g_items[destinationId];
 			selectedDestinationId = destinationId;
 			manualId->SetValue(destinationId);
-			wxString label = wxString::Format("Selected: Server ID %u  |  Client ID %u", destinationId, item.clientID);
+			wxString label = wxString::Format(TR("Selected: Server ID %u  |  Client ID %u"), destinationId, item.clientID);
 			if (!item.name.empty()) {
 				label += "  |  " + wxString::FromUTF8(item.name);
 			}
@@ -442,7 +442,7 @@ CrossClientPasteDialog::CrossClientPasteDialog(wxWindow* parent, const CrossClie
 	addSummary("Matched 0", wxColour(51, 201, 111), matchedValue);
 	addSummary("Remapped 0", wxColour(65, 205, 230), remappedValue);
 	addSummary("Missing 0", wxColour(238, 90, 105), missingValue);
-	auto* occurrences = newd wxStaticText(summaryPanel, wxID_ANY, wxString::Format("%u item instances", analysis.totalOccurrences));
+	auto* occurrences = newd wxStaticText(summaryPanel, wxID_ANY, wxString::Format(TR("%u item instances"), analysis.totalOccurrences));
 	StyleText(occurrences, subtle, raised);
 	summary->AddStretchSpacer();
 	summary->Add(occurrences, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FROM_DIP(this, 12));
@@ -561,8 +561,8 @@ void CrossClientPasteDialog::PopulateRows() {
 			if (!row.recommendations.empty()) {
 				const CrossClientItemRecommendation& best = row.recommendations.front();
 				recommendation = HasSafeAutomaticMapping(row)
-					? wxString::Format("Auto: %u (%u%%)", best.destinationId, best.confidence)
-					: wxString::Format("Suggested: %u (%u%%)", best.destinationId, best.confidence);
+					? wxString::Format(TR("Auto: %u (%u%%)"), best.destinationId, best.confidence)
+					: wxString::Format(TR("Suggested: %u (%u%%)"), best.destinationId, best.confidence);
 			}
 			itemList->SetItem(listIndex, 1, recommendation);
 			itemList->SetItem(listIndex, 2, TR("!  Missing"));
@@ -670,7 +670,7 @@ void CrossClientPasteDialog::ApplyRecommendedMappings() {
 		return;
 	}
 	const int answer = TRMessageBox(
-		wxString::Format("Auto-map %zu item types using high-confidence visual matches without close alternatives?\n\nThis only updates the review. You can inspect or change every mapping before Apply & Paste.", mappings.size()),
+		wxString::Format(TR("Auto-map %zu item types using high-confidence visual matches without close alternatives?\n\nThis only updates the review. You can inspect or change every mapping before Apply & Paste."), mappings.size()),
 		"Review automatic mappings",
 		wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION,
 		this
@@ -743,20 +743,20 @@ void CrossClientPasteDialog::UpdateItemPreview(const wxPoint& position) {
 	details->Add(title, 0, wxBOTTOM, FROM_DIP(this, 7));
 
 	wxString metadata;
-	metadata << wxString::Format("Server ID  %u\nClient ID    %u\nUses         %u", row.source.sourceId, row.source.sourceClientId, row.source.occurrences);
+	metadata << wxString::Format(TR("Server ID  %u\nClient ID    %u\nUses         %u"), row.source.sourceId, row.source.sourceClientId, row.source.occurrences);
 	if (row.state == CrossClientMatchState::Missing) {
 		if (row.recommendations.empty()) {
 			metadata << "\n\nNo compatible destination found";
 		} else {
 			const CrossClientItemRecommendation& recommendation = row.recommendations.front();
-			metadata << wxString::Format("\n\nBest destination  %u", recommendation.destinationId);
+			metadata << wxString::Format(TR("\n\nBest destination  %u"), recommendation.destinationId);
 			if (!recommendation.destinationName.empty()) {
 				metadata << "  " << wxString::FromUTF8(recommendation.destinationName);
 			}
-			metadata << (recommendation.allVariantsVerified ? wxString("\nAll frames match; destination ID needs review") : wxString::Format("\nPreview similarity score  %u%% (review required)", recommendation.confidence));
+			metadata << (recommendation.allVariantsVerified ? wxString("\nAll frames match; destination ID needs review") : wxString::Format(TR("\nPreview similarity score  %u%% (review required)"), recommendation.confidence));
 		}
 	} else {
-		metadata << wxString::Format("\n\nDestination  %u", row.destinationId);
+		metadata << wxString::Format(TR("\n\nDestination  %u"), row.destinationId);
 		if (!row.destinationName.empty()) {
 			metadata << "  " << wxString::FromUTF8(row.destinationName);
 		}

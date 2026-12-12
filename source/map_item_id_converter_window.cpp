@@ -127,9 +127,9 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 	automaticPerformanceHelp->Wrap(680);
 	performanceBox->Add(automaticPerformanceHelp, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8);
 	wxString customHelp;
-	customHelp << "Custom mode accepts whole values from 1 to " << maximumMemoryLimitGiB << " GB on this " << (sizeof(void*) >= 8 ? "64-bit" : "32-bit") << " build. Memory is a limit, not a preallocation.";
+	customHelp << wxString::Format(TR("Custom mode accepts whole values from 1 to %d GB on this %s build. Memory is a limit, not a preallocation."), maximumMemoryLimitGiB, sizeof(void*) >= 8 ? "64-bit" : "32-bit");
 	if (sizeof(void*) < 8) {
-		customHelp << " The smaller maximum is required by the 32-bit process address space.";
+		customHelp << TR(" The smaller maximum is required by the 32-bit process address space.");
 	}
 	customPerformanceHelp = newd wxStaticText(performanceBox->GetStaticBox(), wxID_ANY, customHelp);
 	customPerformanceHelp->Wrap(680);
@@ -138,9 +138,8 @@ MapItemIdConverterWindow::MapItemIdConverterWindow(wxWindow* parent) :
 
 	const auto statistics = ItemIdMapping::statistics();
 	wxString mappingSummary;
-	mappingSummary << "Embedded mapping: " << statistics.mapping_count << " forward pairs, "
-				   << statistics.unique_client_count << " unique client IDs, "
-				   << statistics.collision_count << " ambiguous client IDs. No external runtime or scripts are used.";
+	mappingSummary << wxString::Format(TR("Embedded mapping: %llu forward pairs, %llu unique client IDs, %llu ambiguous client IDs. No external runtime or scripts are used."),
+									   static_cast<unsigned long long>(statistics.mapping_count), static_cast<unsigned long long>(statistics.unique_client_count), static_cast<unsigned long long>(statistics.collision_count));
 	auto* mappingLabel = newd wxStaticText(this, wxID_ANY, mappingSummary);
 	mappingLabel->Wrap(680);
 	topSizer->Add(mappingLabel, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 14);
@@ -237,7 +236,7 @@ void MapItemIdConverterWindow::onConfirm(wxCommandEvent& WXUNUSED(event)) {
 		if (memoryGiB > static_cast<wxULongLong_t>(maximumMemoryLimitGiB)) {
 			memoryLimitSpin->SetFocus();
 			memoryLimitSpin->SetSelection(-1, -1);
-			TRMessageBox(wxString::Format("Enter a memory limit from 1 to %d GB for this machine and process architecture.", maximumMemoryLimitGiB), "Unsafe memory limit", wxOK | wxICON_ERROR, this);
+			TRMessageBox(wxString::Format(TR("Enter a memory limit from 1 to %d GB for this machine and process architecture."), maximumMemoryLimitGiB), "Unsafe memory limit", wxOK | wxICON_ERROR, this);
 			return;
 		}
 		selectedMemoryGiB = static_cast<int>(memoryGiB);

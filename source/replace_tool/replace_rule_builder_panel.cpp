@@ -146,11 +146,11 @@ void ReplaceRuleBuilderPanel::Rebuild() {
 	const auto& rules = editor.GetRules();
 	for (size_t ruleIndex = 0; ruleIndex < rules.size(); ++ruleIndex) {
 		const ReplacementRule& rule = rules[ruleIndex];
-		auto* card = new wxStaticBoxSizer(wxVERTICAL, this, wxString::Format("Rule %zu", ruleIndex + 1));
+		auto* card = new wxStaticBoxSizer(wxVERTICAL, this, wxString::Format(TR("Rule %zu"), ruleIndex + 1));
 		wxWindow* cardParent = card->GetStaticBox();
 
 		auto* sourceRow = new wxBoxSizer(wxHORIZONTAL);
-		sourceRow->Add(CreateDropSlot(cardParent, wxString::Format("IF FOUND\nSID %u", rule.sourceServerId.value), [this, ruleIndex](ServerItemId serverId) {
+		sourceRow->Add(CreateDropSlot(cardParent, wxString::Format(TR("IF FOUND\nSID %u"), rule.sourceServerId.value), [this, ruleIndex](ServerItemId serverId) {
 						   if (editor.SetSource(ruleIndex, serverId)) {
 							   NotifyChanged();
 							   ScheduleRebuild();
@@ -174,7 +174,7 @@ void ReplaceRuleBuilderPanel::Rebuild() {
 			if (target.isTrash()) {
 				targetSizer->Add(new wxStaticText(targetPanel, wxID_ANY, "DELETE / TRASH"), 0, wxALIGN_CENTER | wxALL, 6);
 			} else {
-				targetSizer->Add(CreateDropSlot(targetPanel, wxString::Format("REPLACE WITH SID %u", target.serverId.value), [this, ruleIndex, targetIndex](ServerItemId serverId) {
+				targetSizer->Add(CreateDropSlot(targetPanel, wxString::Format(TR("REPLACE WITH SID %u"), target.serverId.value), [this, ruleIndex, targetIndex](ServerItemId serverId) {
 									 if (editor.ReplaceItemTarget(ruleIndex, targetIndex, serverId)) {
 										 NotifyChanged();
 										 ScheduleRebuild();

@@ -179,7 +179,7 @@ namespace {
 			ok = g_creatures.importMonstersFromLuaDir(luaDirectory, importError, warnings, creatureProgress, false, &importedRecords);
 		}
 		if (!ok) {
-			warnings.push_back(wxString::Format("Couldn't import %s from the Server Workspace: %s", wxString::FromUTF8(kind), importError));
+			warnings.push_back(wxString::Format(TR("Couldn't import %s from the Server Workspace: %s"), wxString::FromUTF8(kind), importError));
 			return;
 		}
 		// Save cache for next startup.
@@ -547,7 +547,7 @@ void GUI::discoverDataDirectory(const wxString& existentFile) {
 
 bool GUI::LoadVersion(ClientVersionID version, wxString& error, wxArrayString& warnings, bool force, bool workspaceAlreadyRefreshed) {
 	if (ClientVersion::get(version) == nullptr) {
-		error = wxString::Format("Unsupported client version! (%d)", version);
+		error = wxString::Format(TR("Unsupported client version! (%d)"), version);
 		return false;
 	}
 	bool serverResourcesChanged = false;
@@ -975,7 +975,7 @@ bool GUI::LoadDataFiles(wxString& error, wxArrayString& warnings) {
 
 	g_gui.SetLoadIndeterminate("Initializing editor brushes...");
 	g_brushes.init();
-	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format("Building palettes: %zu / %zu resource entries", completed, total)); });
+	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format(TR("Building palettes: %zu / %zu resource entries"), completed, total)); });
 
 	g_gui.SetLoadDone(100, "Classic resources ready.");
 	GetActiveEditorResourceSession()->favoritesContext = FavoriteResources::CaptureContext();
@@ -1069,7 +1069,7 @@ bool GUI::LoadCanaryCrystalDataFiles(wxString& error, wxArrayString& warnings) {
 	g_brushes.init();
 	SetLoadIndeterminate("Building Canary/Crystal palettes...");
 	wxLogMessage("Canary/Crystal: building item and creature palettes.");
-	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format("Building palettes: %zu / %zu resource entries", completed, total)); });
+	g_materials.createOtherTileset([this](size_t completed, size_t total) { SetLoadIndeterminate(wxString::Format(TR("Building palettes: %zu / %zu resource entries"), completed, total)); });
 	wxLogMessage("Canary/Crystal: dedicated data load completed.");
 	SetLoadDone(100, "Canary/Crystal palettes ready.");
 	GetActiveEditorResourceSession()->favoritesContext = FavoriteResources::CaptureContext();
@@ -2363,7 +2363,7 @@ bool GUI::PrepareCrossClientPaste(Editor& editor) {
 		PopupDialog(root, "Cross-Client Paste", error, wxOK | wxICON_ERROR);
 		return false;
 	}
-	SetStatusText(wxString::Format("Cross-client paste ready: %u matched, %u remapped.", analysis.matched, analysis.remapped));
+	SetStatusText(wxString::Format(TR("Cross-client paste ready: %u matched, %u remapped."), analysis.matched, analysis.remapped));
 	return true;
 }
 
@@ -2372,7 +2372,7 @@ void GUI::StartPasting() {
 		pasting = true;
 		secondary_map = &copybuffer.getBufferMap();
 		const uint64_t tileCount = copybuffer.getTileCount();
-		SetStatusText(wxString::Format("Paste ready: %llu tiles. Move the outline and click the map to place the complete area.", static_cast<unsigned long long>(tileCount)));
+		SetStatusText(wxString::Format(TR("Paste ready: %llu tiles. Move the outline and click the map to place the complete area."), static_cast<unsigned long long>(tileCount)));
 	}
 }
 

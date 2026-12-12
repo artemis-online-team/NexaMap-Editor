@@ -68,7 +68,7 @@ bool MultiplayerWindow::configure(wxWindow* parent, bool hosting, MultiplayerSes
 			for (const auto& ip : addresses) {
 				endpoints->Append(wxstr(ip + ":" + std::to_string(port->GetValue())));
 			}
-			endpoints->Append(wxString::Format("127.0.0.1:%d (same PC only)", port->GetValue()));
+			endpoints->Append(wxString::Format("127.0.0.1:%d", port->GetValue()) + TR(" (same PC only)")); // only the address before the space is read back
 			endpoints->SetSelection(0);
 		};
 		updateAddresses();
@@ -129,7 +129,7 @@ MultiplayerWindow::MultiplayerWindow(wxWindow* parent, MultiplayerSession& live)
 		for (const auto& ip : Multiplayer::localIPv4Addresses()) {
 			endpoints->Append(wxstr(ip + ":" + std::to_string(live.settings().port)));
 		}
-		endpoints->Append(wxstr("127.0.0.1:" + std::to_string(live.settings().port) + " (same PC only)"));
+		endpoints->Append(wxstr("127.0.0.1:" + std::to_string(live.settings().port)) + TR(" (same PC only)"));
 		endpoints->SetSelection(0);
 		auto* copy = new wxButton(panel, wxID_ANY, "Copy connection address");
 		copy->Bind(wxEVT_BUTTON, [endpoints](wxCommandEvent&) {
@@ -140,7 +140,7 @@ MultiplayerWindow::MultiplayerWindow(wxWindow* parent, MultiplayerSession& live)
 			}
 		});
 		auto* connection = new wxBoxSizer(wxHORIZONTAL);
-		connection->Add(new wxStaticText(panel, wxID_ANY, wxString::Format("Listening port: %u", live.settings().port)), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
+		connection->Add(new wxStaticText(panel, wxID_ANY, wxString::Format(TR("Listening port: %u"), live.settings().port)), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
 		connection->Add(endpoints, 1, wxRIGHT, FromDIP(8));
 		connection->Add(copy, 0, wxRIGHT, FromDIP(8));
 		hostBackupButton = new wxButton(panel, wxID_ANY, "Backup now");

@@ -29,6 +29,14 @@
 #include <algorithm>
 #include <set>
 
+namespace {
+	// The search field shows a placeholder text as its value; accept it in both
+	// interface languages (the language can be switched while the palette is open).
+	bool IsSearchPlaceholder(const wxString& value) {
+		return value.CmpNoCase("Search name") == 0 || value.CmpNoCase(TR("Search name")) == 0;
+	}
+}
+
 // ============================================================================
 // Creature palette
 
@@ -58,7 +66,7 @@ CreaturePalettePanel::CreaturePalettePanel(wxWindow* parent, wxWindowID id) :
 	sidesizer->Add(tileset_choice, 0, wxEXPAND);
 
 	auto* creatureNameSizer = newd wxBoxSizer(wxHORIZONTAL);
-	creature_name_text = newd wxTextCtrl(creaturesBox, PALETTE_CREATURE_SEARCH, "Search name", wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
+	creature_name_text = newd wxTextCtrl(creaturesBox, PALETTE_CREATURE_SEARCH, TR("Search name"), wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER);
 	creature_name_text->Bind(wxEVT_SET_FOCUS, &CreaturePalettePanel::OnSetFocus, this);
 	creature_name_text->Bind(wxEVT_KILL_FOCUS, &CreaturePalettePanel::OnKillFocus, this);
 	creature_name_text->Bind(wxEVT_TEXT_ENTER, &CreaturePalettePanel::OnChangeCreatureNameSearch, this);
@@ -87,32 +95,49 @@ CreaturePalettePanel::CreaturePalettePanel(wxWindow* parent, wxWindowID id) :
 	sidesizer = newd wxStaticBoxSizer(wxVERTICAL, this, "Brushes");
 	wxWindow* brushesBox = sidesizer->GetStaticBox();
 
-	auto* grid = newd wxFlexGridSizer(4, 3, FromDIP(10), FromDIP(10));
+	// In Portuguese the labels are longer and the narrow third column cut the
+	// toggle buttons: they go to their own row below. English keeps 3 columns.
+	const bool buttonsBelow = i18n::IsActive();
+	auto* grid = newd wxFlexGridSizer(4, buttonsBelow ? 2 : 3, FromDIP(10), FromDIP(10));
 	grid->AddGrowableCol(1);
 
 	grid->Add(newd wxStaticText(brushesBox, wxID_ANY, "Spawntime"));
 	creature_spawntime_spin = newd wxSpinCtrl(brushesBox, PALETTE_CREATURE_SPAWN_TIME, i2ws(g_settings.getInteger(Config::DEFAULT_SPAWNTIME)), wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 86400, g_settings.getInteger(Config::DEFAULT_SPAWNTIME));
 	grid->Add(creature_spawntime_spin, 0, wxEXPAND);
 	creature_brush_button = newd wxToggleButton(brushesBox, PALETTE_CREATURE_BRUSH_BUTTON, "Place Creature");
-	grid->Add(creature_brush_button, 0, wxEXPAND);
+	if (!buttonsBelow) {
+		grid->Add(creature_brush_button, 0, wxEXPAND);
+	}
 
 	grid->Add(newd wxStaticText(brushesBox, wxID_ANY, "Spawn size"));
 	spawn_size_spin = newd wxSpinCtrl(brushesBox, PALETTE_CREATURE_SPAWN_SIZE, i2ws(5), wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 1, g_settings.getInteger(Config::MAX_SPAWN_RADIUS), g_settings.getInteger(Config::CURRENT_SPAWN_RADIUS));
 	grid->Add(spawn_size_spin, 0, wxEXPAND);
 	spawn_brush_button = newd wxToggleButton(brushesBox, PALETTE_SPAWN_BRUSH_BUTTON, "Place Spawn");
-	grid->Add(spawn_brush_button, 0, wxEXPAND);
+	if (!buttonsBelow) {
+		grid->Add(spawn_brush_button, 0, wxEXPAND);
+	}
 
 	grid->Add(newd wxStaticText(brushesBox, wxID_ANY, "Spawn density %"));
 	spawn_density_spin = newd wxSpinCtrl(brushesBox, PALETTE_CREATURE_SPAWN_DENSITY, i2ws(g_settings.getInteger(Config::SPAWN_MONSTER_DENSITY)), wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 3600, g_settings.getInteger(Config::SPAWN_MONSTER_DENSITY));
 	grid->Add(spawn_density_spin, 0, wxEXPAND);
-	grid->AddSpacer(1);
+	if (!buttonsBelow) {
+		grid->AddSpacer(1);
+	}
 
 	grid->Add(newd wxStaticText(brushesBox, wxID_ANY, "Default weight %"));
 	default_weight_spin = newd wxSpinCtrl(brushesBox, PALETTE_CREATURE_DEFAULT_WEIGHT, i2ws(g_settings.getInteger(Config::MONSTER_DEFAULT_WEIGHT)), wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 0, 100, g_settings.getInteger(Config::MONSTER_DEFAULT_WEIGHT));
 	grid->Add(default_weight_spin, 0, wxEXPAND);
-	grid->AddSpacer(1);
+	if (!buttonsBelow) {
+		grid->AddSpacer(1);
+	}
 
 	sidesizer->Add(grid, 0, wxEXPAND);
+	if (buttonsBelow) {
+		auto* buttonRow = newd wxBoxSizer(wxHORIZONTAL);
+		buttonRow->Add(creature_brush_button, 1, wxEXPAND | wxRIGHT, FromDIP(6));
+		buttonRow->Add(spawn_brush_button, 1, wxEXPAND);
+		sidesizer->Add(buttonRow, 0, wxEXPAND | wxTOP, FromDIP(8));
+	}
 	topsizer->Add(sidesizer, 0, wxEXPAND);
 	SetSizerAndFit(topsizer);
 
@@ -421,7 +446,7 @@ void CreaturePalettePanel::OnChangeDefaultWeight(wxSpinEvent& event) {
 
 void CreaturePalettePanel::OnSetFocus(wxFocusEvent& event) {
 	g_gui.DisableHotkeys();
-	if (creature_name_text->GetValue() == "Search name") {
+	if (IsSearchPlaceholder(creature_name_text->GetValue())) {
 		creature_name_text->Clear();
 	}
 	event.Skip();
@@ -430,7 +455,7 @@ void CreaturePalettePanel::OnSetFocus(wxFocusEvent& event) {
 void CreaturePalettePanel::OnKillFocus(wxFocusEvent& event) {
 	g_gui.EnableHotkeys();
 	if (creature_name_text->GetValue().IsEmpty()) {
-		creature_name_text->SetValue("Search name");
+		creature_name_text->SetValue(TR("Search name"));
 	}
 	event.Skip();
 }
@@ -580,9 +605,9 @@ void CreaturePalettePanel::UpdateVisibleCreatureLabel(size_t index) {
 }
 
 std::string CreaturePalettePanel::GetSearchText() const {
-	std::string searchText = as_lower_str(creature_name_text->GetValue().ToStdString());
-	if (searchText == "search name") {
-		searchText.clear();
+	if (IsSearchPlaceholder(creature_name_text->GetValue())) {
+		return std::string();
 	}
+	std::string searchText = as_lower_str(creature_name_text->GetValue().ToStdString());
 	return searchText;
 }

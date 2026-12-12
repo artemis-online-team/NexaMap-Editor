@@ -1566,8 +1566,8 @@ void MainMenuBar::OnSearchForCorpsesOnMap(wxCommandEvent& WXUNUSED(event)) {
 	wxString report;
 	report << "Corpse Decay Report\n"
 		   << "===================\n\n"
-		   << wxString::Format("Total occurrences: %zu\n", occurrences.size())
-		   << wxString::Format("Unique item IDs:   %zu\n\n", summaries.size())
+		   << wxString::Format(TR("Total occurrences: %zu\n"), occurrences.size())
+		   << wxString::Format(TR("Unique item IDs:   %zu\n\n"), summaries.size())
 		   << "ID       Count    Decays?    Name\n"
 		   << "------------------------------------------------------------\n";
 	for (const auto& [id, summary] : summaries) {
@@ -1788,7 +1788,7 @@ void MainMenuBar::OnRemoveMonstersOnSelection(wxCommandEvent& WXUNUSED(event)) {
 	const auto monstersRemoved = RemoveMonstersOnMap(g_gui.GetCurrentMap(), true);
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Remove Monsters", wxString::Format("%lld monsters removed.", monstersRemoved), wxOK);
+	g_gui.PopupDialog("Remove Monsters", wxString::Format(TR("%lld monsters removed."), monstersRemoved), wxOK);
 	g_gui.GetCurrentMap().doChange();
 	g_gui.RefreshView();
 }
@@ -1820,7 +1820,7 @@ void MainMenuBar::OnEditMonsterSpawnTime(wxCommandEvent& WXUNUSED(event)) {
 		if (monstersUpdated == 0) {
 			g_gui.PopupDialog("Edit Monster Spawn Time", "No monsters found in the selected area.", wxOK);
 		} else {
-			g_gui.PopupDialog("Edit Monster Spawn Time", wxString::Format("%lld monsters updated.", monstersUpdated), wxOK);
+			g_gui.PopupDialog("Edit Monster Spawn Time", wxString::Format(TR("%lld monsters updated."), monstersUpdated), wxOK);
 		}
 
 		g_gui.GetCurrentMap().doChange();
@@ -1840,7 +1840,7 @@ void MainMenuBar::OnCountMonstersOnSelection(wxCommandEvent& WXUNUSED(event)) {
 	int64_t totalMonsters = result.first;
 	const std::unordered_map<std::string, int64_t>& monsterCounts = result.second;
 
-	wxString message = wxString::Format("There are %lld monsters in total.\n\n", totalMonsters);
+	wxString message = wxString::Format(TR("There are %lld monsters in total.\n\n"), totalMonsters);
 	for (const auto& pair : monsterCounts) {
 		message += wxString::Format("%s: %lld\n", pair.first, pair.second);
 	}
@@ -2072,7 +2072,7 @@ void MainMenuBar::OnMapRemoveEmptySpawns(wxCommandEvent& WXUNUSED(event)) {
 
 		wxString msg;
 		if (removed > 0) {
-			msg = wxString::Format("%zu empty spawn(s) removed.", removed);
+			msg = wxString::Format(TR("%zu empty spawn(s) removed."), removed);
 		} else {
 			msg = "No empty spawns found.";
 		}
@@ -2517,7 +2517,7 @@ void MainMenuBar::OnMapCleanup(wxCommandEvent& WXUNUSED(event)) {
 
 		wxString msg;
 		if (removed > 0) {
-			msg = wxString::Format("Cleanup completed: invalid items cleaned and %zu empty spawn(s) removed.", removed);
+			msg = wxString::Format(TR("Cleanup completed: invalid items cleaned and %zu empty spawn(s) removed."), removed);
 		} else {
 			msg = "Cleanup completed: invalid items cleaned. No empty spawns found.";
 		}
@@ -2829,7 +2829,7 @@ void MainMenuBar::SearchDuplicatedItems(bool onSelection /* = false */) {
 
 	Map& map = g_gui.GetCurrentMap();
 	const auto searchType = onSelection ? "selected area" : "map";
-	g_gui.CreateLoadBar(wxString::Format("Searching on %s...", searchType));
+	g_gui.CreateLoadBar(wxString::Format(TR("Searching on %s..."), searchType));
 
 	struct DuplicateSearchResult {
 		Position position;
@@ -2858,7 +2858,7 @@ void MainMenuBar::SearchDuplicatedItems(bool onSelection /* = false */) {
 
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Search completed", wxString::Format("%zu duplicated item groups found.", foundItems.size()), wxOK);
+	g_gui.PopupDialog("Search completed", wxString::Format(TR("%zu duplicated item groups found."), foundItems.size()), wxOK);
 
 	SearchResultWindow* result = g_gui.ShowSearchWindow("Duplicate Items", true);
 	result->Clear();
@@ -2887,7 +2887,7 @@ void MainMenuBar::RemoveDuplicatedItems(bool onSelection /* = false */) {
 	const auto removalType = onSelection ? "selected area" : "map";
 	const auto dialogResult = g_gui.PopupDialog(
 		"Remove Duplicated Items",
-		wxString::Format("Do you want to remove all duplicated items from the %s?", removalType),
+		wxString::Format(TR("Do you want to remove all duplicated items from the %s?"), removalType),
 		wxYES | wxNO
 	);
 	if (dialogResult != wxID_YES) {
@@ -2900,11 +2900,11 @@ void MainMenuBar::RemoveDuplicatedItems(bool onSelection /* = false */) {
 	g_gui.GetCurrentEditor()->actionQueue->clear();
 
 	RemoveDuplicatedItems::condition condition;
-	g_gui.CreateLoadBar(wxString::Format("Searching on %s for items to remove...", removalType));
+	g_gui.CreateLoadBar(wxString::Format(TR("Searching on %s for items to remove..."), removalType));
 	const int64_t removedAmount = RemoveItemDuplicateOnMap(g_gui.GetCurrentMap(), condition, onSelection);
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Search completed", wxString::Format("%lld duplicated items removed.", removedAmount), wxOK);
+	g_gui.PopupDialog("Search completed", wxString::Format(TR("%lld duplicated items removed."), removedAmount), wxOK);
 	g_gui.GetCurrentMap().doChange();
 	g_gui.RefreshView();
 }
@@ -2953,7 +2953,7 @@ void MainMenuBar::SearchWallsUponWalls(bool onSelection /* = false */) {
 
 	Map& map = g_gui.GetCurrentMap();
 	const auto searchType = onSelection ? "selected area" : "map";
-	g_gui.CreateLoadBar(wxString::Format("Searching on %s...", searchType));
+	g_gui.CreateLoadBar(wxString::Format(TR("Searching on %s..."), searchType));
 
 	std::vector<const Tile*> foundTiles;
 	foundTiles.reserve(128);
@@ -2976,7 +2976,7 @@ void MainMenuBar::SearchWallsUponWalls(bool onSelection /* = false */) {
 
 	g_gui.DestroyLoadBar();
 
-	g_gui.PopupDialog("Search completed", wxString::Format("%zu tiles with walls upon walls found.", foundTiles.size()), wxOK);
+	g_gui.PopupDialog("Search completed", wxString::Format(TR("%zu tiles with walls upon walls found."), foundTiles.size()), wxOK);
 
 	SearchResultWindow* result = g_gui.ShowSearchWindow();
 	result->Clear();

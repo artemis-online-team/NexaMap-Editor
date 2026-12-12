@@ -144,7 +144,7 @@ namespace MapMigrationWindowDetails {
 			auto* filters = new wxBoxSizer(wxHORIZONTAL);
 			roleFilter = new wxChoice(review, wxID_ANY);
 			for (const auto& role : { "Todos", "Ground", "Wall", "Border", "Door", "Window", "Container", "Special", "Decoration" }) {
-				roleFilter->Append(Text(role));
+				roleFilter->Append(TR(Text(role)));
 			}
 			roleFilter->SetSelection(0);
 			stateFilter = new wxChoice(review, wxID_ANY);
@@ -541,7 +541,7 @@ namespace MapMigrationWindowDetails {
 			for (size_t i = 0; i < plan.rows.size(); ++i) {
 				const auto& row = plan.rows[i];
 				const auto role = RoleName(row.roles);
-				if (roleFilter->GetSelection() > 0 && roleFilter->GetStringSelection() != Text(role)) {
+				if (roleFilter->GetSelection() > 0 && roleFilter->GetStringSelection() != TR(Text(role))) {
 					continue;
 				}
 				const int filter = stateFilter->GetSelection();

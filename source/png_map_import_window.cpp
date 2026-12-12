@@ -105,7 +105,7 @@ namespace {
 		}
 		const int result = TRMessageBox(
 			wxString::Format(
-				"This PNG contains %llu opaque colors, but exact mode supports at most %llu.\n\nSimplify the colors now?",
+				TR("This PNG contains %llu opaque colors, but exact mode supports at most %llu.\n\nSimplify the colors now?"),
 				static_cast<unsigned long long>(document.getColors().size()),
 				static_cast<unsigned long long>(maximumExactColors)
 			),
@@ -368,7 +368,7 @@ namespace {
 			if (selection == 0) {
 				document_->restoreOriginalColors();
 				if (document_->getColors().size() > maximumExactColors) {
-					TRMessageBox(wxString::Format("Exact mode supports at most %llu colors. The palette was simplified so every color remains editable.", static_cast<unsigned long long>(maximumExactColors)), "PNG Color Palette", wxOK | wxICON_INFORMATION, this);
+					TRMessageBox(wxString::Format(TR("Exact mode supports at most %llu colors. The palette was simplified so every color remains editable."), static_cast<unsigned long long>(maximumExactColors)), "PNG Color Palette", wxOK | wxICON_INFORMATION, this);
 					std::string error;
 					document_->quantizeColors(6, error);
 					palette_->SetSelection(1);
@@ -415,7 +415,7 @@ namespace {
 				return "Skipped";
 			}
 			const ItemType& type = g_items[id];
-			return wxString::Format("%s (Client %u)", wxstr(type.name.empty() ? std::string("Unnamed ground") : type.name), type.clientID);
+			return wxString::Format(TR("%s (Client %u)"), wxstr(type.name.empty() ? std::string("Unnamed ground") : type.name), type.clientID);
 		}
 
 		void RefreshColorList() {
@@ -558,7 +558,7 @@ namespace {
 				return;
 			}
 			for (const auto& [rgb, id] : mappings_) {
-				if (!ValidateGround(id, wxString::Format("Mapping #%06X", rgb))) {
+				if (!ValidateGround(id, wxString::Format(TR("Mapping #%06X"), rgb))) {
 					return;
 				}
 			}
@@ -578,7 +578,7 @@ namespace {
 				return;
 			}
 			const wxString operation = mode == newMapMode ? "create a new editable map" : (mode == mergeEmptyMode ? "add grounds to empty tiles" : "replace existing grounds");
-			if (TRMessageBox(wxString::Format("This will %s using %llu real ground tiles.\n\nContinue?", operation, static_cast<unsigned long long>(mappedTiles)), "Confirm PNG Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
+			if (TRMessageBox(wxString::Format(TR("This will %s using %llu real ground tiles.\n\nContinue?"), operation, static_cast<unsigned long long>(mappedTiles)), "Confirm PNG Import", wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this) != wxYES) {
 				return;
 			}
 			wxLogMessage(wxString::Format("PNG import: %s, %dx%d source, %llu mapped output tiles.", sourcePath_, document_->getWidth(), document_->getHeight(), static_cast<unsigned long long>(mappedTiles)));
@@ -644,7 +644,7 @@ namespace {
 			editor->map.doChange();
 			FinishView(options);
 			saveAfterApply_ = saveAfter_->GetValue();
-			TRMessageBox(wxString::Format("Created %llu real ground tiles.\nThe map is fully editable and can be saved as .otbm.", static_cast<unsigned long long>(mappedTiles)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format(TR("Created %llu real ground tiles.\nThe map is fully editable and can be saved as .otbm."), static_cast<unsigned long long>(mappedTiles)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
@@ -712,7 +712,7 @@ namespace {
 			editor->map.setHeight(std::max(editor->map.getHeight(), options.offsetY + height));
 			editor->map.doChange();
 			FinishView(options);
-			TRMessageBox(wxString::Format("Applied %llu real ground tiles. The operation can be undone.", static_cast<unsigned long long>(changed)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
+			TRMessageBox(wxString::Format(TR("Applied %llu real ground tiles. The operation can be undone."), static_cast<unsigned long long>(changed)), "PNG Import Complete", wxOK | wxICON_INFORMATION, this);
 			EndModal(wxID_OK);
 		}
 
