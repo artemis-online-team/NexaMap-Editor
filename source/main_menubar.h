@@ -199,6 +199,8 @@ namespace MenuBar {
 		MAP_DIAGNOSTICS,
 		SHOW_CONTAINER_PREVIEW,
 		WHOLE_MAP_MIGRATION,
+		FIND_CREATURE,
+		SEARCH_ON_SELECTION_CREATURE,
 	};
 }
 
@@ -290,6 +292,9 @@ public:
 	void OnRemoveDuplicatedItemsOnMap(wxCommandEvent& event);
 	void OnSearchForWallsUponWallsOnMap(wxCommandEvent& event);
 	void OnSearchForCorpsesOnMap(wxCommandEvent& event);
+	void OnSearchForCreatureOnMap(wxCommandEvent& event);
+	void OnSearchForCreatureOnSelection(wxCommandEvent& event);
+	void SearchCreatures(bool onSelection);
 
 	// Select menu
 	void OnSearchForStuffOnSelection(wxCommandEvent& event);

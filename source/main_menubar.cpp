@@ -27,6 +27,7 @@
 #include "result_window.h"
 #include "extension_window.h"
 #include "find_item_window.h"
+#include "find_creature_window.h"
 #include "border_learning_window.h"
 #include "border_workspace_window.h"
 #include "materials_workbench_window.h"
@@ -100,6 +101,8 @@ MainMenuBar::MainMenuBar(MainFrame* frame) :
 	MAKE_ACTION(REDO, wxITEM_NORMAL, OnRedo);
 
 	MAKE_ACTION(FIND_ITEM, wxITEM_NORMAL, OnSearchForItem);
+	MAKE_ACTION(FIND_CREATURE, wxITEM_NORMAL, OnSearchForCreatureOnMap);
+	MAKE_ACTION(SEARCH_ON_SELECTION_CREATURE, wxITEM_NORMAL, OnSearchForCreatureOnSelection);
 	MAKE_ACTION(REPLACE_ITEMS, wxITEM_NORMAL, OnReplaceItems);
 	MAKE_ACTION(ADVANCED_REPLACE, wxITEM_NORMAL, OnAdvancedReplace);
 	MAKE_ACTION(SEARCH_ON_MAP_EVERYTHING, wxITEM_NORMAL, OnSearchForStuffOnMap);
@@ -461,6 +464,8 @@ void MainMenuBar::Update() {
 	EnableItem(EXPORT_SPAWNS, loaded);
 
 	EnableItem(FIND_ITEM, is_host);
+	EnableItem(FIND_CREATURE, is_host);
+	EnableItem(SEARCH_ON_SELECTION_CREATURE, has_selection && is_host);
 	EnableItem(REPLACE_ITEMS, is_local);
 	EnableItem(ADVANCED_REPLACE, loaded && is_local);
 	EnableItem(SEARCH_ON_MAP_EVERYTHING, is_host);
@@ -1543,6 +1548,93 @@ void MainMenuBar::OnSearchForCorpsesOnMap(wxCommandEvent& WXUNUSED(event)) {
 
 	CorpseSearch::ReportDialog dialog(frame, report);
 	dialog.ShowModal();
+}
+
+void MainMenuBar::OnSearchForCreatureOnMap(wxCommandEvent& WXUNUSED(event)) {
+	SearchCreatures(false);
+}
+
+void MainMenuBar::OnSearchForCreatureOnSelection(wxCommandEvent& WXUNUSED(event)) {
+	SearchCreatures(true);
+}
+
+void MainMenuBar::SearchCreatures(bool onSelection) {
+	if (!g_gui.IsEditorOpen()) {
+		return;
+	}
+
+	std::string query;
+	bool exact = true;
+	CreatureSearchKind kind = CreatureSearchKind::Any;
+	{
+		FindCreatureDialog dialog(frame, onSelection ? "Find Creature on Selection" : "Find Creature");
+		if (dialog.ShowModal() != wxID_OK) {
+			return;
+		}
+		query = dialog.getQuery();
+		exact = dialog.isExact();
+		kind = dialog.getKind();
+	}
+
+	// Read-only scan: nothing on the map changes.
+	g_gui.CreateLoadBar(onSelection ? "Searching creatures on selection..." : "Searching creatures on map...");
+	const std::vector<CreatureSearchMatch> matches = FindCreaturesOnMap(g_gui.GetCurrentMap(), query, exact, kind, onSelection, [](int64_t done, int64_t total) {
+		// 100 would close the load bar early (SetLoadDone(100) destroys it).
+		if (total > 0) {
+			g_gui.SetLoadDone(static_cast<int32_t>(std::min<int64_t>(99, 100 * done / total)));
+		}
+	});
+	g_gui.DestroyLoadBar();
+
+	const wxString queryText = wxString::FromUTF8(query);
+	if (matches.empty()) {
+		wxString message;
+		message << wxString::FromUTF8(exact ? "Nenhuma criatura com o nome \"" : "Nenhuma criatura contendo \"") << queryText << "\"";
+		message << (onSelection ? wxString::FromUTF8(" na seleção.") : wxString::FromUTF8(" no mapa."));
+		g_gui.PopupDialog("Find Creature", message, wxOK);
+		return;
+	}
+
+	// The result list is a plain wxListBox: past a few thousand rows it gets slow to fill.
+	constexpr size_t maxRows = 5000;
+	const size_t shown = std::min(matches.size(), maxRows);
+
+	wxString caption;
+	caption << "Find Creature: " << queryText << " - " << matches.size() << (matches.size() == 1 ? " encontrada" : " encontradas");
+	if (onSelection) {
+		caption << wxString::FromUTF8(" na seleção");
+	}
+	if (shown < matches.size()) {
+		caption << " (mostrando " << shown << " de " << matches.size() << ")";
+	}
+
+	SearchResultWindow* window = g_gui.ShowSearchWindow(caption, false);
+	window->Freeze();
+	window->Clear();
+	for (size_t index = 0; index < shown; ++index) {
+		const CreatureSearchMatch& match = matches[index];
+		wxString line = wxString::FromUTF8(match.name);
+		line << (match.npc ? " (NPC)" : " (monstro)");
+		line << " - " << match.position.x << ", " << match.position.y << ", " << match.position.z;
+		if (match.spawnTime > 0) {
+			line << " - respawn " << match.spawnTime << "s";
+		}
+		window->AddPosition(line, match.position, false);
+	}
+	window->Thaw();
+
+	wxString status;
+	status << "Find Creature: " << matches.size() << " \"" << queryText << "\"";
+	if (shown < matches.size()) {
+		status << " (mostrando " << shown << " de " << matches.size() << ")";
+	}
+	g_gui.SetStatusText(status);
+
+	if (shown < matches.size()) {
+		wxString notice;
+		notice << matches.size() << wxString::FromUTF8(" criaturas encontradas; a lista mostra as primeiras ") << shown << ".";
+		g_gui.PopupDialog("Find Creature", notice, wxOK);
+	}
 }
 
 void MainMenuBar::OnSearchForStuffOnSelection(wxCommandEvent& WXUNUSED(event)) {

@@ -27,6 +27,7 @@
 
 BEGIN_EVENT_TABLE(SearchResultWindow, wxPanel)
 EVT_LISTBOX(wxID_ANY, SearchResultWindow::OnClickResult)
+EVT_LISTBOX_DCLICK(wxID_ANY, SearchResultWindow::OnDoubleClickResult)
 EVT_BUTTON(wxID_FILE, SearchResultWindow::OnClickExport)
 EVT_BUTTON(wxID_CLEAR, SearchResultWindow::OnClickClear)
 EVT_BUTTON(wxID_DELETE, SearchResultWindow::OnClickRemove)
@@ -106,8 +107,11 @@ void SearchResultWindow::SetDuplicateMode(bool duplicateMode) {
 	Layout();
 }
 
-void SearchResultWindow::AddPosition(wxString description, Position pos) {
-	result_list->Append(description << " (" << pos.x << "," << pos.y << "," << pos.z << ")", newd ResultData(pos));
+void SearchResultWindow::AddPosition(wxString description, Position pos, bool appendPosition) {
+	if (appendPosition) {
+		description << " (" << pos.x << "," << pos.y << "," << pos.z << ")";
+	}
+	result_list->Append(description, newd ResultData(pos));
 	UpdateButtons();
 }
 
@@ -119,6 +123,19 @@ void SearchResultWindow::AddDuplicateItem(const Position& pos, uint16_t itemId, 
 
 void SearchResultWindow::OnClickResult(wxCommandEvent& event) {
 	auto* data = reinterpret_cast<ResultData*>(event.GetClientData());
+	if (data) {
+		g_gui.SetScreenCenterPosition(data->position);
+	}
+	UpdateButtons();
+}
+
+// A double click on the row that is already selected sends no selection event, so it
+// centers here too (Find Creature: "double click goes to the spot").
+void SearchResultWindow::OnDoubleClickResult(wxCommandEvent& event) {
+	ResultData* data = GetResultData(event.GetSelection());
+	if (!data) {
+		data = GetResultData(result_list->GetSelection());
+	}
 	if (data) {
 		g_gui.SetScreenCenterPosition(data->position);
 	}

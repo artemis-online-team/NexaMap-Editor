@@ -118,6 +118,7 @@
 	</menu>
 	<menu name="Search">
 		<item name="Find Item..." hotkey="Ctrl+F" action="FIND_ITEM" help="Find all instances of an item type the map."/>
+		<item name="Find Creature..." action="FIND_CREATURE" help="List every monster or NPC with a given name on the map, with its position (double click goes there)."/>
 		<separator/>
 		<item name="Find Zones" action="SEARCH_ON_MAP_ZONES" help="Find all zones on map."/>
 		<item name="Find Unique" action="SEARCH_ON_MAP_UNIQUE" help="Find all items with an unique ID on map."/>
@@ -161,6 +162,7 @@
 			<item name="Find Writeable" action="SEARCH_ON_SELECTION_WRITEABLE" help="Find all writeable items on selected area."/>
 			<item name="Find Duplicated Items" hotkey="Ctrl+R" action="SEARCH_ON_SELECTION_DUPLICATED_ITEMS" help="Find all positions where there are duplicated items on selected area."/>
 			<item name="Find Walls Upon Walls" action="SEARCH_ON_SELECTION_WALLS_UPON_WALLS" help="Find all positions where there are walls or doors on walls or doors on selected area."/>
+			<item name="Find Creature..." action="SEARCH_ON_SELECTION_CREATURE" help="List every monster or NPC with a given name on the selected area, with its position."/>
 		</menu>
 		<separator/>
 		<menu name="Selection Mode">

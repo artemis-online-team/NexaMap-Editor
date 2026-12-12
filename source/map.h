@@ -30,7 +30,10 @@
 #include "map_format.h"
 #include "session_id.h"
 
+#include <functional>
+#include <string>
 #include <unordered_set>
+#include <vector>
 
 inline bool IsRemovableDuplicatedItem(const Item* item) {
 	if (!item || item->isGroundTile()) {
@@ -442,5 +445,26 @@ inline int64_t RemoveItemDuplicateOnMap(Map& map, RemoveIfType& condition, bool 
 int64_t RemoveMonstersOnMap(Map& map, bool selectedOnly);
 std::pair<int64_t, std::unordered_map<std::string, int64_t>> CountMonstersOnMap(Map& map, bool selectedOnly);
 int64_t EditMonsterSpawnTime(Map& map, bool selectedOnly, int32_t spawnTime);
+
+// Find Creature (Search menu and MCP creature_find). Read-only: never changes the map.
+enum class CreatureSearchKind : uint8_t {
+	Any = 0,
+	Monsters = 1,
+	Npcs = 2,
+};
+
+struct CreatureSearchMatch {
+	Position position;
+	std::string name;
+	bool npc = false;
+	int spawnTime = 0;
+	bool hasSpawnSource = false;
+	Position spawnSource;
+};
+
+// Names are compared without case (ASCII). exact = whole name, otherwise "contains".
+// Every creature on the map (or on selected tiles) that matches is returned, sorted by
+// name and then by floor, y and x. progress(done, total) is called every 32768 tiles.
+std::vector<CreatureSearchMatch> FindCreaturesOnMap(Map& map, const std::string& query, bool exact, CreatureSearchKind kind, bool selectedOnly, const std::function<void(int64_t, int64_t)>& progress = {});
 
 #endif

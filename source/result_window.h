@@ -29,10 +29,12 @@ public:
 
 	void Clear();
 	void SetDuplicateMode(bool duplicateMode);
-	void AddPosition(wxString description, Position pos);
+	// appendPosition = false: the description already carries the position text.
+	void AddPosition(wxString description, Position pos, bool appendPosition = true);
 	void AddDuplicateItem(const Position& pos, uint16_t itemId, uint16_t count);
 
 	void OnClickResult(wxCommandEvent&);
+	void OnDoubleClickResult(wxCommandEvent&);
 	void OnClickExport(wxCommandEvent&);
 	void OnClickClear(wxCommandEvent&);
 	void OnClickRemove(wxCommandEvent&);

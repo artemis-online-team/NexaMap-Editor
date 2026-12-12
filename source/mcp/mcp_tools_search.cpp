@@ -12,8 +12,11 @@
 #include "../tile.h"
 
 #include <algorithm>
+#include <map>
 #include <mutex>
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 namespace mcp {
 	namespace {
@@ -147,6 +150,86 @@ namespace mcp {
 
 			const Tool mapFind = *ToolRegistry::Instance().find("map_find");
 			ToolRegistry::Instance().add({ "map_search", "Alias of map_find for broad map and entity searches with pagination.", mapFind.inputSchema, false, mapFind.handler });
+
+			// Same scan as Search > Find Creature...: the whole map, read-only.
+			ToolRegistry::Instance().add({
+				"creature_find",
+				"Find every monster or NPC with a given name on the whole map (or only on the selection): position, kind, spawn time and spawn center. Case-insensitive; match=exact (default) or contains. Read-only.",
+				{
+					{ "type", "object" },
+					{ "properties", {
+										{ "name", { { "type", "string" }, { "minLength", 1 }, { "maxLength", 128 } } },
+										{ "match", { { "type", "string" }, { "enum", Json::array({ "exact", "contains" }) }, { "default", "exact" } } },
+										{ "kind", { { "type", "string" }, { "enum", Json::array({ "any", "monster", "npc" }) }, { "default", "any" } } },
+										{ "selectionOnly", { { "type", "boolean" }, { "default", false } } },
+										{ "limit", { { "type", "integer" }, { "minimum", 1 }, { "maximum", 5000 }, { "default", 500 } } },
+										{ "offset", { { "type", "integer" }, { "minimum", 0 }, { "default", 0 } } },
+									} },
+					{ "required", Json::array({ "name" }) },
+					{ "additionalProperties", false },
+				},
+				false,
+				[](const Json& arguments) {
+					if (!arguments.contains("name") || !arguments["name"].is_string() || arguments["name"].get<std::string>().empty()) {
+						throw Error("name is required");
+					}
+					const std::string name = arguments["name"].get<std::string>();
+					const std::string match = arguments.value("match", std::string("exact"));
+					if (match != "exact" && match != "contains") {
+						throw Error("match must be exact or contains");
+					}
+					const std::string kindText = arguments.value("kind", std::string("any"));
+					CreatureSearchKind kind = CreatureSearchKind::Any;
+					if (kindText == "monster") {
+						kind = CreatureSearchKind::Monsters;
+					} else if (kindText == "npc") {
+						kind = CreatureSearchKind::Npcs;
+					} else if (kindText != "any") {
+						throw Error("kind must be any, monster or npc");
+					}
+					const bool selectionOnly = arguments.value("selectionOnly", false);
+					const int64_t limitValue = arguments.value("limit", int64_t(500));
+					const int64_t offsetValue = arguments.value("offset", int64_t(0));
+					if (limitValue < 1 || limitValue > 5000 || offsetValue < 0) {
+						throw Error("invalid pagination bounds");
+					}
+					const size_t limit = static_cast<size_t>(limitValue);
+					const size_t offset = static_cast<size_t>(offsetValue);
+					return StructuredResult(OnGui([name, match, kind, selectionOnly, limit, offset](const EditorContext& context) {
+						const std::vector<CreatureSearchMatch> found = FindCreaturesOnMap(context.map, name, match == "exact", kind, selectionOnly);
+						Json matches = Json::array();
+						std::map<std::string, size_t> byName;
+						for (size_t index = 0; index < found.size(); ++index) {
+							const CreatureSearchMatch& entry = found[index];
+							++byName[entry.name + (entry.npc ? " (npc)" : "")];
+							if (index < offset || matches.size() >= limit) {
+								continue;
+							}
+							Json row {
+								{ "name", entry.name },
+								{ "kind", entry.npc ? "npc" : "monster" },
+								{ "position", PositionJson(entry.position) },
+								{ "spawnTime", entry.spawnTime },
+							};
+							row["spawnCenter"] = entry.hasSpawnSource ? PositionJson(entry.spawnSource) : Json(nullptr);
+							matches.push_back(std::move(row));
+						}
+						Json counts = Json::object();
+						for (const auto& [label, count] : byName) {
+							counts[label] = count;
+						}
+						return Json {
+							{ "matches", std::move(matches) },
+							{ "total", found.size() },
+							{ "countsByName", std::move(counts) },
+							{ "offset", offset },
+							{ "limit", limit },
+							{ "nextOffset", offset + limit < found.size() ? Json(offset + limit) : Json(nullptr) },
+							{ "mapSessionId", context.mapSessionId },
+						};
+					}));
+				},
+			});
 		});
 	}
 }

@@ -20,6 +20,10 @@
 #include "gui.h" // loadbar
 
 #include "map.h"
+#include "creature.h"
+
+#include <algorithm>
+#include <cctype>
 
 Map::Map() :
 	BaseMap(),
@@ -618,4 +622,114 @@ std::pair<int64_t, std::unordered_map<std::string, int64_t>> CountMonstersOnMap(
 	}
 
 	return std::make_pair(total, monsterCount);
+}
+
+namespace {
+	std::string CreatureSearchLowerAscii(std::string value) {
+		std::transform(value.begin(), value.end(), value.begin(), [](unsigned char character) {
+			return static_cast<char>(std::tolower(character));
+		});
+		return value;
+	}
+
+	std::string CreatureSearchTrim(const std::string& value) {
+		const size_t first = value.find_first_not_of(" \t\r\n");
+		if (first == std::string::npos) {
+			return {};
+		}
+		const size_t last = value.find_last_not_of(" \t\r\n");
+		return value.substr(first, last - first + 1);
+	}
+
+	int CreatureSearchCompareNoCase(const std::string& left, const std::string& right) {
+		const size_t length = std::min(left.size(), right.size());
+		for (size_t index = 0; index < length; ++index) {
+			const int a = std::tolower(static_cast<unsigned char>(left[index]));
+			const int b = std::tolower(static_cast<unsigned char>(right[index]));
+			if (a != b) {
+				return a < b ? -1 : 1;
+			}
+		}
+		if (left.size() == right.size()) {
+			return 0;
+		}
+		return left.size() < right.size() ? -1 : 1;
+	}
+}
+
+std::vector<CreatureSearchMatch> FindCreaturesOnMap(Map& map, const std::string& query, bool exact, CreatureSearchKind kind, bool selectedOnly, const std::function<void(int64_t, int64_t)>& progress) {
+	std::vector<CreatureSearchMatch> matches;
+	const std::string needle = CreatureSearchLowerAscii(CreatureSearchTrim(query));
+	if (needle.empty()) {
+		return matches;
+	}
+
+	const int64_t totalTiles = static_cast<int64_t>(map.getTileCount());
+	int64_t done = 0;
+	// One answer per lower-cased name: many creatures share a few dozen names.
+	std::unordered_map<std::string, bool> nameMatches;
+
+	for (MapIterator it = map.begin(), end = map.end(); it != end; ++it) {
+		++done;
+		if (progress && (done & 0x7FFF) == 0) {
+			progress(done, totalTiles);
+		}
+
+		Tile* tile = (*it)->get();
+		if (!tile || !tile->creature) {
+			continue;
+		}
+		if (selectedOnly && !tile->isSelected()) {
+			continue;
+		}
+
+		const Creature* creature = tile->creature;
+		const bool npc = creature->isNpc();
+		if ((kind == CreatureSearchKind::Monsters && npc) || (kind == CreatureSearchKind::Npcs && !npc)) {
+			continue;
+		}
+
+		std::string name = creature->getName();
+		const std::string lowered = CreatureSearchLowerAscii(name);
+		auto cached = nameMatches.find(lowered);
+		if (cached == nameMatches.end()) {
+			const bool matched = exact ? lowered == needle : lowered.find(needle) != std::string::npos;
+			cached = nameMatches.emplace(lowered, matched).first;
+		}
+		if (!cached->second) {
+			continue;
+		}
+
+		CreatureSearchMatch match;
+		match.position = tile->getPosition();
+		match.name = std::move(name);
+		match.npc = npc;
+		match.spawnTime = creature->getSpawnTime();
+		match.hasSpawnSource = creature->hasSpawnSource();
+		if (match.hasSpawnSource) {
+			match.spawnSource = creature->getSpawnSource();
+		}
+		matches.push_back(std::move(match));
+	}
+
+	std::sort(matches.begin(), matches.end(), [](const CreatureSearchMatch& left, const CreatureSearchMatch& right) {
+		if (left.name != right.name) {
+			const int byName = CreatureSearchCompareNoCase(left.name, right.name);
+			if (byName != 0) {
+				return byName < 0;
+			}
+			return left.name < right.name;
+		}
+		if (left.npc != right.npc) {
+			return !left.npc;
+		}
+		if (left.position.z != right.position.z) {
+			return left.position.z < right.position.z;
+		}
+		if (left.position.y != right.position.y) {
+			return left.position.y < right.position.y;
+		}
+		return left.position.x < right.position.x;
+	});
+	return matches;
 }
